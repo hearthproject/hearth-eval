@@ -21,6 +21,7 @@ import {
   EVAL_FAMILIES,
   attributePrimaryCause,
   buildEvalTrace,
+  classifyFailure,
   emptyFamilySummaries,
   familySummary,
   observeTrace,
@@ -1399,7 +1400,7 @@ function diagnosticGroups(runs: ExperimentRunRecord[]): ExperimentSummary["failu
   const groups = new Map<string, string[]>();
   for (const run of runs) {
     if (!["failed", "blocked", "error"].includes(run.status)) continue;
-    const kind = run.error?.split(":")[0]?.trim() || run.status;
+    const kind = classifyFailure({ status: run.status, error: run.error, primaryCause: run.primaryCause ?? null });
     const ids = groups.get(kind) ?? [];
     ids.push(run.id);
     groups.set(kind, ids);

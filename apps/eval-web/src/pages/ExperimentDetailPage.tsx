@@ -18,6 +18,7 @@ import { api } from "../lib/api.ts";
 import { useLiveClock } from "../lib/useLiveClock.ts";
 import {
   EVENT_LABELS,
+  FAILURE_LABELS,
   FAMILY_LABELS,
   STATUS_OPTIONS,
   executorLabel,
@@ -233,7 +234,7 @@ export function ExperimentDetailPage() {
           <SectionHeader title="失败诊断" detail="按错误类型聚类" />
           <div className="diagnostic-grid">
             {summary.failureDiagnostics.map((diagnostic) => (
-              <div className="diagnostic-card" key={diagnostic.kind}><span>{diagnostic.kind}</span><strong>{diagnostic.count}</strong><small>{diagnostic.runIds.slice(0, 3).map((runId) => shortId(runId, 8)).join(" · ")}</small></div>
+              <div className="diagnostic-card" key={diagnostic.kind}><span>{FAILURE_LABELS[diagnostic.kind] ?? diagnostic.kind}</span><strong>{diagnostic.count}</strong><small>{diagnostic.runIds.slice(0, 3).map((runId) => shortId(runId, 8)).join(" · ")}</small></div>
             ))}
           </div>
         </section>

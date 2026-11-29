@@ -70,8 +70,18 @@ export const ATTRIBUTION_LABELS: Record<AttributionCause, string> = {
   unknown: "原因未知"
 };
 
-export const EXECUTOR_LABELS: Record<string, string> = {
-  native: "Hearth Native",
+export const FAILURE_LABELS: Record<string, string> = {
+  infra: "基础设施",
+  model: "模型/供应商",
+  grader: "评分器",
+  judge: "评委",
+  case_ambiguity: "用例歧义",
+  safety: "安全/审批",
+  timeout: "超时",
+  unknown: "未分类"
+};
+
+export const EXECUTOR_LABELS: Record<string, string> = {  native: "Hearth Native",
   codex: "Codex",
   "deepseek-harness": "DeepSeek Harness",
   hermes: "Hermes",
