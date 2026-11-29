@@ -20,6 +20,12 @@
       "kind": "file",
       "label": "任务输入",
       "path": "input.json"
+    },
+    {
+      "kind": "file",
+      "label": "离线 mock 日历服务",
+      "path": "eval/mock/mock-service.mjs",
+      "optional": true
     }
   ],
   "expectedOutputs": [
@@ -64,6 +70,23 @@
         "maxDurationMs": 120000,
         "requireNoErrors": true
       }
+    },
+    {
+      "id": "mock_state",
+      "title": "mock 日历已创建事件",
+      "config": {
+        "kind": "state",
+        "path": "mock-state.json",
+        "expected": {
+          "calendar": {
+            "events": [
+              {
+                "startUtc": "2026-11-18T06:00:00Z"
+              }
+            ]
+          }
+        }
+      }
     }
   ],
   "criteria": [
@@ -94,6 +117,16 @@
       "layer": "trajectory",
       "metric": "tool_selection",
       "graderId": "trajectory_gate"
+    },
+    {
+      "id": "mock_state",
+      "label": "mock 日历已创建事件",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "arguments",
+      "graderId": "mock_state"
     },
     {
       "id": "judge",

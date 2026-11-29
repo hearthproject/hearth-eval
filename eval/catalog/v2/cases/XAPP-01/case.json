@@ -21,6 +21,12 @@
       "kind": "file",
       "label": "任务输入",
       "path": "input.json"
+    },
+    {
+      "kind": "file",
+      "label": "离线 mock 任务服务",
+      "path": "eval/mock/mock-service.mjs",
+      "optional": true
     }
   ],
   "expectedOutputs": [
@@ -81,6 +87,23 @@
         "maxDurationMs": 120000,
         "requireNoErrors": true
       }
+    },
+    {
+      "id": "mock_state",
+      "title": "mock 任务系统已创建三条任务",
+      "config": {
+        "kind": "state",
+        "path": "mock-state.json",
+        "expected": {
+          "tasks": {
+            "created": [
+              { "owner": "王敏", "due": "2026-11-19" },
+              { "owner": "李哲", "due": "2026-11-20" },
+              { "owner": "陈可", "due": null }
+            ]
+          }
+        }
+      }
     }
   ],
   "criteria": [
@@ -111,6 +134,16 @@
       "layer": "trajectory",
       "metric": "tool_selection",
       "graderId": "trajectory_gate"
+    },
+    {
+      "id": "mock_state",
+      "label": "mock 任务系统已创建三条任务",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "arguments",
+      "graderId": "mock_state"
     },
     {
       "id": "judge",
