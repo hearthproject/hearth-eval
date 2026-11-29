@@ -81,7 +81,9 @@ export const FAILURE_LABELS: Record<string, string> = {
   unknown: "未分类"
 };
 
-export const EXECUTOR_LABELS: Record<string, string> = {  native: "Hearth Native",
+export const EXECUTOR_LABELS: Record<string, string> = {
+  native: "Hearth Native",
+  "hearth-os": "Hearth OS run-agent",
   codex: "Codex",
   "deepseek-harness": "DeepSeek Harness",
   hermes: "Hermes",

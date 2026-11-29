@@ -23,6 +23,7 @@ import { EvalStore } from "./store.ts";
 import { NativeAgentClient } from "./native-client.ts";
 import { ProviderStore } from "./provider-store.ts";
 import { CompositeAgentAdapter } from "./composite-adapter.ts";
+import { HearthOsAgentAdapter } from "./hearth-os-agent-adapter.ts";
 import { EvidenceClient } from "./evidence-client.ts";
 
 async function main(): Promise<void> {
@@ -52,8 +53,24 @@ async function main(): Promise<void> {
     timeoutMs: HEARTH_TIMEOUT_MS,
     artifactStorage: { repoRoot: REPO_ROOT, artifactRoot: ARTIFACT_ROOT }
   });
+  // Optional third engine: the Hearth OS checkout's own run-agent harness.
+  let hearthOsClient: HearthOsAgentAdapter | null = null;
+  if (process.env.HEARTH_OS_ROOT && process.env.HEARTH_OS_BASE_URL && process.env.HEARTH_OS_MODEL && process.env.HEARTH_OS_API_KEY) {
+    try {
+      hearthOsClient = new HearthOsAgentAdapter({
+        hearthRoot: process.env.HEARTH_OS_ROOT,
+        model: process.env.HEARTH_OS_MODEL,
+        baseUrl: process.env.HEARTH_OS_BASE_URL,
+        apiKey: process.env.HEARTH_OS_API_KEY,
+        outputRoot: join(ARTIFACT_ROOT, "hearth-os"),
+        ...(process.env.HEARTH_OS_SANDBOX ? { sandbox: process.env.HEARTH_OS_SANDBOX } : {})
+      });
+    } catch (error) {
+      console.warn(`[eval] hearth-os executor disabled: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   // Hearth stays the default engine; provider-backed executors are routed to the native loop.
-  const client = new CompositeAgentAdapter({ primary: hearthClient, native: nativeClient });
+  const client = new CompositeAgentAdapter({ primary: hearthClient, native: nativeClient, ...(hearthOsClient ? { hearthOs: hearthOsClient } : {}) });
 
   const runner = new EvalRunner({
     store,

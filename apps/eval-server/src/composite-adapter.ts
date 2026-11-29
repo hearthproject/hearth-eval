@@ -8,10 +8,12 @@ export class CompositeAgentAdapter implements AgentAdapter {
   readonly baseUrl: string;
   private readonly primary: AgentAdapter;
   private readonly native: AgentAdapter;
+  private readonly hearthOs: AgentAdapter | null;
 
-  constructor(options: { primary: AgentAdapter; native: AgentAdapter }) {
+  constructor(options: { primary: AgentAdapter; native: AgentAdapter; hearthOs?: AgentAdapter }) {
     this.primary = options.primary;
     this.native = options.native;
+    this.hearthOs = options.hearthOs ?? null;
     this.baseUrl = options.primary.baseUrl;
   }
 
@@ -48,14 +50,18 @@ export class CompositeAgentAdapter implements AgentAdapter {
     const native = (await this.native.executors?.().catch(() => null)) ?? { executors: [] };
     const hearthList = Array.isArray(hearth?.executors) ? hearth.executors as Array<Record<string, unknown>> : [];
     const nativeList = Array.isArray(native.executors) ? native.executors as Array<Record<string, unknown>> : [];
-    return { executors: [...hearthList, ...nativeList] };
+    const hearthOs = this.hearthOs ? await this.hearthOs.executors?.().catch(() => null) : null;
+    const hearthOsList = Array.isArray(hearthOs?.executors) ? hearthOs.executors as Array<Record<string, unknown>> : [];
+    return { executors: [...hearthList, ...nativeList, ...hearthOsList] };
   }
 
   private route(executorId: string | undefined): AgentAdapter {
+    if (executorId === "hearth-os" && this.hearthOs) return this.hearthOs;
     return executorId && this.nativeOwns(executorId) ? this.native : this.primary;
   }
 
   private pickTask(taskId: string): AgentAdapter {
+    if (taskId.startsWith("hearth-os-") && this.hearthOs) return this.hearthOs;
     return this.nativeOwnsTask(taskId) ? this.native : this.primary;
   }
 
