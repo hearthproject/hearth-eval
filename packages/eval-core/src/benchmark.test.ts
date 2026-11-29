@@ -80,6 +80,19 @@ describe("summarizeBenchmarkTrials", () => {
     expect(summary.passAt5TaskCount).toBe(0);
   });
 
+  it("computes a configurable pass@k without changing the pass@5 baseline", () => {
+    const trials: BenchmarkTrial[] = [];
+    for (let index = 0; index < 3; index += 1) {
+      trials.push(trial({ taskKey: "task-a", reward: index === 2 ? 1 : 0, status: index === 2 ? "passed" : "failed" }));
+      trials.push(trial({ taskKey: "task-b", reward: 0, status: "failed" }));
+    }
+    const summary = summarizeBenchmarkTrials(trials, null, 3);
+    expect(summary.passAtKValue).toBe(3);
+    expect(summary.passAtKTaskCount).toBe(2);
+    expect(summary.passAtK).toBe(0.5);
+    expect(summary.passAt5).toBeNull();
+  });
+
   it("separates missing-reward errors from failed trials", () => {
     const summary = summarizeBenchmarkTrials([
       trial({ taskKey: "task-a", reward: 0, status: "failed" }),

@@ -221,7 +221,7 @@ export function BenchmarkDetailPage() {
 
       <section className="benchmark-metric-grid">
         <MetricCard label="Mean reward" value={formatReward(summary?.meanReward)} detail={summary?.wilson95 ? `95% Wilson ${formatReward(summary.wilson95.lower)}–${formatReward(summary.wilson95.upper)}` : "—"} tone="accent" />
-        <MetricCard label="pass@5" value={formatReward(summary?.passAt5)} detail={summary?.passAt5TaskCount ? `${summary.passAt5TaskCount} 题有 5 次 trial` : "不足 5 次/task"} />
+        <MetricCard label={`pass@${summary?.passAtKValue ?? 5}`} value={formatReward(summary?.passAtK ?? summary?.passAt5)} detail={summary?.passAtKTaskCount ? `${summary.passAtKTaskCount} 题有 ${summary.passAtKValue ?? 5} 次 trial` : `不足 ${summary?.passAtKValue ?? 5} 次/task`} />
         <MetricCard label="Tasks resolved" value={`${summary?.resolvedTasks ?? "—"} / ${summary?.totalTasks ?? "—"}`} detail={`${summary?.validTrials ?? "—"} valid trials`} />
         <MetricCard label="Tokens" value={formatBenchmarkTokens(summary?.totalTokens)} detail={`in ${formatBenchmarkTokens(summary?.inputTokens)} · out ${formatBenchmarkTokens(summary?.outputTokens)}`} />
         <MetricCard label="Cost" value={formatMoney(summary?.costUsd)} detail={summary?.costPerSolvedUsd != null ? `${formatMoney(summary.costPerSolvedUsd)} / solved` : "未提供单价"} />

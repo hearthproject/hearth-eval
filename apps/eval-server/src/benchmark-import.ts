@@ -455,7 +455,7 @@ export function importHarborJob(options: ImportHarborJobOptions): BenchmarkImpor
     createdAt: trial.createdAt
   }));
 
-  const summary = summarizeBenchmarkTrials(trials, input.pricing);
+  const summary = summarizeBenchmarkTrials(trials, input.pricing, input.passAtK ?? 5);
   const endedAt = isoOrNull(jobResult?.completed_at, jobResult?.ended_at)
     ?? parsed.map((trial) => trial.completedAt).filter((value): value is string => value !== null).sort().at(-1)
     ?? null;

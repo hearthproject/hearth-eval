@@ -111,6 +111,10 @@ export interface BenchmarkRunSummary {
   passRate: number | null;
   passAt5: number | null;
   passAt5TaskCount: number;
+  /** Configurable pass@k in addition to the fixed pass@5 baseline. */
+  passAtK?: number | null;
+  passAtKValue?: number;
+  passAtKTaskCount?: number;
   resolvedTasks: number;
   partialTasks: number;
   inputTokens: number;
@@ -194,6 +198,7 @@ export interface BenchmarkImportInput {
   harnessVersion?: string | undefined;
   model?: string | undefined;
   pricing?: BenchmarkPricing | undefined;
+  passAtK?: number | undefined;
   dryRun?: boolean | undefined;
 }
 
@@ -319,7 +324,8 @@ function percentile(values: readonly number[], p: number): number | null {
 
 export function summarizeBenchmarkTrials(
   trials: BenchmarkTrial[],
-  pricing?: BenchmarkPricing | null
+  pricing?: BenchmarkPricing | null,
+  passAtK = 5
 ): BenchmarkRunSummary {
   let validTrials = 0;
   let passedTrials = 0;
@@ -378,6 +384,10 @@ export function summarizeBenchmarkTrials(
   const tasksWithFive = taskSummaries.filter((task) => task.validAttempts >= 5);
   const passAt5TaskCount = tasksWithFive.length;
   const passAt5Successes = tasksWithFive.filter((task) => task.bestReward !== null && task.bestReward >= 1).length;
+  const effectiveK = Math.max(1, Math.trunc(passAtK));
+  const tasksWithK = taskSummaries.filter((task) => task.validAttempts >= effectiveK);
+  const passAtKTaskCount = tasksWithK.length;
+  const passAtKSuccesses = tasksWithK.filter((task) => task.bestReward !== null && task.bestReward >= 1).length;
   const totalTrials = trials.length;
   const meanReward = validTrials > 0 ? rewardSum / validTrials : null;
   const passRate = validTrials > 0 ? passedTrials / validTrials : null;
@@ -401,6 +411,9 @@ export function summarizeBenchmarkTrials(
     passRate,
     passAt5: passAt5TaskCount > 0 ? passAt5Successes / passAt5TaskCount : null,
     passAt5TaskCount,
+    passAtK: passAtKTaskCount > 0 ? passAtKSuccesses / passAtKTaskCount : null,
+    passAtKValue: effectiveK,
+    passAtKTaskCount,
     resolvedTasks,
     partialTasks,
     inputTokens,

@@ -20,6 +20,7 @@ export interface ImportHearthReportOptions {
   datasetName?: string | undefined;
   datasetVersion?: string | undefined;
   pricing?: BenchmarkPricing | undefined;
+  passAtK?: number | undefined;
   dryRun?: boolean | undefined;
   now?: (() => Date) | undefined;
 }
@@ -123,7 +124,7 @@ export function importHearthReport(options: ImportHearthReportOptions): Benchmar
     };
   });
 
-  const summary: BenchmarkRunSummary = summarizeBenchmarkTrials(trials, options.pricing);
+  const summary: BenchmarkRunSummary = summarizeBenchmarkTrials(trials, options.pricing, options.passAtK ?? 5);
   const runStatus = summary.infraErrorRate > 0 ? "partial" : "imported";
   const warnings = options.pricing ? [] : ["No pricing supplied; cost is null unless the report records it."];
   if (provenance === "synthetic_fixture") warnings.push("Synthetic fixture report: not a model score.");

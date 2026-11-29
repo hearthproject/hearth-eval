@@ -143,7 +143,7 @@ export function BenchmarksPage() {
         <section className="benchmark-metric-grid">
           <MetricCard label="已导入 run" value={runs.length} detail="同一 job 幂等" icon={<BarChart3 size={16} />} />
           <MetricCard label="最新 mean reward" value={formatReward(latest?.summary?.meanReward ?? null)} detail={latest ? latest.jobId : "还没有 run"} tone="accent" />
-          <MetricCard label="最新 pass@5" value={formatReward(latest?.summary?.passAt5 ?? null)} detail={latest?.summary?.passAt5TaskCount ? `${latest.summary.passAt5TaskCount} 题有 5 次 trial` : "不足 5 次/task"} />
+          <MetricCard label={`最新 pass@${latest?.summary?.passAtKValue ?? 5}`} value={formatReward(latest?.summary?.passAtK ?? latest?.summary?.passAt5 ?? null)} detail={latest?.summary?.passAtKTaskCount ? `${latest.summary.passAtKTaskCount} 题有 ${latest.summary.passAtKValue ?? 5} 次 trial` : `不足 ${latest?.summary?.passAtKValue ?? 5} 次/task`} />
           <MetricCard label="最新 tokens" value={formatBenchmarkTokens(latest?.summary?.totalTokens ?? null)} detail={latest ? `输入 ${formatBenchmarkTokens(latest.summary?.inputTokens)} / 输出 ${formatBenchmarkTokens(latest.summary?.outputTokens)}` : "—"} />
           <MetricCard label="最新成本" value={formatMoney(latest?.summary?.costUsd ?? null)} detail={latest?.summary?.costPerSolvedUsd != null ? `${formatMoney(latest.summary.costPerSolvedUsd)} / solved task` : "未提供单价"} />
         </section>
@@ -240,7 +240,7 @@ export function BenchmarksPage() {
                     <td><span className={`benchmark-provenance provenance-${run.provenance}`}>{run.provenance}</span></td>
                     <td>{run.summary?.totalTasks ?? "—"} / {run.summary?.totalTrials ?? "—"}</td>
                     <td><strong>{formatReward(run.summary?.meanReward ?? null)}</strong></td>
-                    <td>{formatReward(run.summary?.passAt5 ?? null)}</td>
+                    <td>{formatReward(run.summary?.passAtK ?? run.summary?.passAt5 ?? null)}</td>
                     <td>{formatBenchmarkTokens(run.summary?.totalTokens ?? null)}</td>
                     <td>{formatMoney(run.summary?.costUsd ?? null)}</td>
                     <td>{formatDate(run.createdAt)}</td>

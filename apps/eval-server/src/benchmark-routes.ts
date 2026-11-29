@@ -26,6 +26,7 @@ const importSchema = z.object({
   harnessName: z.string().trim().min(1).max(120).optional(),
   harnessVersion: z.string().trim().min(1).max(80).optional(),
   model: z.string().trim().min(1).max(200).optional(),
+  passAtK: z.number().int().min(1).max(20).optional(),
   pricing: z.object({
     inputPerMillionUsd: z.number().nonnegative(),
     outputPerMillionUsd: z.number().nonnegative(),
@@ -43,6 +44,7 @@ const hearthImportSchema = z.object({
     outputPerMillionUsd: z.number().nonnegative(),
     cachedPerMillionUsd: z.number().nonnegative().optional()
   }).strict().optional(),
+  passAtK: z.number().int().min(1).max(20).optional(),
   dryRun: z.boolean().optional()
 }).strict();
 
@@ -82,6 +84,7 @@ function toImportInput(parsed: z.infer<typeof importSchema>): BenchmarkImportInp
     harnessVersion: parsed.harnessVersion,
     model: parsed.model,
     pricing: parsed.pricing,
+    passAtK: parsed.passAtK,
     dryRun: parsed.dryRun
   };
 }
@@ -129,6 +132,7 @@ export async function registerBenchmarkRoutes(app: FastifyInstance, options: Ben
         datasetName: parsed.datasetName,
         datasetVersion: parsed.datasetVersion,
         pricing: parsed.pricing,
+        passAtK: parsed.passAtK,
         dryRun: parsed.dryRun
       });
     });
