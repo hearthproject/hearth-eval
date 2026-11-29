@@ -632,6 +632,11 @@ code { font-size: .82em; }
 .modal-head small { color: var(--ink-faint); font-size: 9px; }
 .artifact-preview { max-height: 60vh; margin: 0; padding: 15px; overflow: auto; color: #34312b; background: #f4f0e8; border: 1px solid var(--line); border-radius: 6px; font-size: 10px; line-height: 1.65; white-space: pre-wrap; }
 .artifact-image-preview { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #f4f0e8; border: 1px solid var(--line); border-radius: 6px; }
+.case-image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.case-image-card { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f4f0e8; }
+.case-input-image { display: block; width: 100%; max-height: 320px; object-fit: contain; }
+.case-image-card figcaption { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: var(--surface); font-size: 12px; }
+.case-image-card figcaption code { color: var(--muted); }
 .binary-notice { display: flex; flex-direction: column; align-items: center; gap: 9px; min-height: 190px; padding: 35px; color: var(--ink-faint); text-align: center; }
 
 /* Reviews */

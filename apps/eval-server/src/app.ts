@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import fastifyStatic from "@fastify/static";
 import type {
@@ -24,6 +24,7 @@ import type {
 } from "@hearth/eval-core";
 import { EVAL_FAMILIES } from "@hearth/eval-core";
 import type { LoadedCase } from "@hearth/eval-core/node";
+import { resolveCaseInput } from "@hearth/eval-core/node";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import Fastify from "fastify";
 import { z } from "zod";
@@ -286,6 +287,27 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
       manifest: stored.manifest,
       hasGolden: existsSync(join(repoRoot, "eval", "cases", stored.summary.caseKey, "golden"))
     };
+  });
+
+  app.get<{ Params: { caseKey: string }; Querystring: { path?: string } }>("/api/cases/:caseKey/input", async (request, reply) => {
+    const loaded = catalog.get(request.params.caseKey);
+    if (!loaded) return reply.code(404).send({ error: "CASE_NOT_FOUND", message: "case 不存在" });
+    const relative = (request.query.path ?? "").trim();
+    if (!relative) return reply.code(400).send({ error: "INPUT_PATH_REQUIRED", message: "缺少输入路径" });
+    let candidate: string;
+    try {
+      candidate = resolveCaseInput(repoRoot, loaded.directory, relative);
+    } catch {
+      return reply.code(403).send({ error: "INPUT_PATH_DENIED", message: "不允许访问该输入路径" });
+    }
+    if (!existsSync(candidate)) return reply.code(404).send({ error: "INPUT_NOT_FOUND", message: "输入文件不存在" });
+    const stats = statSync(candidate);
+    if (!stats.isFile()) return reply.code(400).send({ error: "INPUT_NOT_FILE", message: "目标不是文件" });
+    if (stats.size > 20_000_000) return reply.code(413).send({ error: "INPUT_TOO_LARGE", message: "输入文件超过 20MB" });
+    reply.header("content-type", mimeFor(candidate));
+    reply.header("cache-control", "private, max-age=300");
+    reply.header("x-content-type-options", "nosniff");
+    return reply.send(readFileSync(candidate));
   });
 
   app.get("/api/experiments", async (_request, reply): Promise<ExperimentsResponse> => {
@@ -700,6 +722,11 @@ function mimeFor(path: string): string {
   if (extension === ".json") return "application/json";
   if ([".html", ".htm"].includes(extension)) return "text/html";
   if (extension === ".csv") return "text/csv";
+  if (extension === ".png") return "image/png";
+  if ([".jpg", ".jpeg"].includes(extension)) return "image/jpeg";
+  if (extension === ".gif") return "image/gif";
+  if (extension === ".webp") return "image/webp";
+  if (extension === ".svg") return "image/svg+xml";
   if ([".txt", ".log", ".yaml", ".yml", ".js", ".ts", ".css"].includes(extension)) return "text/plain";
   return "application/octet-stream";
 }

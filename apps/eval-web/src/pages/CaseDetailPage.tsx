@@ -17,6 +17,7 @@ export function CaseDetailPage() {
   if (query.error) return <ErrorState error={query.error} />;
   const data = query.data!;
   const manifest = data.manifest;
+  const imageInputs = manifest.inputs.filter((input) => input.path && /\.(png|jpe?g|gif|webp)$/i.test(input.path));
 
   return (
     <div className="page-stack">
@@ -48,6 +49,20 @@ export function CaseDetailPage() {
           </div>
         </div>
       </section>
+
+      {imageInputs.length > 0 && (
+        <section className="panel">
+          <div className="section-header"><div><h2>输入图像</h2><span>Case 隔离材料，仅展示图片输入</span></div><FileInput size={18} /></div>
+          <div className="case-image-grid">
+            {imageInputs.map((input) => (
+              <figure className="case-image-card" key={input.path}>
+                <img className="case-input-image" src={api.caseInputUrl(manifest.id, input.path!)} alt={input.label} loading="lazy" />
+                <figcaption>{input.label}<code>{input.path}</code></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="detail-grid">
         <section className="panel">

@@ -234,6 +234,7 @@ export const api = {
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     return `/api/runs/${encodeURIComponent(runId)}/artifacts-raw/${encodedPath}`;
   },
+  caseInputUrl: (caseKey: string, path: string) => `/api/cases/${encodeURIComponent(caseKey)}/input?path=${encodeURIComponent(path)}`,
   benchmarks: () => request<BenchmarkListResponse>("/api/benchmarks"),
   benchmarkJobs: () => request<BenchmarkJobsResponse>("/api/benchmarks/jobs"),
   importBenchmark: (input: BenchmarkImportInput) => request<BenchmarkImportResult>("/api/benchmarks/import", {

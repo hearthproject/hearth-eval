@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { requireCaseCatalog } from "@hearth/eval-core/node";
+import type { LoadedCase } from "@hearth/eval-core/node";
 import type {
   CreateExperimentRequest,
   ExperimentEnvironment,
@@ -127,7 +128,7 @@ describe("eval control plane", () => {
 
     const health = await harness.app.inject({ method: "GET", url: "/api/health" });
     expect(health.statusCode).toBe(200);
-    expect(health.json()).toMatchObject({ ok: true, service: "hearth-eval", cases: 2 });
+    expect(health.json()).toMatchObject({ ok: true, service: "hearth-eval", cases: 3 });
 
     const dashboard = await harness.app.inject({ method: "GET", url: "/api/dashboard" });
     expect(dashboard.statusCode).toBe(200);
@@ -150,6 +151,18 @@ describe("eval control plane", () => {
       hasGolden: expect.any(Boolean)
     });
     expect((await harness.app.inject({ method: "GET", url: "/api/cases/DOES-NOT-EXIST" })).statusCode).toBe(404);
+
+    const image = await harness.app.inject({ method: "GET", url: "/api/cases/GUI-01/input?path=fixture%2Fscreen.png" });
+    expect(image.statusCode).toBe(200);
+    expect(image.headers["content-type"]).toContain("image/png");
+    expect(image.body.length).toBeGreaterThan(0);
+
+    const deniedInput = await harness.app.inject({ method: "GET", url: "/api/cases/GUI-01/input?path=../../../../../../secret.txt" });
+    expect(deniedInput.statusCode).toBe(403);
+    expect(deniedInput.json()).toMatchObject({ error: "INPUT_PATH_DENIED" });
+
+    const missingInput = await harness.app.inject({ method: "GET", url: "/api/cases/GUI-01/input?path=fixture%2Fmissing.png" });
+    expect(missingInput.statusCode).toBe(404);
 
     const experiments = await harness.app.inject({ method: "GET", url: "/api/experiments" });
     expect(experiments.statusCode).toBe(200);
@@ -272,6 +285,8 @@ async function createHarness() {
   const store = new EvalStore(":memory:");
   cleanup.push(() => store.close());
   const catalog = requireCaseCatalog(repoRoot).slice(0, 2);
+  const imageSource = requireCaseCatalog(repoRoot).find((item) => item.manifest.id === "GUI-01") ?? null;
+  const imageCase = imageSource ? copyCaseIntoRoot(root, imageSource) : null;
   store.syncCases(catalog);
   const first = catalog[0]!;
   const second = catalog[1]!;
@@ -362,7 +377,7 @@ async function createHarness() {
     store,
     runner,
     client,
-    catalog: new Map(catalog.map((item) => [item.manifest.id, item])),
+    catalog: new Map([...catalog, ...(imageCase ? [imageCase] : [])].map((item) => [item.manifest.id, item])),
     catalogIssues: 0,
     repoRoot: root,
     artifactRoot,
@@ -373,6 +388,13 @@ async function createHarness() {
   cleanup.push(() => app.close());
 
   return { app, root, store, client, catalog, summary, experiment, otherExperiment, passedRun, reviewRun };
+}
+
+function copyCaseIntoRoot(root: string, source: LoadedCase): LoadedCase {
+  const target = join(root, "eval", "catalog", "v2", "cases", source.manifest.id);
+  mkdirSync(join(root, "eval", "catalog", "v2", "cases"), { recursive: true });
+  cpSync(source.directory, target, { recursive: true });
+  return { ...source, directory: target };
 }
 
 function makeExperiment(
