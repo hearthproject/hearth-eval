@@ -80,3 +80,44 @@ export function permuteForVote<T>(items: T[], voteIndex: number): T[] {
   if (voteIndex % 3 === 1) return [...items].reverse();
   return items.map((_, index) => items[(index + 1) % items.length]!);
 }
+
+export interface PositionBiasReport {
+  compared: number;
+  flips: number;
+  flipRate: number | null;
+  perCriterion: Array<{ criterionId: string; compared: number; flips: number; flipRate: number | null }>;
+}
+
+/**
+ * Compare the same rubric judged in the normal and reversed order. A material
+ * flip rate is evidence that the judge is reading position rather than content.
+ */
+export function positionBiasReport(original: JudgeResponse[], permuted: JudgeResponse[]): PositionBiasReport {
+  const byCriterion = new Map<string, { compared: number; flips: number }>();
+  for (const originalVote of original) {
+    const permutedVote = permuted.find((vote) => vote.model === originalVote.model) ?? permuted[0];
+    if (!permutedVote) continue;
+    for (const criterion of originalVote.criteria) {
+      const other = permutedVote.criteria.find((item) => item.id === criterion.id);
+      if (!other || criterion.abstained || other.abstained) continue;
+      const entry = byCriterion.get(criterion.id) ?? { compared: 0, flips: 0 };
+      entry.compared += 1;
+      if (criterion.passed !== other.passed) entry.flips += 1;
+      byCriterion.set(criterion.id, entry);
+    }
+  }
+  const compared = [...byCriterion.values()].reduce((sum, entry) => sum + entry.compared, 0);
+  const flips = [...byCriterion.values()].reduce((sum, entry) => sum + entry.flips, 0);
+  const rate = (count: number, total: number) => total === 0 ? null : Math.round(count / total * 10000) / 10000;
+  return {
+    compared,
+    flips,
+    flipRate: rate(flips, compared),
+    perCriterion: [...byCriterion.entries()].map(([criterionId, entry]) => ({
+      criterionId,
+      compared: entry.compared,
+      flips: entry.flips,
+      flipRate: rate(entry.flips, entry.compared)
+    }))
+  };
+}

@@ -26,6 +26,7 @@ import {
   classifyFailure,
   judgeAgreement,
   permuteForVote,
+  positionBiasReport,
   emptyFamilySummaries,
   familySummary,
   observeTrace,
@@ -1201,6 +1202,13 @@ export class EvalRunner {
       runId: run.id,
       payload: { ...judgeAgreement(responses) }
     });
+    if (responses.length >= 2) {
+      this.store.appendEvent("run.judge-position-bias", {
+        experimentId: run.experimentId,
+        runId: run.id,
+        payload: { ...positionBiasReport([responses[0]!], [responses[1]!]) }
+      });
+    }
     return aggregated;
   }
 

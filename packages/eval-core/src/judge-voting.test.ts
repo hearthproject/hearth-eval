@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateJudgeVotes, judgeAgreement, permuteForVote } from "./judge-voting.ts";
+import { aggregateJudgeVotes, judgeAgreement, permuteForVote, positionBiasReport } from "./judge-voting.ts";
 import type { JudgeResponse } from "./types.ts";
 
 function vote(model: string, passed: boolean[], abstained: boolean[] = []): JudgeResponse {
@@ -65,5 +65,21 @@ describe("permuteForVote", () => {
     expect(permuteForVote([1, 2, 3], 0)).toEqual([1, 2, 3]);
     expect(permuteForVote([1, 2, 3], 1)).toEqual([3, 2, 1]);
     expect(permuteForVote([1, 2, 3], 2)).toEqual([2, 3, 1]);
+  });
+});
+
+describe("positionBiasReport", () => {
+  it("reports criterion flips between the original and reversed order", () => {
+    const report = positionBiasReport([vote("a", [true, false])], [vote("a", [false, false])]);
+    expect(report.compared).toBe(2);
+    expect(report.flips).toBe(1);
+    expect(report.flipRate).toBe(0.5);
+    expect(report.perCriterion.find((item) => item.criterionId === "c0")).toMatchObject({ flips: 1 });
+  });
+
+  it("is null rather than silently zero when nothing was compared", () => {
+    const report = positionBiasReport([vote("a", [true], [true])], [vote("a", [false])]);
+    expect(report.compared).toBe(0);
+    expect(report.flipRate).toBeNull();
   });
 });
