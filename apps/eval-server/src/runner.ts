@@ -48,7 +48,8 @@ import {
   emptyMetrics,
   metricSummaries,
   wilsonInterval,
-  buildExperimentManifest
+  buildExperimentManifest,
+  defaultCommandRunner
 } from "@hearth/eval-core";
 import { resolveCaseInput, type LoadedCase } from "@hearth/eval-core/node";
 import { isTerminalTaskStatus, type AgentAdapter, type AgentTaskView } from "./agent-adapter.ts";
@@ -1065,7 +1066,7 @@ export class EvalRunner {
     manifest: CaseManifest,
     artifacts: ArtifactMap
   ): Promise<GateOutcomeInput | null> {
-    const VERIFIABLE = new Set(["file_exists", "text_contains", "json", "csv", "schema", "artifact", "command"]);
+    const VERIFIABLE = new Set(["file_exists", "text_contains", "json", "csv", "schema", "artifact", "command", "state"]);
     const spec = compileCaseVerification(manifest);
     const units = spec.units.filter((unit) => VERIFIABLE.has(unit.type));
     if (units.length === 0) return null;
@@ -1083,6 +1084,7 @@ export class EvalRunner {
         workspaceRoot,
         outDir: workspaceRoot,
         artifacts: artifactRecords,
+        runCommand: defaultCommandRunner,
         now: this.now
       });
       this.store.appendEvent("run.shared-verification", {

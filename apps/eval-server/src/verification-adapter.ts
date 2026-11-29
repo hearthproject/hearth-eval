@@ -6,7 +6,7 @@
 // unit results are authoritative; the local executor is only a deterministic
 // fallback for offline experiment runs.
 import type { CaseManifest, VerificationResult, VerificationSpec, VerificationUnit } from "@hearth/eval-core";
-import { runVerificationSpec, specDigest } from "@hearth/eval-core";
+import { defaultCommandRunner, runVerificationSpec, specDigest } from "@hearth/eval-core";
 import type { ArtifactMap } from "@hearth/eval-core";
 
 function unitId(prefix: string, index: number, suffix = ""): string {
@@ -56,7 +56,7 @@ export function compileCaseVerification(manifest: CaseManifest): VerificationSpe
         ...(config.minRows !== undefined ? { minRows: config.minRows } : {})
       });
     } else if (config.kind === "state") {
-      units.push({ id: unitId("state", index), type: "json", path: config.path, requiredKeys: Object.keys(config.expected) });
+      units.push({ id: unitId("state", index), type: "state", path: config.path, expected: config.expected });
     } else if (config.kind === "mail_draft") {
       units.push({
         id: unitId("mail", index),
@@ -150,6 +150,7 @@ export async function verifyCase(
     workspaceRoot: context.workspaceRoot,
     outDir: context.outDir ?? context.workspaceRoot,
     artifacts,
+    runCommand: defaultCommandRunner,
     now: () => new Date()
   });
   return {

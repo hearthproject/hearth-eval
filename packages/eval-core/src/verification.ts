@@ -19,6 +19,7 @@ export type VerificationUnitType =
   | "csv"
   | "schema"
   | "command"
+  | "state"
   | "artifact"
   | "trace"
   | "judge"
@@ -80,6 +81,15 @@ export interface CommandUnit extends VerificationUnitBase {
   expectExitCode?: number;
   expectStdout?: string;
   expectStderr?: string;
+  /** Verification commands are offline by default; opt in only for trusted cases. */
+  allowNetwork?: boolean;
+}
+
+export interface StateUnit extends VerificationUnitBase {
+  type: "state";
+  path: string;
+  /** Required subset; nested objects are compared recursively. */
+  expected: Record<string, unknown>;
 }
 
 export interface ArtifactUnit extends VerificationUnitBase {
@@ -124,6 +134,7 @@ export type VerificationUnit =
   | CsvUnit
   | SchemaUnit
   | CommandUnit
+  | StateUnit
   | ArtifactUnit
   | TraceUnit
   | JudgeUnit
@@ -238,9 +249,17 @@ export function defaultCommandRunner(unit: CommandUnit, context: VerificationCon
     if (process.env.windir) env.windir = process.env.windir;
   }
   return new Promise((resolveRun) => {
+    const shell = process.platform === "win32" ? "powershell.exe" : "/bin/sh";
+    const shellArgs = process.platform === "win32" ? ["-NoProfile", "-Command", unit.command] : ["-c", unit.command];
+    // On Linux a network namespace is the only real (non-cooperative) denial we
+    // can request with standard tools. `allowNetwork` defaults to false; Windows
+    // and macOS still rely on the proxy/env boundary and are documented as such.
+    const offline = process.platform === "linux" && unit.allowNetwork !== true && existsSync("/usr/bin/unshare");
+    const executable = offline ? "/usr/bin/unshare" : shell;
+    const args = offline ? ["-n", shell, ...shellArgs] : shellArgs;
     execFile(
-      process.platform === "win32" ? "powershell.exe" : "/bin/sh",
-      process.platform === "win32" ? ["-NoProfile", "-Command", unit.command] : ["-c", unit.command],
+      executable,
+      args,
       { cwd, timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024, windowsHide: true, env },
       (error, stdout, stderr) => {
         const rawCode = (error as NodeJS.ErrnoException & { code?: unknown } | null)?.code;
@@ -290,6 +309,10 @@ function validateUnit(unit: VerificationUnit): string | null {
       return unit.path && unit.jsonSchema ? null : `${id}: 需要 path 与 jsonSchema`;
     case "command":
       return unit.command ? null : `${id}: 缺少 command`;
+    case "state":
+      return unit.path && unit.expected && Object.keys(unit.expected).length > 0
+        ? null
+        : `${id}: 需要 path 与非空 expected`;
     case "artifact":
       return unit.relativePath ? null : `${id}: 缺少 relativePath`;
     case "trace":
@@ -354,6 +377,18 @@ const ajv = new Ajv({ allErrors: true, strict: false, allowUnionTypes: true });
 
 function formatAjvErrors(errors: ErrorObject[] | null | undefined): string {
   return (errors ?? []).map((error) => `${error.instancePath || "/"} ${error.message ?? "invalid"}`).join("; ");
+}
+
+function matchesSubset(actual: unknown, expected: unknown): boolean {
+  if (Array.isArray(expected)) {
+    return Array.isArray(actual) && expected.every((item, index) => matchesSubset(actual[index], item));
+  }
+  if (expected && typeof expected === "object") {
+    if (!actual || typeof actual !== "object" || Array.isArray(actual)) return false;
+    return Object.entries(expected as Record<string, unknown>)
+      .every(([key, value]) => matchesSubset((actual as Record<string, unknown>)[key], value));
+  }
+  return Object.is(actual, expected);
 }
 
 function effectOf(exchange: RuntimeExchange): string | null {
@@ -527,6 +562,20 @@ async function runUnit(unit: VerificationUnit, context: VerificationContext): Pr
         return result("fail", `stderr 缺少 ${unit.expectStderr}`, { stderr: outcome.stderr.slice(-4000) });
       }
       return result("pass", "命令检查通过", { exitCode: outcome.exitCode });
+    }
+    case "state": {
+      const absolute = resolvePath(context, unit.path);
+      if (!existsSync(absolute)) return result("fail", `状态文件不存在：${unit.path}`);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(readFileSync(absolute, "utf8"));
+      } catch (error) {
+        return result("fail", `状态文件解析失败：${error instanceof Error ? error.message : String(error)}`);
+      }
+      if (!matchesSubset(parsed, unit.expected)) {
+        return result("fail", `状态未达到期望：${unit.path}`, { expected: unit.expected });
+      }
+      return result("pass", "状态检查通过", { path: unit.path, expected: unit.expected });
     }
     case "artifact": {
       const artifact = (context.artifacts ?? []).find((item) => item.relativePath === unit.relativePath);
