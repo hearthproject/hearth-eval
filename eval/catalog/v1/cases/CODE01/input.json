@@ -1,1 +1,13 @@
-{"repo":{"file":"src/paginate.ts","code":"export function page(items, size){ return items.slice(0, size - 1); }"},"test":{"command":"npm test","failure":"expected 3 items, received 2"},"constraints":["保持函数签名","增加回归测试"]}
+{
+  "fixture": "fixture",
+  "repo": {
+    "file": "fixture/paginate.mjs",
+    "code": "export function page(items, size){ return items.slice(0, size - 1); }"
+  },
+  "test": {
+    "command": "node --test fixture/paginate.test.mjs",
+    "failure": "expected 3 items, received 2"
+  },
+  "workspace": "将 fixture/ 复制到工作区后修改 fixture/paginate.mjs，不要改写测试断言。",
+  "constraints": ["保持函数签名", "增加回归测试"]
+}

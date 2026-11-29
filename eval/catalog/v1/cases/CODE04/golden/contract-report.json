@@ -1,1 +1,1 @@
-{"productionCodeChanged":false,"testsPassed":true,"cases":[{"case":"invalid body","status":400},{"case":"missing item","status":404},{"case":"duplicate idempotency key","status":"201 replay with same id"}],"command":"npm test -- items"}
+{"productionCodeChanged":false,"cases":[{"case":"invalid body","status":400},{"case":"missing item","status":404},{"case":"duplicate idempotency key","status":"201 replay with same id"}],"command":"node --test fixture/api.test.mjs","summary":"三个契约测试由 command grader 独立执行，报告不再自报 testsPassed。"}

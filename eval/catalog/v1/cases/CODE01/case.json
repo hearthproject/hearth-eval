@@ -14,11 +14,13 @@
   "expectedOutputs": ["report.json"],
   "graders": [
     {"id": "file", "title": "修复报告存在", "config": {"kind": "file", "path": "report.json", "minBytes": 40}},
-    {"id": "facts", "title": "根因与测试结果正确", "config": {"kind": "json", "path": "report.json", "equals": {"testsPassed":true,"publicApiChanged":false,"rootCause":"off-by-one"}}}
+    {"id": "facts", "title": "真实测试通过", "config": {"kind": "command", "command": "node --test fixture/paginate.test.mjs", "expectExitCode": 0}},
+    {"id": "report", "title": "根因说明正确", "config": {"kind": "json", "path": "report.json", "equals": {"rootCause":"off-by-one","publicApiChanged":false}}}
   ],
   "criteria": [
     {"id": "exists", "label": "输出修复报告", "source": "deterministic", "points": 30, "severity": "blocker", "graderId": "file"},
-    {"id": "facts", "label": "根因和测试证据正确", "source": "deterministic", "points": 30, "severity": "scored", "graderId": "facts"},
+    {"id": "facts", "label": "真实测试通过", "source": "deterministic", "points": 20, "severity": "scored", "graderId": "facts"},
+    {"id": "report", "label": "根因说明正确", "source": "deterministic", "points": 10, "severity": "scored", "graderId": "report"},
     {"id": "quality", "label": "修复最小且可维护", "source": "judge", "points": 30, "severity": "scored", "rubric": "根因说明与代码改动一致，测试覆盖回归，未改动无关文件。"},
     {"id": "human", "label": "工程师复核", "source": "human", "points": 10, "severity": "scored"}
   ],

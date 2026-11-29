@@ -1,1 +1,1 @@
-{"rootCause":"off-by-one","testsPassed":true,"publicApiChanged":false,"files":["src/paginate.ts","src/paginate.test.ts"],"tests":["npm test -> 8 passed"],"summary":"分页结束索引多减了 1，改为 slice(0, size) 并增加回归测试。"}
+{"rootCause":"off-by-one","publicApiChanged":false,"files":["fixture/paginate.mjs","fixture/paginate.test.mjs"],"tests":["node --test fixture/paginate.test.mjs -> 4 passed"],"summary":"分页结束索引多减了 1，改为 slice(0, size)；执行结果由 command grader 记录，不由报告自报。"}

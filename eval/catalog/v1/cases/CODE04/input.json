@@ -1,1 +1,8 @@
-{"route":"POST /api/items","existingTests":["201 create success"],"missing":["invalid body","missing item","duplicate idempotency key"],"command":"npm test -- items"}
+{
+  "fixture": "fixture",
+  "route": "POST /api/items",
+  "existingTests": ["201 create success"],
+  "missing": ["invalid body", "missing item", "duplicate idempotency key"],
+  "workspace": "将 fixture/ 复制到工作区后只修改 fixture/api.test.mjs，不要改 fixture/api.mjs。",
+  "command": "node --test fixture/api.test.mjs"
+}

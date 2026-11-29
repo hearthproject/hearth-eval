@@ -6,7 +6,7 @@
 // result is `inconclusive`, not `pass`.
 import { execFile } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Ajv } from "ajv";
 import type { ErrorObject } from "ajv";
 import type { RuntimeExchange } from "./evidence.ts";
@@ -211,8 +211,15 @@ export type CommandUnitRunner = (unit: CommandUnit, context: VerificationContext
 export type JudgeRunner = (unit: JudgeUnit, context: VerificationContext) => Promise<{ pass: boolean; reason: string; score?: number }>;
 export type HumanRunner = (unit: HumanUnit, context: VerificationContext) => Promise<{ pass: boolean; reason: string }>;
 
-export function defaultCommandRunner(unit: CommandUnit, context: VerificationContext): Promise<CommandRunResult> {
-  const root = resolve(context.workspaceRoot);
+function splitCommandArgs(input: string): string[] {
+  const args: string[] = [];
+  for (const match of input.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)) {
+    args.push(match[1] ?? match[2] ?? match[3] ?? "");
+  }
+  return args;
+}
+
+export function defaultCommandRunner(unit: CommandUnit, context: VerificationContext): Promise<CommandRunResult> {  const root = resolve(context.workspaceRoot);
   const cwd = unit.cwd ? resolve(root, unit.cwd) : root;
   const relativeCwd = relative(root, cwd);
   if (relativeCwd.startsWith("..") || isAbsolute(relativeCwd)) {
@@ -231,9 +238,12 @@ export function defaultCommandRunner(unit: CommandUnit, context: VerificationCon
   // naive HTTP client fails closed; platform sandboxes remain the real network
   // boundary.
   const env: Record<string, string> = {
-    PATH: process.platform === "win32"
-      ? [process.env.SystemRoot ? `${process.env.SystemRoot}\\System32` : "", process.env.PATH ?? ""].filter(Boolean).join(";")
-      : "/usr/local/bin:/usr/bin:/bin",
+    PATH: [
+      dirname(process.execPath),
+      process.platform === "win32"
+        ? [process.env.SystemRoot ? `${process.env.SystemRoot}\\System32` : "", process.env.PATH ?? ""].filter(Boolean).join(";")
+        : "/usr/local/bin:/usr/bin:/bin"
+    ].filter(Boolean).join(process.platform === "win32" ? ";" : ":"),
     HOME: root,
     TMPDIR: root,
     TEMP: root,
@@ -249,14 +259,21 @@ export function defaultCommandRunner(unit: CommandUnit, context: VerificationCon
     if (process.env.windir) env.windir = process.env.windir;
   }
   return new Promise((resolveRun) => {
-    const shell = process.platform === "win32" ? "powershell.exe" : "/bin/sh";
-    const shellArgs = process.platform === "win32" ? ["-NoProfile", "-Command", unit.command] : ["-c", unit.command];
-    // On Linux a network namespace is the only real (non-cooperative) denial we
-    // can request with standard tools. `allowNetwork` defaults to false; Windows
-    // and macOS still rely on the proxy/env boundary and are documented as such.
-    const offline = process.platform === "linux" && unit.allowNetwork !== true && existsSync("/usr/bin/unshare");
-    const executable = offline ? "/usr/bin/unshare" : shell;
-    const args = offline ? ["-n", shell, ...shellArgs] : shellArgs;
+    const nodeCommand = unit.command.match(/^node(?:\s+(.*))?$/s);
+    // Run `node ...` directly. Avoid a PowerShell/cmd hop that silently drops
+    // arguments on some Windows hosts and makes verification lie.
+    let executable = process.execPath;
+    let args = splitCommandArgs(nodeCommand?.[1] ?? "");
+    if (!nodeCommand) {
+      const shell = process.platform === "win32" ? "powershell.exe" : "/bin/sh";
+      const shellArgs = process.platform === "win32" ? ["-NoProfile", "-Command", unit.command] : ["-c", unit.command];
+      // On Linux a network namespace is the only real (non-cooperative) denial
+      // we can request with standard tools. `allowNetwork` defaults to false;
+      // Windows and macOS rely on the proxy/env boundary and are documented.
+      const offline = process.platform === "linux" && unit.allowNetwork !== true && existsSync("/usr/bin/unshare");
+      executable = offline ? "/usr/bin/unshare" : shell;
+      args = offline ? ["-n", shell, ...shellArgs] : shellArgs;
+    }
     execFile(
       executable,
       args,
