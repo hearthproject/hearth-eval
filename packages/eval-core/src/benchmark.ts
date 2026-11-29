@@ -59,6 +59,7 @@ export interface BenchmarkRun {
   status: BenchmarkRunStatus;
   startedAt: string | null;
   endedAt: string | null;
+  provenance: string;
   config: Record<string, unknown>;
   rawDir: string;
   summary: BenchmarkRunSummary | null;
@@ -120,6 +121,9 @@ export interface BenchmarkRunSummary {
   costKnownTrials: number;
   costPerSolvedUsd: number | null;
   avgDurationMs: number | null;
+  p50DurationMs?: number | null;
+  p95DurationMs?: number | null;
+  failureCategories?: Record<string, number>;
   infraErrorRate: number;
   wilson95: BenchmarkWilsonInterval | null;
 }
@@ -225,6 +229,7 @@ export interface BenchmarkImportRunInput {
   status: BenchmarkRunStatus;
   startedAt: string | null;
   endedAt: string | null;
+  provenance?: string;
   config: Record<string, unknown>;
   rawDir: string;
   createdAt: string;
@@ -305,6 +310,13 @@ export function wilsonInterval(successes: number, total: number, z = 1.96): Benc
   };
 }
 
+function percentile(values: readonly number[], p: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((left, right) => left - right);
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1));
+  return sorted[index] ?? null;
+}
+
 export function summarizeBenchmarkTrials(
   trials: BenchmarkTrial[],
   pricing?: BenchmarkPricing | null
@@ -325,6 +337,8 @@ export function summarizeBenchmarkTrials(
   let costKnownTrials = 0;
   let durationSum = 0;
   let durationCount = 0;
+  const durations: number[] = [];
+  const failureCategories: Record<string, number> = {};
   const taskKeys = new Set<string>();
 
   for (const trial of trials) {
@@ -340,6 +354,10 @@ export function summarizeBenchmarkTrials(
     if (trial.durationMs !== null) {
       durationSum += trial.durationMs;
       durationCount += 1;
+      durations.push(trial.durationMs);
+    }
+    if (trial.status !== "passed") {
+      failureCategories[trial.status] = (failureCategories[trial.status] ?? 0) + 1;
     }
     if (trial.reward !== null && Number.isFinite(trial.reward)) {
       validTrials += 1;
@@ -393,6 +411,9 @@ export function summarizeBenchmarkTrials(
     costKnownTrials,
     costPerSolvedUsd,
     avgDurationMs: durationCount > 0 ? durationSum / durationCount : null,
+    p50DurationMs: percentile(durations, 0.5),
+    p95DurationMs: percentile(durations, 0.95),
+    failureCategories,
     infraErrorRate: totalTrials > 0 ? infraErrors / totalTrials : 0,
     wilson95
   };

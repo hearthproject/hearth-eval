@@ -240,6 +240,10 @@ export const api = {
     method: "POST",
     body: JSON.stringify(input)
   }),
+  importHearthBenchmark: (input: { reportPath: string; datasetName?: string | undefined; datasetVersion?: string | undefined; dryRun?: boolean | undefined }) => request<BenchmarkImportResult>("/api/benchmarks/import-hearth", {
+    method: "POST",
+    body: JSON.stringify(input)
+  }),
   benchmark: (id: string) => request<BenchmarkDetailResponse>(`/api/benchmarks/${encodeURIComponent(id)}`),
   benchmarkTrials: (id: string, filters: { taskKey?: string; status?: string; limit?: number; offset?: number } = {}) => {
     const query = new URLSearchParams();

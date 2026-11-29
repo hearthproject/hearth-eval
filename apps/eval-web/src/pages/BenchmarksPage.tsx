@@ -51,6 +51,7 @@ export function BenchmarksPage() {
   const [pricingOutput, setPricingOutput] = useState("");
   const [pricingCached, setPricingCached] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [reportPath, setReportPath] = useState("");
 
   const runsQuery = useQuery({ queryKey: ["benchmarks"], queryFn: api.benchmarks });
   const jobsQuery = useQuery({ queryKey: ["benchmark-jobs"], queryFn: api.benchmarkJobs });
@@ -100,6 +101,28 @@ export function BenchmarksPage() {
   function submit(event: FormEvent<HTMLFormElement>, dryRun: boolean) {
     event.preventDefault();
     runImport(dryRun);
+  }
+
+  const hearthImportMutation = useMutation({
+    mutationFn: (dryRun: boolean) => api.importHearthBenchmark({
+      reportPath: reportPath.trim(),
+      datasetName: datasetName.trim() || undefined,
+      datasetVersion: datasetVersion.trim() || undefined,
+      dryRun
+    }),
+    onSuccess: (result) => {
+      setNotice(`${result.dryRun ? "预览" : "导入"} Hearth 报告完成：${result.runId}，${result.trialCount} 个 trial，provenance 已随报告记录。`);
+      if (!result.dryRun) void queryClient.invalidateQueries({ queryKey: ["benchmarks"] });
+    }
+  });
+
+  function runHearthImport(dryRun: boolean) {
+    setNotice(null);
+    if (!reportPath.trim()) {
+      setNotice("请填写 Hearth 报告 JSON 的绝对路径。");
+      return;
+    }
+    hearthImportMutation.mutate(dryRun);
   }
 
   const runs = runsQuery.data?.runs ?? [];
@@ -167,6 +190,24 @@ export function BenchmarksPage() {
         {jobsQuery.error ? <div className="benchmark-notice danger">读取 Harbor jobs 失败：{jobsQuery.error instanceof Error ? jobsQuery.error.message : String(jobsQuery.error)}</div> : null}
       </section>
 
+      <section className="panel benchmark-import-panel">
+        <SectionHeader
+          title="导入 Hearth 报告"
+          detail={<span>读取 hearth-os <code>bench:report</code> 生成的 JSON，保留 <code>provenance</code>，不伪装成 Harbor job。</span>}
+        />
+        <div className="benchmark-import-grid">
+          <label className="field-label benchmark-field-wide">报告路径
+            <input value={reportPath} onChange={(event) => setReportPath(event.target.value)} placeholder="D:\\App\\hearth-os\\bench\\reports\\terminal-mini.json" />
+            <small>合成 fixture 报告会标记为 <code>synthetic_fixture</code>，界面不得当作模型分数。</small>
+          </label>
+          <div className="benchmark-import-actions">
+            <button className="button" type="button" onClick={() => runHearthImport(true)} disabled={hearthImportMutation.isPending}>仅预览</button>
+            <button className="button button-primary" type="button" onClick={() => runHearthImport(false)} disabled={hearthImportMutation.isPending}>导入报告</button>
+          </div>
+        </div>
+        {hearthImportMutation.error ? <div className="benchmark-notice danger">{hearthImportMutation.error instanceof Error ? hearthImportMutation.error.message : String(hearthImportMutation.error)}</div> : null}
+      </section>
+
       <section className="panel">
         <SectionHeader title="Benchmark runs" detail="按导入时间倒序" action={<span className="benchmark-hint"><Download size={14} /> 详情页可导出 CSV</span>} />
         {runsQuery.isLoading ? <LoadingState text="正在读取 benchmark runs" /> : null}
@@ -179,6 +220,7 @@ export function BenchmarksPage() {
                   <th>Run</th>
                   <th>Dataset</th>
                   <th>Harness / Model</th>
+                  <th>Provenance</th>
                   <th>Tasks / Trials</th>
                   <th>Mean reward</th>
                   <th>pass@5</th>
@@ -195,6 +237,7 @@ export function BenchmarksPage() {
                     <td><code title={run.id}>{run.jobId}</code><small className="benchmark-run-id">{run.id}</small></td>
                     <td>{run.datasetId.split("@")[0]}<small>{run.datasetId.split("@")[1]}</small></td>
                     <td>{run.harnessName}<small>{run.harnessVersion} · {run.model}</small></td>
+                    <td><span className={`benchmark-provenance provenance-${run.provenance}`}>{run.provenance}</span></td>
                     <td>{run.summary?.totalTasks ?? "—"} / {run.summary?.totalTrials ?? "—"}</td>
                     <td><strong>{formatReward(run.summary?.meanReward ?? null)}</strong></td>
                     <td>{formatReward(run.summary?.passAt5 ?? null)}</td>

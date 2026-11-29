@@ -225,6 +225,8 @@ export function BenchmarkDetailPage() {
         <MetricCard label="Tasks resolved" value={`${summary?.resolvedTasks ?? "—"} / ${summary?.totalTasks ?? "—"}`} detail={`${summary?.validTrials ?? "—"} valid trials`} />
         <MetricCard label="Tokens" value={formatBenchmarkTokens(summary?.totalTokens)} detail={`in ${formatBenchmarkTokens(summary?.inputTokens)} · out ${formatBenchmarkTokens(summary?.outputTokens)}`} />
         <MetricCard label="Cost" value={formatMoney(summary?.costUsd)} detail={summary?.costPerSolvedUsd != null ? `${formatMoney(summary.costPerSolvedUsd)} / solved` : "未提供单价"} />
+        <MetricCard label="Latency p50 / p95" value={summary?.p50DurationMs != null ? `${summary.p50DurationMs} ms` : "—"} detail={summary?.p95DurationMs != null ? `p95 ${summary.p95DurationMs} ms` : "—"} />
+        <MetricCard label="Failure taxonomy" value={Object.values(summary?.failureCategories ?? {}).reduce((sum, count) => sum + count, 0)} detail={Object.entries(summary?.failureCategories ?? {}).map(([kind, count]) => `${kind}: ${count}`).join(" · ") || "无失败"} tone={Object.keys(summary?.failureCategories ?? {}).length ? "warning" : "neutral"} />
         <MetricCard label="Infra errors" value={formatReward(summary?.infraErrorRate)} detail={`${summary?.errorTrials ?? 0} error · ${summary?.timeoutTrials ?? 0} timeout · ${summary?.budgetExceededTrials ?? 0} budget`} tone={summary?.infraErrorRate ? "warning" : "neutral"} />
       </section>
 

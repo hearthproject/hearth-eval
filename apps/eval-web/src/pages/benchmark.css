@@ -115,6 +115,22 @@
   border-radius: 50%;
 }
 
+.benchmark-provenance {
+  display: inline-flex;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.benchmark-provenance.provenance-synthetic_fixture {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
 .benchmark-status.tone-success {
   color: var(--success);
   background: var(--success-wash);

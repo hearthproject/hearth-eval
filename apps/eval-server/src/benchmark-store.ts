@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS benchmark_runs (
   status TEXT NOT NULL,
   started_at TEXT,
   ended_at TEXT,
+  provenance TEXT NOT NULL DEFAULT 'unknown',
   config_json TEXT NOT NULL,
   raw_dir TEXT NOT NULL,
   summary_json TEXT,
@@ -176,6 +177,7 @@ function mapRun(row: DbRow): BenchmarkRun {
     status: String(row.status) as BenchmarkRunStatus,
     startedAt: textOrNull(row.started_at),
     endedAt: textOrNull(row.ended_at),
+    provenance: row.provenance ? String(row.provenance) : "unknown",
     config: parseJsonObject(row.config_json),
     rawDir: String(row.raw_dir),
     summary: summarizeJson(row.summary_json),
@@ -226,6 +228,7 @@ export class BenchmarkStore {
     }
     if (!runColumns.some((column) => column.name === "updated_at")) {
       this.db.exec("ALTER TABLE benchmark_runs ADD COLUMN updated_at TEXT");
+      this.db.exec("ALTER TABLE benchmark_runs ADD COLUMN provenance TEXT NOT NULL DEFAULT 'unknown'");
     }
     const trialColumns = this.db.prepare("PRAGMA table_info(benchmark_trials)").all() as DbRow[];
     if (!trialColumns.some((column) => column.name === "verifier_stdout")) {
@@ -309,8 +312,8 @@ export class BenchmarkStore {
     this.db.prepare(`
       INSERT INTO benchmark_runs (
         id, dataset_id, job_id, harness_name, harness_version, model, status,
-        started_at, ended_at, config_json, raw_dir, summary_json, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
+        started_at, ended_at, provenance, config_json, raw_dir, summary_json, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         dataset_id=excluded.dataset_id,
         job_id=excluded.job_id,
@@ -320,6 +323,7 @@ export class BenchmarkStore {
         status=excluded.status,
         started_at=excluded.started_at,
         ended_at=excluded.ended_at,
+        provenance=excluded.provenance,
         config_json=excluded.config_json,
         raw_dir=excluded.raw_dir,
         updated_at=excluded.updated_at
@@ -333,6 +337,7 @@ export class BenchmarkStore {
       input.status,
       input.startedAt,
       input.endedAt,
+      input.provenance ?? "unknown",
       stringifyJson(input.config),
       input.rawDir,
       input.createdAt,

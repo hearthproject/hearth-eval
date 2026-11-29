@@ -1,13 +1,15 @@
 import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { BenchmarkImportInput, BenchmarkPricing } from "@hearth/eval-core";
+import type { BenchmarkPricing } from "@hearth/eval-core";
 import { DB_PATH, HARBOR_JOBS_ROOT } from "./config.ts";
 import { EvalStore } from "./store.ts";
 import { BenchmarkImportError, importHarborJob } from "./benchmark-import.ts";
+import { importHearthReport } from "./hearth-benchmark-import.ts";
 
 export interface BenchmarkCliOptions {
   job: string | null;
+  report: string | null;
   datasetName: string | null;
   datasetVersion: string | null;
   harnessName: string | null;
@@ -23,9 +25,11 @@ export interface BenchmarkCliOptions {
 
 const HELP = `Usage:
   npm run bench:import -- --job <job-dir> [options]
+  npm run bench:import -- --hearth-report <report.json> [options]
 
-Required:
+Required (one of):
   --job <name>                 Harbor job directory, relative to --jobs-root or absolute
+  --hearth-report <path>       Hearth suite/report JSON with a provenance field
 
 Options:
   --dataset <name>             Dataset name (default: terminal-bench/terminal-bench-2-1)
@@ -65,6 +69,7 @@ export function parseBenchmarkCliArgs(args: string[]): BenchmarkCliOptions {
     allowPositionals: false,
     options: {
       job: { type: "string" },
+      "hearth-report": { type: "string" },
       dataset: { type: "string" },
       version: { type: "string" },
       harness: { type: "string" },
@@ -97,6 +102,7 @@ export function parseBenchmarkCliArgs(args: string[]): BenchmarkCliOptions {
 
   return {
     job: optionalString(values.job),
+    report: optionalString(values["hearth-report"]),
     datasetName: optionalString(values.dataset),
     datasetVersion: optionalString(values.version),
     harnessName: optionalString(values.harness),
@@ -142,8 +148,8 @@ function run(): void {
     console.log(HELP);
     return;
   }
-  if (!options.job) {
-    console.error("bench:import: --job is required\n");
+  if (!options.job && !options.report) {
+    console.error("bench:import: --job or --hearth-report is required\n");
     console.error(HELP);
     process.exitCode = 2;
     return;
@@ -151,20 +157,31 @@ function run(): void {
 
   const dbPath = resolve(options.db ?? DB_PATH);
   const jobsRoot = resolve(options.jobsRoot ?? HARBOR_JOBS_ROOT);
-  const input: BenchmarkImportInput = {
-    jobDir: options.job,
-    datasetName: options.datasetName ?? undefined,
-    datasetVersion: options.datasetVersion ?? undefined,
-    harnessName: options.harnessName ?? undefined,
-    harnessVersion: options.harnessVersion ?? undefined,
-    model: options.model ?? undefined,
-    pricing: options.pricing ?? undefined,
-    dryRun: options.dryRun
-  };
-
   const store = new EvalStore(dbPath);
   try {
-    const result = importHarborJob({ store, jobsRoot, input });
+    const result = options.report
+      ? importHearthReport({
+          store,
+          reportPath: options.report,
+          datasetName: options.datasetName ?? undefined,
+          datasetVersion: options.datasetVersion ?? undefined,
+          pricing: options.pricing ?? undefined,
+          dryRun: options.dryRun
+        })
+      : importHarborJob({
+          store,
+          jobsRoot,
+          input: {
+            jobDir: options.job as string,
+            datasetName: options.datasetName ?? undefined,
+            datasetVersion: options.datasetVersion ?? undefined,
+            harnessName: options.harnessName ?? undefined,
+            harnessVersion: options.harnessVersion ?? undefined,
+            model: options.model ?? undefined,
+            pricing: options.pricing ?? undefined,
+            dryRun: options.dryRun
+          }
+        });
     console.log(options.json ? JSON.stringify(result, null, 2) : formatSummary(result));
   } catch (error) {
     if (error instanceof BenchmarkImportError) {

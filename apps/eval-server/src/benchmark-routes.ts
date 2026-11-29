@@ -13,6 +13,7 @@ import {
   toBenchmarkCsv
 } from "@hearth/eval-core";
 import { BenchmarkImportError, importHarborJob, listHarborJobCandidates } from "./benchmark-import.ts";
+import { importHearthReport } from "./hearth-benchmark-import.ts";
 import type { EvalStore } from "./store.ts";
 
 const importSchema = z.object({
@@ -25,6 +26,18 @@ const importSchema = z.object({
   harnessName: z.string().trim().min(1).max(120).optional(),
   harnessVersion: z.string().trim().min(1).max(80).optional(),
   model: z.string().trim().min(1).max(200).optional(),
+  pricing: z.object({
+    inputPerMillionUsd: z.number().nonnegative(),
+    outputPerMillionUsd: z.number().nonnegative(),
+    cachedPerMillionUsd: z.number().nonnegative().optional()
+  }).strict().optional(),
+  dryRun: z.boolean().optional()
+}).strict();
+
+const hearthImportSchema = z.object({
+  reportPath: z.string().trim().min(1).max(2_048),
+  datasetName: z.string().trim().min(1).max(200).optional(),
+  datasetVersion: z.string().trim().min(1).max(80).optional(),
   pricing: z.object({
     inputPerMillionUsd: z.number().nonnegative(),
     outputPerMillionUsd: z.number().nonnegative(),
@@ -105,6 +118,18 @@ export async function registerBenchmarkRoutes(app: FastifyInstance, options: Ben
         store: options.store,
         jobsRoot: options.jobsRoot,
         input: toImportInput(parsed)
+      });
+    });
+
+    scope.post("/import-hearth", async (request): Promise<BenchmarkImportResult> => {
+      const parsed = hearthImportSchema.parse(request.body);
+      return importHearthReport({
+        store: options.store,
+        reportPath: parsed.reportPath,
+        datasetName: parsed.datasetName,
+        datasetVersion: parsed.datasetVersion,
+        pricing: parsed.pricing,
+        dryRun: parsed.dryRun
       });
     });
 
