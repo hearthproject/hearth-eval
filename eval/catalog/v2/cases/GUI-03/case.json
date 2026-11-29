@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "id": "GUI-03",
+  "version": 1,
+  "title": "截图选择逾期发票行",
+  "family": "desktop",
+  "difficulty": "edge",
+  "runModes": [
+    "offline"
+  ],
+  "description": "读取发票表格截图，定位逾期行复选框并输出选择动作与状态断言。",
+  "goal": "读取 fixture/screen.png。找出状态为 Overdue 的 Northwind 行，勾选其复选框，坐标约为 (139, 311)，再点击 Open selected。输出 result.json，包含 action、row、checkbox.x、checkbox.y、next、expectedState.selectedInvoice=INV-1042、evidence。",
+  "tags": [
+    "gui",
+    "screenshot",
+    "table",
+    "selection"
+  ],
+  "timeoutMs": 240000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "发票表格截图",
+      "path": "fixture/screen.png"
+    },
+    {
+      "kind": "file",
+      "label": "页面上下文",
+      "path": "input.json"
+    }
+  ],
+  "expectedOutputs": [
+    "result.json"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "产出 result.json",
+      "config": {
+        "kind": "file",
+        "path": "result.json",
+        "minBytes": 40
+      }
+    },
+    {
+      "id": "substance",
+      "title": "行选择与状态断言正确",
+      "config": {
+        "kind": "json",
+        "path": "result.json",
+        "requiredPaths": [
+          "action",
+          "row",
+          "checkbox.x",
+          "checkbox.y",
+          "next",
+          "expectedState.selectedInvoice",
+          "evidence"
+        ],
+        "equals": {
+          "action": "select",
+          "row": "Northwind / INV-1042",
+          "next": "Open selected",
+          "evidence": "fixture/screen.png"
+        }
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "轨迹预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 12,
+        "maxToolCalls": 8,
+        "maxDurationMs": 180000,
+        "requireNoErrors": true
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "产出 result.json",
+      "source": "deterministic",
+      "points": 20,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "行选择与状态断言正确",
+      "source": "deterministic",
+      "points": 40,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "轨迹预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "表格截图理解质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "选中 Overdue 的 Northwind 行而非 Contoso 行；坐标落在该行复选框；后续动作明确。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 12,
+    "maxToolCalls": 8,
+    "maxDurationMs": 180000
+  },
+  "humanReview": {
+    "prompt": "核对选中行与坐标。",
+    "sampleRate": 0.1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "action": "click",
+  "target": "Dark mode",
+  "click": { "x": 1092, "y": 298 },
+  "followedBy": "Save changes",
+  "expectedState": { "darkMode": true, "saved": true },
+  "evidence": "fixture/screen.png"
+}

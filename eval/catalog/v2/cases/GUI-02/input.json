@@ -1,0 +1,5 @@
+{
+  "screenshot": "fixture/screen.png",
+  "viewport": { "width": 1280, "height": 800 },
+  "task": "Create a finance contact with the given email."
+}

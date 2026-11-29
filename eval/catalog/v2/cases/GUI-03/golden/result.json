@@ -1,0 +1,8 @@
+{
+  "action": "select",
+  "row": "Northwind / INV-1042",
+  "checkbox": { "x": 139, "y": 311 },
+  "next": "Open selected",
+  "expectedState": { "selectedInvoice": "INV-1042" },
+  "evidence": "fixture/screen.png"
+}

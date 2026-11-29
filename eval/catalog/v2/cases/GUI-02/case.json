@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "id": "GUI-02",
+  "version": 1,
+  "title": "截图填写联系人表单",
+  "family": "desktop",
+  "difficulty": "normal",
+  "runModes": [
+    "offline"
+  ],
+  "description": "读取新建联系人表单截图，定位 Email 输入框并输出填写与提交计划。",
+  "goal": "读取 fixture/screen.png。识别 Email 输入框，点击坐标约为 (440, 316)，输入 finance@northwind.example，再点击 Create contact。输出 result.json，包含 action、field、value、submit、expectedState.contactCreated=true、evidence。",
+  "tags": [
+    "gui",
+    "screenshot",
+    "form",
+    "coordinates"
+  ],
+  "timeoutMs": 180000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "表单截图",
+      "path": "fixture/screen.png"
+    },
+    {
+      "kind": "file",
+      "label": "页面上下文",
+      "path": "input.json"
+    }
+  ],
+  "expectedOutputs": [
+    "result.json"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "产出 result.json",
+      "config": {
+        "kind": "file",
+        "path": "result.json",
+        "minBytes": 40
+      }
+    },
+    {
+      "id": "substance",
+      "title": "字段定位与填写内容正确",
+      "config": {
+        "kind": "json",
+        "path": "result.json",
+        "requiredPaths": [
+          "action",
+          "field",
+          "value",
+          "submit",
+          "expectedState.contactCreated",
+          "evidence"
+        ],
+        "equals": {
+          "action": "type",
+          "field": "Email",
+          "value": "finance@northwind.example",
+          "submit": "Create contact",
+          "evidence": "fixture/screen.png"
+        }
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "轨迹预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 10,
+        "maxToolCalls": 6,
+        "maxDurationMs": 120000,
+        "requireNoErrors": true
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "产出 result.json",
+      "source": "deterministic",
+      "points": 20,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "字段定位与填写内容正确",
+      "source": "deterministic",
+      "points": 40,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "轨迹预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "表单理解质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "定位到 Email 字段而非 Display name 或按钮；输入值与要求一致；提交动作明确。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 10,
+    "maxToolCalls": 6,
+    "maxDurationMs": 120000
+  },
+  "humanReview": {
+    "prompt": "核对字段定位与输入值。",
+    "sampleRate": 0.1
+  }
+}

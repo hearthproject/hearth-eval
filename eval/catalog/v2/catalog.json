@@ -14,7 +14,7 @@
     "research": 5,
     "code": 5,
     "web": 5,
-    "desktop": 5,
+    "desktop": 8,
     "cross-app": 5,
     "operations": 5,
     "memory": 5
@@ -38,5 +38,5 @@
     "requiresGoldenForOffline": true
   },
   "note": "v2 为活动 catalog；v1 已归档到 eval/catalog/v1/cases 仅用于历史回归。",
-  "updatedAt": "2026-11-17"
+  "updatedAt": "2026-11-29"
 }

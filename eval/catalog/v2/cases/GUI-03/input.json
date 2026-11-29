@@ -1,0 +1,5 @@
+{
+  "screenshot": "fixture/screen.png",
+  "viewport": { "width": 1280, "height": 800 },
+  "task": "Select the overdue Northwind invoice and open it."
+}

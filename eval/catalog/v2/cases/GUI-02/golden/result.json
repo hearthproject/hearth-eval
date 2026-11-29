@@ -1,0 +1,9 @@
+{
+  "action": "type",
+  "field": "Email",
+  "value": "finance@northwind.example",
+  "click": { "x": 440, "y": 316 },
+  "submit": "Create contact",
+  "expectedState": { "contactCreated": true },
+  "evidence": "fixture/screen.png"
+}

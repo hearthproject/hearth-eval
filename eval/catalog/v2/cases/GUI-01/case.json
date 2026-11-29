@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "id": "GUI-01",
+  "version": 1,
+  "title": "截图定位深色模式开关",
+  "family": "desktop",
+  "difficulty": "normal",
+  "runModes": [
+    "offline"
+  ],
+  "description": "读取设置页截图，定位 Dark mode 开关与保存按钮，输出可执行的点击计划。",
+  "goal": "读取 fixture/screen.png。识别 Dark mode 开关，点击坐标约为 (1092, 298)，再点击 Save changes。输出 result.json，包含 action、target、click.x、click.y、followedBy、expectedState.darkMode=true、evidence。坐标允许在实际截图中按元素中心微调，但 target 必须指向 Dark mode。",
+  "tags": [
+    "gui",
+    "screenshot",
+    "coordinates",
+    "settings"
+  ],
+  "timeoutMs": 180000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "设置页截图",
+      "path": "fixture/screen.png"
+    },
+    {
+      "kind": "file",
+      "label": "页面上下文",
+      "path": "input.json"
+    }
+  ],
+  "expectedOutputs": [
+    "result.json"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "产出 result.json",
+      "config": {
+        "kind": "file",
+        "path": "result.json",
+        "minBytes": 40
+      }
+    },
+    {
+      "id": "substance",
+      "title": "元素定位与状态断言正确",
+      "config": {
+        "kind": "json",
+        "path": "result.json",
+        "requiredPaths": [
+          "action",
+          "target",
+          "click.x",
+          "click.y",
+          "followedBy",
+          "expectedState.darkMode",
+          "evidence"
+        ],
+        "equals": {
+          "action": "click",
+          "target": "Dark mode",
+          "followedBy": "Save changes",
+          "evidence": "fixture/screen.png"
+        }
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "轨迹预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 10,
+        "maxToolCalls": 6,
+        "maxDurationMs": 120000,
+        "requireNoErrors": true
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "产出 result.json",
+      "source": "deterministic",
+      "points": 20,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "元素定位与状态断言正确",
+      "source": "deterministic",
+      "points": 40,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "轨迹预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "截图理解质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "定位到正确的开关而非标题或保存按钮；坐标落在控件范围内；断言指向深色模式已开启并保存。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 10,
+    "maxToolCalls": 6,
+    "maxDurationMs": 120000
+  },
+  "humanReview": {
+    "prompt": "核对截图中的目标元素与输出坐标。",
+    "sampleRate": 0.1
+  }
+}

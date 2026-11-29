@@ -1,0 +1,5 @@
+{
+  "screenshot": "fixture/screen.png",
+  "viewport": { "width": 1280, "height": 800 },
+  "task": "Enable dark mode and save the settings page."
+}
