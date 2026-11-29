@@ -13,7 +13,15 @@ export function CalibrationPanel() {
     {report.error && <p role="alert">{report.error.message}</p>}
     <div><button className="button" type="button" disabled={report.isFetching} onClick={() => void report.refetch()}>重新校准</button></div>
     {data && <>
-      <p>{data.version} · {data.labelStatus === "seed_unreviewed" ? "种子样本，尚未经人工确认，不能当作真实准确率" : `人工标注：${data.reviewedBy}`} · {data.summary.total} 个样本</p>
+      <p>{data.version} · {data.labelStatus === "seed_unreviewed" ? "种子样本，尚未经人工确认，不能当作真实准确率" : data.labelStatus === "author_audited" ? `作者审核（${data.reviewedBy}），不等同于独立人工标注` : `人工标注：${data.reviewedBy}`} · {data.summary.total} 个样本</p>
+      <p>Cohen&apos;s κ = <strong>{data.summary.cohensKappa ?? "—"}</strong> · 阈值 κ ≥ 0.8 且误放过率 ≤ 5%：<strong>{data.summary.cohensKappa !== null && data.summary.cohensKappa >= 0.8 && (data.summary.falsePassRate ?? 100) <= 5 ? "通过" : "未通过"}</strong></p>
+      <div className="table-wrap"><table className="data-table">
+        <thead><tr><th>混淆矩阵</th><th>实际通过</th><th>实际未通过</th><th>证据不足</th><th>检查器错误</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">标注通过</th><td>{data.summary.confusionMatrix.truePass}</td><td>{data.summary.confusionMatrix.falseFail}</td><td>—</td><td>—</td></tr>
+          <tr><th scope="row">标注未通过</th><td>{data.summary.confusionMatrix.falsePass}</td><td>{data.summary.confusionMatrix.trueFail}</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table></div>
       <div className="table-wrap"><table className="data-table">
         <thead><tr><th>规则集</th><th>正确 / 错误样本</th><th>误放过</th><th>误拒绝</th><th>可判定覆盖率</th><th>检查器错误</th></tr></thead>
         <tbody>{data.groups.map(group => <tr key={group.id}><th scope="row">{group.title}</th><td>{group.positive} / {group.negative}</td><td>{group.falsePass} · {percent(group.falsePassRate)}</td><td>{group.falseFail} · {percent(group.falseFailRate)}</td><td>{percent(group.coverage)}</td><td>{group.graderError}</td></tr>)}</tbody>

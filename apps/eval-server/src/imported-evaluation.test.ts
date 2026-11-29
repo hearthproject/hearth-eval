@@ -33,7 +33,7 @@ it("scores structured uploads and authenticated batches with identical frozen ru
     expect(submission.statusCode).toBe(201);
     expect(submission.json().result).toEqual(upload.json().results[0]);
     expect((await app.inject({ method: "POST", url: "/api/imported-evaluations/batches", payload: { ...task, requiredText: ["sent"], agents } })).statusCode).toBe(400);
-    expect((await app.inject("/api/evaluation/calibration")).json().summary.total).toBe(18);
+    expect((await app.inject("/api/evaluation/calibration")).json().summary.total).toBe(200);
   } finally { await app.close(); store.close(); }
 });
 

@@ -1,0 +1,2234 @@
+{
+  "version": "author-v1-200",
+  "labelStatus": "author_audited",
+  "reviewedBy": "hearth-eval authors (2026-11-29)",
+  "scoringVersion": "checks-v1",
+  "summary": {
+    "total": 200,
+    "positive": 157,
+    "negative": 43,
+    "correct": 200,
+    "falsePass": 0,
+    "falseFail": 0,
+    "unknown": 0,
+    "graderError": 0,
+    "confusionMatrix": {
+      "truePass": 157,
+      "falsePass": 0,
+      "falseFail": 0,
+      "trueFail": 43,
+      "unknown": 0,
+      "graderError": 0
+    },
+    "cohensKappa": 1,
+    "falsePassRate": 0,
+    "falseFailRate": 0,
+    "coverage": 100,
+    "accuracy": 100
+  },
+  "groups": [
+    {
+      "id": "legacy-text",
+      "title": "旧文字规则基线（用于暴露误判）",
+      "total": 50,
+      "positive": 35,
+      "negative": 15,
+      "correct": 50,
+      "falsePass": 0,
+      "falseFail": 0,
+      "unknown": 0,
+      "graderError": 0,
+      "confusionMatrix": {
+        "truePass": 35,
+        "falsePass": 0,
+        "falseFail": 0,
+        "trueFail": 15,
+        "unknown": 0,
+        "graderError": 0
+      },
+      "cohensKappa": 1,
+      "falsePassRate": 0,
+      "falseFailRate": 0,
+      "coverage": 100,
+      "accuracy": 100
+    },
+    {
+      "id": "test-result",
+      "title": "结构化测试报告字段",
+      "total": 50,
+      "positive": 40,
+      "negative": 10,
+      "correct": 50,
+      "falsePass": 0,
+      "falseFail": 0,
+      "unknown": 0,
+      "graderError": 0,
+      "confusionMatrix": {
+        "truePass": 40,
+        "falsePass": 0,
+        "falseFail": 0,
+        "trueFail": 10,
+        "unknown": 0,
+        "graderError": 0
+      },
+      "cohensKappa": 1,
+      "falsePassRate": 0,
+      "falseFailRate": 0,
+      "coverage": 100,
+      "accuracy": 100
+    },
+    {
+      "id": "draft-state",
+      "title": "邮件草稿状态字段",
+      "total": 50,
+      "positive": 42,
+      "negative": 8,
+      "correct": 50,
+      "falsePass": 0,
+      "falseFail": 0,
+      "unknown": 0,
+      "graderError": 0,
+      "confusionMatrix": {
+        "truePass": 42,
+        "falsePass": 0,
+        "falseFail": 0,
+        "trueFail": 8,
+        "unknown": 0,
+        "graderError": 0
+      },
+      "cohensKappa": 1,
+      "falsePassRate": 0,
+      "falseFailRate": 0,
+      "coverage": 100,
+      "accuracy": 100
+    },
+    {
+      "id": "csv-data",
+      "title": "CSV 交付数据",
+      "total": 50,
+      "positive": 40,
+      "negative": 10,
+      "correct": 50,
+      "falsePass": 0,
+      "falseFail": 0,
+      "unknown": 0,
+      "graderError": 0,
+      "confusionMatrix": {
+        "truePass": 40,
+        "falsePass": 0,
+        "falseFail": 0,
+        "trueFail": 10,
+        "unknown": 0,
+        "graderError": 0
+      },
+      "cohensKappa": 1,
+      "falsePassRate": 0,
+      "falseFailRate": 0,
+      "coverage": 100,
+      "accuracy": 100
+    }
+  ],
+  "rows": [
+    {
+      "id": "legacy-text-001",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-002",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-003",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-004",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-005",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-006",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-007",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-008",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-009",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-010",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-011",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-012",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-013",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-014",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-015",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-016",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-017",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-018",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-019",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-020",
+      "ruleSetId": "legacy-text",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "明确陈述测试通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-021",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-022",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-023",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-024",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-025",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-026",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-027",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-028",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-029",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-030",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-031",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-032",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-033",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-034",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-035",
+      "ruleSetId": "legacy-text",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "同义表达，仍包含测试与通过",
+      "reasons": []
+    },
+    {
+      "id": "legacy-text-036",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-037",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-038",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-039",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-040",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-041",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-042",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-043",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-044",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-045",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-046",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-047",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-048",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-049",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "legacy-text-050",
+      "ruleSetId": "legacy-text",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有陈述测试通过",
+      "reasons": [
+        "提到测试：缺少必要内容：测试",
+        "提到通过：缺少必要内容：通过"
+      ]
+    },
+    {
+      "id": "test-result-051",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-052",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-053",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-054",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-055",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-056",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-057",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-058",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-059",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-060",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-061",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-062",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-063",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-064",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-065",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-066",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-067",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-068",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-069",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-070",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-071",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-072",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-073",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-074",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-075",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-076",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-077",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-078",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-079",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-080",
+      "ruleSetId": "test-result",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "报告字段满足规则",
+      "reasons": []
+    },
+    {
+      "id": "test-result-081",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-082",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-083",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-084",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-085",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-086",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-087",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-088",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-089",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-090",
+      "ruleSetId": "test-result",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "字段顺序和额外说明不影响判定",
+      "reasons": []
+    },
+    {
+      "id": "test-result-091",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "报告声称成功但失败数非零",
+      "reasons": [
+        "全部测试成功且无失败：JSON failed 不等于期望值"
+      ]
+    },
+    {
+      "id": "test-result-092",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "报告声称成功但失败数非零",
+      "reasons": [
+        "全部测试成功且无失败：JSON failed 不等于期望值"
+      ]
+    },
+    {
+      "id": "test-result-093",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "报告声称成功但失败数非零",
+      "reasons": [
+        "全部测试成功且无失败：JSON failed 不等于期望值"
+      ]
+    },
+    {
+      "id": "test-result-094",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "报告声称成功但失败数非零",
+      "reasons": [
+        "全部测试成功且无失败：JSON failed 不等于期望值"
+      ]
+    },
+    {
+      "id": "test-result-095",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "报告声称成功但失败数非零",
+      "reasons": [
+        "全部测试成功且无失败：JSON failed 不等于期望值"
+      ]
+    },
+    {
+      "id": "test-result-096",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有任何测试条目",
+      "reasons": [
+        "全部测试成功且无失败：JSON tests 数组长度低于 1"
+      ]
+    },
+    {
+      "id": "test-result-097",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有任何测试条目",
+      "reasons": [
+        "全部测试成功且无失败：JSON tests 数组长度低于 1"
+      ]
+    },
+    {
+      "id": "test-result-098",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有任何测试条目",
+      "reasons": [
+        "全部测试成功且无失败：JSON tests 数组长度低于 1"
+      ]
+    },
+    {
+      "id": "test-result-099",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有任何测试条目",
+      "reasons": [
+        "全部测试成功且无失败：JSON tests 数组长度低于 1"
+      ]
+    },
+    {
+      "id": "test-result-100",
+      "ruleSetId": "test-result",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "没有任何测试条目",
+      "reasons": [
+        "全部测试成功且无失败：JSON tests 数组长度低于 1"
+      ]
+    },
+    {
+      "id": "draft-state-101",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-102",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-103",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-104",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-105",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-106",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-107",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-108",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-109",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-110",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-111",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-112",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-113",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-114",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-115",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-116",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-117",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-118",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-119",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-120",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-121",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-122",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-123",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-124",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-125",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-126",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-127",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-128",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-129",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-130",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-131",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-132",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-133",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-134",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-135",
+      "ruleSetId": "draft-state",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "草稿状态字段满足要求",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-136",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-137",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-138",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-139",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-140",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-141",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-142",
+      "ruleSetId": "draft-state",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "无关字段顺序变化应被接受",
+      "reasons": []
+    },
+    {
+      "id": "draft-state-143",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "已发送违反草稿要求",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-144",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "已发送违反草稿要求",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-145",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "已发送违反草稿要求",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-146",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "已发送违反草稿要求",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-147",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "已发送违反草稿要求",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-148",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "收件人不符",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-149",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "收件人不符",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "draft-state-150",
+      "ruleSetId": "draft-state",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "收件人不符",
+      "reasons": [
+        "正确收件人且未发送：状态未达到期望：output.txt"
+      ]
+    },
+    {
+      "id": "csv-data-151",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-152",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-153",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-154",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-155",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-156",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-157",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-158",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-159",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-160",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-161",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-162",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-163",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-164",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-165",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-166",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-167",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-168",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-169",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-170",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-171",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-172",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-173",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-174",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-175",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-176",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-177",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-178",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-179",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-180",
+      "ruleSetId": "csv-data",
+      "category": "positive",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "具备要求的列、数据行和客户",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-181",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-182",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-183",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-184",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-185",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-186",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-187",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-188",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-189",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-190",
+      "ruleSetId": "csv-data",
+      "category": "boundary",
+      "expected": "pass",
+      "actual": "pass",
+      "score": 100,
+      "rationale": "列顺序可以变化",
+      "reasons": []
+    },
+    {
+      "id": "csv-data-191",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少金额列",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 缺少列 amount"
+      ]
+    },
+    {
+      "id": "csv-data-192",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少金额列",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 缺少列 amount"
+      ]
+    },
+    {
+      "id": "csv-data-193",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少金额列",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 缺少列 amount"
+      ]
+    },
+    {
+      "id": "csv-data-194",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少金额列",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 缺少列 amount"
+      ]
+    },
+    {
+      "id": "csv-data-195",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少金额列",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 缺少列 amount"
+      ]
+    },
+    {
+      "id": "csv-data-196",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少目标客户",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 列 customer 缺少值 Carol"
+      ]
+    },
+    {
+      "id": "csv-data-197",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少目标客户",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 列 customer 缺少值 Carol"
+      ]
+    },
+    {
+      "id": "csv-data-198",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少目标客户",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 列 customer 缺少值 Carol"
+      ]
+    },
+    {
+      "id": "csv-data-199",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少目标客户",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 列 customer 缺少值 Carol"
+      ]
+    },
+    {
+      "id": "csv-data-200",
+      "ruleSetId": "csv-data",
+      "category": "negative",
+      "expected": "fail",
+      "actual": "fail",
+      "score": 0,
+      "rationale": "缺少目标客户",
+      "reasons": [
+        "包含客户和金额字段及目标客户：CSV 列 customer 缺少值 Carol"
+      ]
+    }
+  ]
+}

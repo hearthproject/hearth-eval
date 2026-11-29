@@ -3,7 +3,7 @@ import { evaluateSubmission, evaluationChecksSchema, type CheckStatus } from "./
 
 export const calibrationSuiteSchema = z.object({
   version: z.string().min(1),
-  labelStatus: z.enum(["seed_unreviewed", "human_reviewed"]),
+  labelStatus: z.enum(["seed_unreviewed", "author_audited", "human_reviewed"]),
   reviewedBy: z.string().min(1).optional(),
   ruleSets: z.array(z.object({ id: z.string().min(1), title: z.string().min(1), checks: evaluationChecksSchema }).strict()).min(1),
   samples: z.array(z.object({
@@ -11,7 +11,7 @@ export const calibrationSuiteSchema = z.object({
     text: z.string().max(40_000), expected: z.enum(["pass", "fail"]), rationale: z.string().min(1)
   }).strict()).min(1)
 }).strict().superRefine((suite, ctx) => {
-  if (suite.labelStatus === "human_reviewed" && !suite.reviewedBy?.trim()) ctx.addIssue({ code: "custom", message: "人工标注集须记录 reviewedBy" });
+  if (suite.labelStatus !== "seed_unreviewed" && !suite.reviewedBy?.trim()) ctx.addIssue({ code: "custom", message: "已审核标注集须记录 reviewedBy（author 或 human reviewer）" });
   if (new Set(suite.ruleSets.map(r => r.id)).size !== suite.ruleSets.length || new Set(suite.samples.map(s => s.id)).size !== suite.samples.length) ctx.addIssue({ code: "custom", message: "规则集和样本 ID 必须唯一" });
   for (const sample of suite.samples) if (!suite.ruleSets.some(r => r.id === sample.ruleSetId)) ctx.addIssue({ code: "custom", message: `样本 ${sample.id} 引用了不存在的规则集` });
 });
