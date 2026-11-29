@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type {
@@ -15,6 +16,7 @@ import {
 import { BenchmarkImportError, importHarborJob, listHarborJobCandidates } from "./benchmark-import.ts";
 import { importHearthReport } from "./hearth-benchmark-import.ts";
 import type { EvalStore } from "./store.ts";
+import type { FixtureRunService } from "./fixture-run.ts";
 
 const importSchema = z.object({
   jobDir: z.string().trim().min(1).max(1_024),
@@ -70,6 +72,7 @@ const reimportSchema = z.object({
 export interface BenchmarkRouteOptions {
   store: EvalStore;
   jobsRoot: string;
+  fixtureRunner?: FixtureRunService | undefined;
 }
 
 function toImportInput(parsed: z.infer<typeof importSchema>): BenchmarkImportInput {
@@ -135,6 +138,28 @@ export async function registerBenchmarkRoutes(app: FastifyInstance, options: Ben
         passAtK: parsed.passAtK,
         dryRun: parsed.dryRun
       });
+    });
+
+    scope.post("/fixture-runs", async (_request, reply) => {
+      if (!options.fixtureRunner) {
+        return reply.code(503).send({ error: "FIXTURE_RUNNER_DISABLED", message: "未配置 HEARTH_OS_ROOT，无法运行 fixture" });
+      }
+      const run = options.fixtureRunner.start();
+      return reply.code(202).send(run);
+    });
+
+    scope.get<{ Params: { id: string } }>("/fixture-runs/:id", async (request, reply) => {
+      const run = options.fixtureRunner?.get(request.params.id) ?? null;
+      if (!run) return reply.code(404).send({ error: "FIXTURE_RUN_NOT_FOUND", message: "fixture run 不存在" });
+      return run;
+    });
+
+    scope.get<{ Params: { id: string } }>("/fixture-runs/:id/report", async (request, reply) => {
+      const run = options.fixtureRunner?.get(request.params.id) ?? null;
+      if (!run) return reply.code(404).send({ error: "FIXTURE_RUN_NOT_FOUND", message: "fixture run 不存在" });
+      if (run.status !== "completed" || !run.reportPath) return reply.code(409).send({ error: "FIXTURE_RUN_NOT_READY", message: "fixture 尚未完成" });
+      reply.header("content-type", "application/json");
+      return reply.send(readFileSync(run.reportPath, "utf8"));
     });
 
     scope.get("/", async (): Promise<{ runs: BenchmarkRun[] }> => {

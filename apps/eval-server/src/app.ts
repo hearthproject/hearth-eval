@@ -37,6 +37,7 @@ import { listScenarioBatches, readScenarioBatch, readScenarioEvidence } from "./
 import { ScenarioSelfCheckService } from "./scenario-self-check.ts";
 import { registerImportedEvaluationRoutes } from "./imported-evaluation.ts";
 import { registerBenchmarkRoutes } from "./benchmark-routes.ts";
+import { FixtureRunService } from "./fixture-run.ts";
 import { DiagnosisAgent } from "./diagnosis-agent.ts";
 import { CodexDiagnosisModel, type DiagnosisModel } from "./diagnosis-model.ts";
 import { registerDiagnosisRoutes } from "./diagnosis-routes.ts";
@@ -112,6 +113,9 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
   const { store, runner, client, catalog, repoRoot, artifactRoot } = options;
   const holdout = existsSync(join(repoRoot, "eval", "catalog", "holdout.json")) ? loadHoldout(repoRoot) : null;
   const allowHoldout = process.env.HEARTH_ALLOW_HOLDOUT === "1";
+  const fixtureRunner = process.env.HEARTH_OS_ROOT
+    ? new FixtureRunService({ hearthRoot: process.env.HEARTH_OS_ROOT, outputRoot: join(artifactRoot, "fixture-runs") })
+    : null;
   const localJudge = options.localJudge ?? new LocalJudge(new JudgeProviderStore({ file: join(repoRoot, ".hearth", "judge-providers.json") }));
   const app = Fastify({ logger: options.logger ?? false, bodyLimit: 1_000_000 });
   const acceptance = new AcceptanceAgent({ store, executor: new HearthAcceptanceExecutor(client.baseUrl), desktopRoot: desktopDirectory, judge: localJudge });
@@ -120,7 +124,8 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
   registerImportedEvaluationRoutes(app, store);
   await registerBenchmarkRoutes(app, {
     store,
-    jobsRoot: options.harborJobsRoot ?? join(repoRoot, "harbor-jobs")
+    jobsRoot: options.harborJobsRoot ?? join(repoRoot, "harbor-jobs"),
+    ...(fixtureRunner ? { fixtureRunner } : {})
   });
   if (options.evidence) {
     registerEvidenceRoutes(app, {

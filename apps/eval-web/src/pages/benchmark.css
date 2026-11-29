@@ -312,6 +312,11 @@
   max-height: 360px;
 }
 
+.benchmark-log {
+  max-height: 220px;
+  margin-top: 8px;
+}
+
 .benchmark-compare-picker {
   display: grid;
   gap: 12px;

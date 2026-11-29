@@ -52,9 +52,28 @@ export function BenchmarksPage() {
   const [pricingCached, setPricingCached] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [reportPath, setReportPath] = useState("");
+  const [fixtureRunId, setFixtureRunId] = useState<string | null>(null);
 
   const runsQuery = useQuery({ queryKey: ["benchmarks"], queryFn: api.benchmarks });
   const jobsQuery = useQuery({ queryKey: ["benchmark-jobs"], queryFn: api.benchmarkJobs });
+  const fixtureQuery = useQuery({
+    queryKey: ["benchmark-fixture-run", fixtureRunId],
+    queryFn: () => api.fixtureRun(fixtureRunId!),
+    enabled: Boolean(fixtureRunId),
+    refetchInterval: 1_000
+  });
+  const fixtureMutation = useMutation({
+    mutationFn: api.startFixtureRun,
+    onSuccess: (run) => {
+      setFixtureRunId(run.id);
+      setNotice("Fixture dry-run 已启动；日志和报告会在此面板更新。");
+    }
+  });
+
+  useEffect(() => {
+    const completed = fixtureQuery.data;
+    if (completed?.status === "completed" && completed.reportPath) setReportPath(completed.reportPath);
+  }, [fixtureQuery.data]);
 
   useEffect(() => {
     const first = jobsQuery.data?.jobs[0];
@@ -188,6 +207,25 @@ export function BenchmarksPage() {
         {notice ? <div className="benchmark-notice">{notice}</div> : null}
         {importMutation.error ? <div className="benchmark-notice danger">{importMutation.error instanceof Error ? importMutation.error.message : String(importMutation.error)}</div> : null}
         {jobsQuery.error ? <div className="benchmark-notice danger">读取 Harbor jobs 失败：{jobsQuery.error instanceof Error ? jobsQuery.error.message : String(jobsQuery.error)}</div> : null}
+      </section>
+
+      <section className="panel benchmark-import-panel">
+        <SectionHeader
+          title="Fixture dry-run"
+          detail={<span>运行 hearth-os 的 <code>bench:fixture</code> 合成任务集，验证任务、测试命令、报告和 artifact 全链路；不调用模型。</span>}
+          action={<button className="button button-primary" type="button" onClick={() => fixtureMutation.mutate()} disabled={fixtureMutation.isPending}><Play size={15} /> {fixtureMutation.isPending ? "启动中…" : "运行 fixture"}</button>}
+        />
+        {fixtureRunId ? (
+          <div className="benchmark-fixture-run">
+            <p>状态：<strong>{fixtureQuery.data?.status ?? "queued"}</strong>{fixtureQuery.data?.reportPath ? <> · 报告：<code>{fixtureQuery.data.reportPath}</code></> : null}</p>
+            {fixtureQuery.data?.error ? <div className="benchmark-notice danger">{fixtureQuery.data.error}</div> : null}
+            <pre className="benchmark-pre benchmark-log">{(fixtureQuery.data?.log ?? []).join("\n") || "等待日志…"}</pre>
+            {fixtureQuery.data?.status === "completed" ? (
+              <button className="button" type="button" onClick={() => runHearthImport(false)} disabled={hearthImportMutation.isPending}>导入该 fixture 报告</button>
+            ) : null}
+          </div>
+        ) : <p className="benchmark-hint">需要设置 <code>HEARTH_OS_ROOT</code> 指向本机 hearth-os checkout。</p>}
+        {fixtureMutation.error ? <div className="benchmark-notice danger">{fixtureMutation.error instanceof Error ? fixtureMutation.error.message : String(fixtureMutation.error)}</div> : null}
       </section>
 
       <section className="panel benchmark-import-panel">

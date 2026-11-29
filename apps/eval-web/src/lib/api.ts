@@ -245,6 +245,11 @@ export const api = {
     method: "POST",
     body: JSON.stringify(input)
   }),
+  startFixtureRun: () => request<{ id: string; status: string; log: string[] }>("/api/benchmarks/fixture-runs", {
+    method: "POST",
+    body: "{}"
+  }),
+  fixtureRun: (id: string) => request<{ id: string; status: string; log: string[]; reportPath: string | null; error: string | null; finishedAt: string | null }>(`/api/benchmarks/fixture-runs/${encodeURIComponent(id)}`),
   benchmark: (id: string) => request<BenchmarkDetailResponse>(`/api/benchmarks/${encodeURIComponent(id)}`),
   benchmarkTrials: (id: string, filters: { taskKey?: string; status?: string; limit?: number; offset?: number } = {}) => {
     const query = new URLSearchParams();
