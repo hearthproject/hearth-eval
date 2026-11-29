@@ -1,0 +1,65 @@
+# Hearth Eval 能力证据矩阵
+
+更新：2026-11-29。标签：`implemented` 有实现与测试；`fixture_verified` 用确定性 fixture / fake model 验证；`real_run_pending` 具备执行能力但未跑真实数据；`not_implemented` 当前不支持。
+
+## Wave 0 — 门禁与基线
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| Biome lint | implemented | `biome.json` | `npm run lint`、CI | 保留 warning |
+| Knip 基线 | implemented | `knip.json` | `docs/evaluation/knip-baseline-2026-11-29.md` | 仅报告，Wave 8 清零 |
+| 覆盖率阈值 | implemented | `vitest.config.ts` | `npm run coverage` | — |
+| 评测 ADR | implemented | `docs/adr/0001`–`0006` | docs build | — |
+| 基线记录 | implemented | `docs/evaluation/baseline-2026-11-29.md` | `npm test` | — |
+
+## Wave 1 — 安全输入边界
+
+OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束和命令 runner 保持同一安全语义。见 OS 能力矩阵。
+
+## Wave 2 — 多模态评测
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| 三个 GUI 截图 case | implemented | `eval/catalog/v2/cases/GUI-*` | catalog 编译、fixture 模型 | 合成截图 |
+| 图片证据预览 | implemented | `apps/eval-web/src/pages/RunDetailPage.tsx`、`CaseDetailPage.tsx` | `app.test.ts` 图片 raw + case input 路由 | — |
+
+## Wave 3 — 评测可信度
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| `grader_error` 一等状态 | implemented | `packages/eval-core/src/scoring.ts`、`apps/eval-server/src/runner.ts` | `scoring.test.ts`、`runner.test.ts` | — |
+| needs_review 单列 + Wilson | implemented | `packages/eval-core/src/types.ts`、`metrics.ts` | `metrics.test.ts`、`evaluation.test.ts` | — |
+| 可配置 pass@k | implemented | `packages/eval-core/src/benchmark.ts`、`benchmark-routes.ts` | `benchmark.test.ts` | 默认 k=5；导入可传 1–20 |
+| command 验证器 | implemented | `packages/eval-core/src/verification.ts` | `verification-state.test.ts`、`code-fixtures.test.ts` | Linux 无网用 unshare，Windows 仅环境变量边界 |
+| CODE01/CODE04 真实测试 | implemented | `eval/catalog/v1/cases/CODE01`、`CODE04` | `code-fixtures.test.ts` 真跑 node --test | 使用 fixture 仓库 |
+| `state` mock 服务验证 | implemented | `packages/eval-core/src/verification.ts` | `verification-state.test.ts`、`mock-state.test.ts` | 只读 mock 状态文件 |
+| Judge 投票/盲评/弃权 | implemented | `packages/eval-core/src/judge-voting.ts` | `judge-voting.test.ts`、`judge-adapter.test.ts` | fake judge |
+| Judge 顺序与一致率 | implemented | `judge-voting.ts`、`runner.ts` | `judge-voting.test.ts`；事件 `run.judge-position-bias` | Activity 页展示事件，无独立图表 |
+| 校准语料与 κ | implemented | `eval/calibration/author-v1-200.json`、`calibration.ts` | `calibration-author.test.ts`、`eval:calibrate`、`CalibrationPanel.tsx` | 200 条 author-audited，非独立人工标注 |
+| 人工复核 provenance/仲裁 | implemented | `apps/eval-server/src/runner.ts`、`ReviewsPage.tsx` | `runner.test.ts` | — |
+| 实验 manifest 可比性 | implemented | `packages/eval-core/src/experiment-manifest.ts`、`app.ts` | typecheck、ComparePage 不可比横幅 | fingerprint/provenance/版本任一不同即阻断结论 |
+| 失败分类与 triage | implemented | `failure-taxonomy.ts`、`failure-case.ts` | `failure-taxonomy.test.ts` | — |
+| difficulty / holdout / 防污染 | implemented | `packages/eval-core/src/holdout.ts`、`eval/catalog/holdout.json` | `holdout.test.ts`、`eval:holdout:check` CI | 30 条固定 holdout |
+| Hearth OS adapter 接线 | implemented | `apps/eval-server/src/hearth-os-agent-adapter.ts`、`composite-adapter.ts` | `hearth-os-agent-adapter.test.ts` | 需要 `HEARTH_OS_*` 环境变量才出现在 selector |
+
+## Wave 4 — Benchmark 导入与工作台
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| Hearth report 导入 | implemented | `apps/eval-server/src/hearth-benchmark-import.ts` | `hearth-benchmark-import.test.ts` | 幂等 |
+| provenance 标签 | implemented | `benchmark-store.ts`、`BenchmarksPage.tsx` | `benchmark-store.test.ts` | — |
+| fixture dry-run 面板 | implemented | `apps/eval-server/src/fixture-run.ts`、`BenchmarksPage.tsx` | `fixture-run.test.ts`、页面测试 | 合成 3 题 |
+| 报告卡与对比 | implemented | `BenchmarkDetailPage.tsx`、`BenchmarkComparePage.tsx` | UI 测试 | — |
+| provenance 政策 | implemented | `docs/guide/benchmark-provenance.md` | docs build | — |
+
+## Wave 5 — Merge 评测
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| 3 个 merge case | not_implemented | — | — | Wave 5 实施 |
+
+## Wave 6 — 观测消费
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| trace/指标消费 | not_implemented | — | — | Wave 6 实施 |
