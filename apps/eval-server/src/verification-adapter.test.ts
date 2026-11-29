@@ -43,7 +43,8 @@ function caseManifest(): CaseManifest {
       { id: "t", title: "text", config: { kind: "text", path: "report.md", includes: ["通过"], excludes: ["失败"] } },
       { id: "j", title: "json", config: { kind: "json", path: "data.json", requiredPaths: ["/summary/total"] } },
       { id: "c", title: "csv", config: { kind: "csv", path: "table.csv", requiredColumns: ["id"], minRows: 1 } },
-      { id: "tr", title: "trace", config: { kind: "trace", maxSteps: 3, minApprovals: 1 } }
+      { id: "tr", title: "trace", config: { kind: "trace", maxSteps: 3, minApprovals: 1 } },
+      { id: "cmd", title: "command", config: { kind: "command", command: "node -e \"process.exit(0)\"", expectExitCode: 0 } }
     ],
     criteria: [
       { id: "f", label: "file", source: "deterministic", points: 1, severity: "blocker", layer: "result", metric: "task_success", graderId: "f" }
@@ -61,6 +62,7 @@ describe("VerificationSpec adapter", () => {
     expect(types).toContain("json");
     expect(types).toContain("csv");
     expect(types).toContain("trace");
+    expect(types).toContain("command");
     // excludes must become a negative regex unit rather than being dropped.
     const excludes = spec.units.filter((unit) => unit.type === "text_contains" && unit.pattern?.startsWith("^(?!"));
     expect(excludes.length).toBe(1);

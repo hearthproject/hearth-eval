@@ -23,7 +23,7 @@ export const evaluationCheckSchema = graderSpecSchema.extend({
   blocker: z.boolean().default(false)
 }).superRefine((check, ctx) => {
   const config = check.config;
-  if (config.kind === "trace" || config.kind === "artifact_count") {
+  if (config.kind === "trace" || config.kind === "artifact_count" || config.kind === "command") {
     ctx.addIssue({ code: "custom", message: "单文件评测不支持轨迹或产物数量检查", path: ["config"] });
   } else if (config.path !== "output.txt") {
     ctx.addIssue({ code: "custom", message: "提交文件统一使用 output.txt 路径", path: ["config", "path"] });

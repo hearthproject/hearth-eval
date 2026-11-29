@@ -64,6 +64,16 @@ export function compileCaseVerification(manifest: CaseManifest): VerificationSpe
         path: config.path,
         contains: [config.expected.Subject, config.expected.To]
       });
+    } else if (config.kind === "command") {
+      units.push({
+        id: unitId("command", index),
+        type: "command",
+        command: config.command,
+        ...(config.cwd ? { cwd: config.cwd } : {}),
+        ...(config.expectExitCode !== undefined ? { expectExitCode: config.expectExitCode } : {}),
+        ...(config.expectStdout ? { expectStdout: config.expectStdout } : {}),
+        ...(config.expectStderr ? { expectStderr: config.expectStderr } : {})
+      });
     } else if (config.kind === "trace") {
       if (config.maxSteps !== undefined) {
         units.push({ id: `${unitId("trace-steps", index)}`, type: "trace", invariant: "max_model_requests", limit: config.maxSteps });

@@ -1065,7 +1065,7 @@ export class EvalRunner {
     manifest: CaseManifest,
     artifacts: ArtifactMap
   ): Promise<GateOutcomeInput | null> {
-    const VERIFIABLE = new Set(["file_exists", "text_contains", "json", "csv", "schema", "artifact"]);
+    const VERIFIABLE = new Set(["file_exists", "text_contains", "json", "csv", "schema", "artifact", "command"]);
     const spec = compileCaseVerification(manifest);
     const units = spec.units.filter((unit) => VERIFIABLE.has(unit.type));
     if (units.length === 0) return null;

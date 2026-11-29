@@ -163,6 +163,15 @@ export interface TraceGraderConfig {
   requireNoErrors?: boolean;
 }
 
+export interface CommandGraderConfig {
+  kind: "command";
+  command: string;
+  cwd?: string;
+  expectExitCode?: number;
+  expectStdout?: string;
+  expectStderr?: string;
+}
+
 export type GraderConfig =
   | FileGraderConfig
   | TextGraderConfig
@@ -171,7 +180,8 @@ export type GraderConfig =
   | ArtifactCountGraderConfig
   | StateGraderConfig
   | MailDraftGraderConfig
-  | TraceGraderConfig;
+  | TraceGraderConfig
+  | CommandGraderConfig;
 
 export interface BudgetLimits {
   maxSteps?: number;

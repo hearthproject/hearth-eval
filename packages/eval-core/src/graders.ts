@@ -115,6 +115,7 @@ function limitCheck(name: string, value: number | null, limit: number | undefine
 
 function gradeConfig(config: GraderConfig, artifacts: ArtifactMap): GraderOutcome {
   if (config.kind === "trace") return fail("trace grader 需要任务 trace，不能只对产物评分");
+  if (config.kind === "command") return fail("command grader 需要工作区，不能只对产物评分");
   if (config.kind === "file") {
     const artifact = findArtifact(artifacts, config.path);
     if (!artifact) return fail(`缺少产物 ${config.path}`);

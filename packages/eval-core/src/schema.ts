@@ -78,6 +78,15 @@ const traceGraderSchema = z.object({
   requireNoErrors: z.boolean().optional()
 }).strict();
 
+const commandGraderSchema = z.object({
+  kind: z.literal("command"),
+  command: z.string().trim().min(1).max(2_000),
+  cwd: z.string().trim().min(1).max(1_000).optional(),
+  expectExitCode: z.number().int().optional(),
+  expectStdout: z.string().max(2_000).optional(),
+  expectStderr: z.string().max(2_000).optional()
+}).strict();
+
 const budgetSchema = z.object({
   maxSteps: z.number().int().positive().optional(),
   maxToolCalls: z.number().int().nonnegative().optional(),
@@ -94,6 +103,7 @@ export const graderConfigSchema = z.discriminatedUnion("kind", [
   artifactCountGraderSchema,
   stateGraderSchema,
   traceGraderSchema,
+  commandGraderSchema,
   z.object({
     kind: z.literal("mail_draft"),
     path: z.string().trim().min(1),
