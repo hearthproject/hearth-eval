@@ -2,6 +2,8 @@ export * from "./types.ts";
 export * from "./schema.ts";
 export * from "./graders.ts";
 export * from "./scoring.ts";
+export * from "./judge-voting.ts";
+export * from "./failure-taxonomy.ts";
 export * from "./trace.ts";
 export * from "./metrics.ts";
 export * from "./api.ts";

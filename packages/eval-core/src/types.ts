@@ -233,6 +233,10 @@ export interface ExperimentConfig {
   runMode: "offline" | "live";
   autoJudge: boolean;
   autoRetry: boolean;
+  /** 1 = single judge; 3 = three-vote majority with abstention. */
+  judgeVotes?: 1 | 3;
+  /** Hide deterministic outcomes from the judge prompt. */
+  judgeBlind?: boolean;
   maxConcurrency: number;
   baselineExperimentId?: string | null;
   /** Harness variant under test; the baseline variant is `baseline`. */
@@ -462,6 +466,8 @@ export interface JudgeCriterionResult {
   passed: boolean;
   confidence: number;
   reason: string;
+  /** Judge model did not have enough evidence to decide this criterion. */
+  abstained?: boolean;
   evidence: string[];
 }
 
@@ -475,6 +481,8 @@ export interface JudgeResponse {
     inputTokens: number;
     outputTokens: number;
   };
+  /** Vote provenance when more than one judge was sampled. */
+  votes?: Array<{ model: string; promptHash: string; abstained: boolean }>;
 }
 
 export interface ScoringOutcome {

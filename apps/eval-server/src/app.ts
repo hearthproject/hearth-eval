@@ -60,6 +60,8 @@ const createExperimentSchema = z.object({
   runMode: z.enum(["offline", "live"]).default("offline"),
   autoJudge: z.boolean().default(true),
   autoRetry: z.boolean().default(true),
+  judgeVotes: z.union([z.literal(1), z.literal(3)]).default(1),
+  judgeBlind: z.boolean().default(true),
   maxConcurrency: z.number().int().min(1).max(8).default(1),
   baselineExperimentId: z.string().trim().min(1).max(100).nullable().optional(),
   harnessVariantId: z.string().trim().min(1).max(80).optional(),

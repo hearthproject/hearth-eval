@@ -45,6 +45,8 @@ export function NewExperimentPage() {
   const [maxConcurrency, setMaxConcurrency] = useState(1);
   const [autoJudge, setAutoJudge] = useState(true);
   const [autoRetry, setAutoRetry] = useState(true);
+  const [judgeVotes, setJudgeVotes] = useState<1 | 3>(1);
+  const [judgeBlind, setJudgeBlind] = useState(true);
   const [baselineExperimentId, setBaselineExperimentId] = useState("");
   const [familyFilter, setFamilyFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -128,6 +130,8 @@ export function NewExperimentPage() {
       runMode,
       autoJudge,
       autoRetry,
+      judgeVotes,
+      judgeBlind,
       maxConcurrency,
       baselineExperimentId: baselineExperimentId || null,
       harnessVariantId,
@@ -216,9 +220,13 @@ export function NewExperimentPage() {
               <label className="field-label">最大并发<input type="number" min={1} max={8} value={maxConcurrency} onChange={(event) => setMaxConcurrency(clamp(Number(event.target.value), 1, 8))} /></label>
               <label className="field-label full">基线实验<select value={baselineExperimentId} onChange={(event) => setBaselineExperimentId(event.target.value)}><option value="">不指定基线</option>{(experimentsQuery.data?.experiments ?? []).filter((item) => item.id !== undefined).map((experiment) => <option key={experiment.id} value={experiment.id}>{experiment.name}</option>)}</select></label>
             </div>
+            <div className="form-grid">
+              <label className="field-label">评委票数<select value={judgeVotes} onChange={(event) => setJudgeVotes(event.target.value === "3" ? 3 : 1)}><option value={1}>单评委</option><option value={3}>三评委多数票</option></select></label>
+            </div>
             <div className="switch-list">
               <ToggleRow checked={autoJudge} onChange={setAutoJudge} title="自动调用模型评委" detail="对 judge 类标准生成带证据的判断；不可用时转人工复核。" icon={<ShieldCheck size={17} />} />
               <ToggleRow checked={autoRetry} onChange={setAutoRetry} title="评分异常自动重试" detail="模型评委临时失败时最多重试一次。" icon={<Settings2 size={17} />} />
+              <ToggleRow checked={judgeBlind} onChange={setJudgeBlind} title="盲评" detail="评委不读取确定性评分结果，避免被结果锚定。" icon={<ShieldCheck size={17} />} />
             </div>
           </section>
 

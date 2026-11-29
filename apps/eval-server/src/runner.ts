@@ -15,13 +15,17 @@ import type {
   VariantExperimentSummary,
   GraderResultRecord,
   HumanReviewRecord,
-  JudgeCriterionResult
+  JudgeCriterionResult,
+  JudgeResponse
 } from "@hearth/eval-core";
 import {
   EVAL_FAMILIES,
   attributePrimaryCause,
+  aggregateJudgeVotes,
   buildEvalTrace,
   classifyFailure,
+  judgeAgreement,
+  permuteForVote,
   emptyFamilySummaries,
   familySummary,
   observeTrace,
@@ -1006,7 +1010,10 @@ export class EvalRunner {
     const judgeExpected = experiment?.config.autoJudge === true && judgeCriteria.length > 0;
     let judge: JudgeOutcome | null = null;
     if (judgeExpected) {
-      const response = await this.requestJudge(run, manifest, artifacts, deterministic, experiment?.config.autoRetry === true);
+      const response = await this.requestJudge(run, manifest, artifacts, deterministic, experiment?.config.autoRetry === true, {
+        votes: experiment?.config.judgeVotes ?? 1,
+        blind: experiment?.config.judgeBlind !== false
+      });
       if (response) {
         judge = {
           criteria: Object.fromEntries(response.criteria.map((item) => [item.id, {
@@ -1113,7 +1120,8 @@ export class EvalRunner {
     manifest: CaseManifest,
     artifacts: ArtifactMap,
     deterministic: Record<string, GraderOutcome>,
-    autoRetry: boolean
+    autoRetry: boolean,
+    options: { votes: 1 | 3; blind: boolean } = { votes: 1, blind: true }
   ): Promise<{ criteria: JudgeCriterionResult[]; overallConfidence: number; model: string; promptHash: string } | null> {
     if (!this.judge) {
       this.store.appendEvent("run.judge-unavailable", {
@@ -1128,40 +1136,70 @@ export class EvalRunner {
       points: criterion.points
     }));
     const attempts = autoRetry ? 2 : 1;
-    for (let attempt = 0; attempt < attempts; attempt += 1) {
-      try {
-        const response = await this.judge.judge({
-          artifacts,
-          ...(run.hearthTaskId ? { taskId: run.hearthTaskId } : {}),
-          criteria,
-          deterministic: manifest.criteria
-            .filter((item) => item.source === "deterministic")
-            .map((criterion) => ({
-              criterionId: criterion.id,
-              passed: deterministic[criterion.id]?.passed === true,
-              reason: deterministic[criterion.id]?.reason ?? "未执行"
-            }))
-        });
-        if (response.diagnostics) {
-          this.store.appendEvent("run.judge-response", {
-            experimentId: run.experimentId, runId: run.id, payload: response.diagnostics
+    const responses: JudgeResponse[] = [];
+    for (let voteIndex = 0; voteIndex < options.votes; voteIndex += 1) {
+      for (let attempt = 0; attempt < attempts; attempt += 1) {
+        try {
+          const response = await this.judge.judge({
+            artifacts,
+            ...(run.hearthTaskId ? { taskId: run.hearthTaskId } : {}),
+            criteria: permuteForVote(criteria, voteIndex),
+            deterministic: options.blind
+              ? []
+              : manifest.criteria
+                .filter((item) => item.source === "deterministic")
+                .map((criterion) => ({
+                  criterionId: criterion.id,
+                  passed: deterministic[criterion.id]?.passed === true,
+                  reason: deterministic[criterion.id]?.reason ?? "未执行"
+                }))
           });
-        }
-        return response;
-      } catch (error) {
-        const exhausted = attempt + 1 >= attempts;
-        this.store.appendEvent(exhausted ? "run.judge-unavailable" : "run.judge-retry", {
-          experimentId: run.experimentId,
-          runId: run.id,
-          payload: {
-            error: error instanceof Error ? error.message : String(error),
-            ...(error instanceof Error && "diagnostics" in error ? { diagnostics: error.diagnostics } : {})
+          if (response.diagnostics) {
+            this.store.appendEvent("run.judge-response", {
+              experimentId: run.experimentId, runId: run.id, payload: { ...response.diagnostics, vote: voteIndex + 1 }
+            });
           }
-        });
-        if (exhausted) return null;
+          responses.push(response);
+          break;
+        } catch (error) {
+          const exhausted = attempt + 1 >= attempts;
+          this.store.appendEvent(exhausted ? "run.judge-unavailable" : "run.judge-retry", {
+            experimentId: run.experimentId,
+            runId: run.id,
+            payload: {
+              error: error instanceof Error ? error.message : String(error),
+              vote: voteIndex + 1,
+              ...(error instanceof Error && "diagnostics" in error ? { diagnostics: error.diagnostics } : {})
+            }
+          });
+          if (exhausted) break;
+        }
       }
     }
-    return null;
+    if (responses.length === 0) return null;
+    if (options.votes === 1) return responses[0]!;
+    const required = Math.ceil(options.votes / 2);
+    if (responses.length < required) {
+      this.store.appendEvent("run.judge-unavailable", {
+        experimentId: run.experimentId,
+        runId: run.id,
+        payload: { error: `有效评委票数不足：${responses.length}/${options.votes}` }
+      });
+      return null;
+    }
+    const aggregated = aggregateJudgeVotes(responses);
+    if (!aggregated) {
+      this.store.appendEvent("run.judge-response", {
+        experimentId: run.experimentId, runId: run.id, payload: { abstained: true, ballots: responses.length }
+      });
+      return null;
+    }
+    this.store.appendEvent("run.judge-agreement", {
+      experimentId: run.experimentId,
+      runId: run.id,
+      payload: { ...judgeAgreement(responses) }
+    });
+    return aggregated;
   }
 
   private finishRunError(run: ExperimentRunRecord, code: string, message: string): void {

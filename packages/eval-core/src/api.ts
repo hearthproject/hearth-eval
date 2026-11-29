@@ -22,6 +22,8 @@ export interface CreateExperimentRequest {
   runMode: "offline" | "live";
   autoJudge: boolean;
   autoRetry: boolean;
+  judgeVotes?: 1 | 3;
+  judgeBlind?: boolean;
   maxConcurrency: number;
   baselineExperimentId?: string | null;
   harnessVariantId?: string;

@@ -175,6 +175,7 @@ export const EVENT_LABELS: Record<string, string> = {
   "run.judge-unavailable": "评委不可用",
   "run.judge-retry": "重试评委",
   "run.judge-response": "评委响应",
+  "run.judge-agreement": "评委一致度",
   "run.finished": "运行结束",
   "run.error": "运行错误",
   "review.submitted": "人工复核提交",
