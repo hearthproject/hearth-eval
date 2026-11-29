@@ -10,7 +10,13 @@ export default defineConfig({
       reporter: ["text-summary", "html", "lcov"],
       reportsDirectory: "coverage",
       include: ["apps/**/src/**/*.ts", "apps/**/src/**/*.tsx", "packages/**/src/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/*.test.tsx", "**/*.d.ts", "**/node_modules/**"]
+      exclude: ["**/*.test.ts", "**/*.test.tsx", "**/*.d.ts", "**/node_modules/**"],
+      thresholds: {
+        statements: 54,
+        branches: 72,
+        functions: 79,
+        lines: 54
+      }
     }
   }
 });
