@@ -43,8 +43,26 @@ describe("scoreRun", () => {
     expect(outcome.score).toBe(100);
   });
 
-  it("fails immediately when a blocker fails", () => {
+  it("treats a grader exception as needs_review, not as a failed answer", () => {
     const outcome = scoreRun({
+      manifest,
+      deterministic: {
+        blocker: { passed: false, reason: "grader crashed", evidence: [], error: true },
+        content: { passed: true, reason: "ok", evidence: [] }
+      },
+      judge: null,
+      judgeExpected: false,
+      humanDecision: null,
+      reviewReasonSeed: "run-error",
+      runFailed: false
+    });
+    expect(outcome.verdict).toBe("needs_review");
+    expect(outcome.score).toBeNull();
+    expect(outcome.blockerFailures).toEqual([]);
+    expect(outcome.reviewReasons).toContain("grader_error");
+  });
+
+  it("fails immediately when a blocker fails", () => {    const outcome = scoreRun({
       manifest,
       deterministic: {
         blocker: { passed: false, reason: "missing", evidence: [] },

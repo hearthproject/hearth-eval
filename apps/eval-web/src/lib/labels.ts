@@ -86,6 +86,7 @@ export const REASON_LABELS: Record<ReviewTriggerKind, string> = {
   blocker_anomaly: "阻塞项异常",
   failed_sample: "失败抽样",
   judge_unavailable: "评委不可用",
+  grader_error: "评分器错误",
   sampled: "固定抽样"
 };
 
@@ -147,6 +148,7 @@ export const REVIEW_REASON_OPTIONS = [
   "blocker_anomaly",
   "failed_sample",
   "judge_unavailable",
+  "grader_error",
   "sampled"
 ] as const satisfies ReadonlyArray<ReviewTriggerKind>;
 

@@ -75,6 +75,7 @@ export const REVIEW_TRIGGER_KINDS = [
   "blocker_anomaly",
   "failed_sample",
   "judge_unavailable",
+  "grader_error",
   "sampled"
 ] as const;
 export type ReviewTriggerKind = (typeof REVIEW_TRIGGER_KINDS)[number];

@@ -983,13 +983,14 @@ export class EvalRunner {
         }
       }
       deterministic[criterion.id] = result;
+      const errored = result.error === true;
       graderRecords.push({
         id: randomUUID(),
         runId: run.id,
         criterionId: criterion.id,
         source: "deterministic",
-        passed: result.passed,
-        score: result.passed ? 100 : 0,
+        passed: errored ? null : result.passed,
+        score: errored ? null : result.passed ? 100 : 0,
         confidence: null,
         reason: result.reason,
         evidence: result.evidence,

@@ -54,10 +54,17 @@ export function scoreRun(input: ScoreRunInput): ScoringOutcome {
       reviewReasons.add(criterion.severity === "blocker" ? "blocker_anomaly" : "low_confidence");
     }
   }
+  const graderErrorIds = deterministicCriteria
+    .filter((criterion) => input.deterministic[criterion.id]?.error)
+    .map((criterion) => criterion.id);
+  if (graderErrorIds.length > 0) reviewReasons.add("grader_error");
 
   const blockerFailures = deterministicCriteria
     .filter((criterion) => criterion.severity === "blocker")
-    .filter((criterion) => input.deterministic[criterion.id]?.passed === false)
+    .filter((criterion) => {
+      const outcome = input.deterministic[criterion.id];
+      return outcome?.passed === false && !outcome.error;
+    })
     .map((criterion) => criterion.id);
   const gateWarnings: string[] = [];
   for (const gate of input.gates ?? []) {
@@ -71,7 +78,10 @@ export function scoreRun(input: ScoreRunInput): ScoringOutcome {
   }
   for (const violation of input.budgetViolations ?? []) blockerFailures.push(violation);
 
-  const objectiveAvailable = deterministicCriteria.every((criterion) => Boolean(input.deterministic[criterion.id]));
+  const objectiveAvailable = deterministicCriteria.every((criterion) => {
+    const outcome = input.deterministic[criterion.id];
+    return Boolean(outcome) && !outcome?.error;
+  });
   const judgeAvailable = !input.judgeExpected || Boolean(input.judge && judgeCriteria.every((criterion) => input.judge?.criteria[criterion.id]));
   if (input.judgeExpected && !judgeAvailable) reviewReasons.add("judge_unavailable");
 
