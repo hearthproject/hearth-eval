@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { hearthTempDir } from "./temp-dir.ts";
 import { join } from "node:path";
 
 const outputSchema = {
@@ -14,7 +14,7 @@ const outputSchema = {
 };
 
 export async function generateCodexRules(description: string): Promise<unknown> {
-  const cwd = await mkdtemp(join(tmpdir(), "hearth-codex-rules-"));
+  const cwd = await mkdtemp(join(hearthTempDir(), "hearth-codex-rules-"));
   const schemaPath = join(cwd, "schema.json");
   try {
     await writeFile(schemaPath, JSON.stringify(outputSchema), "utf8");
