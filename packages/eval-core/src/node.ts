@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { validateCaseManifest } from "./schema.ts";
+import { parseHoldout, type HoldoutSpec } from "./holdout.ts";
 import type { CaseManifest, EvalFamily } from "./types.ts";
 import { EVAL_FAMILIES } from "./types.ts";
 
@@ -81,6 +82,10 @@ export function requireCaseCatalog(repoRoot: string): LoadedCase[] {
   const loaded = loadCaseCatalog(repoRoot);
   if (loaded.issues.length > 0) throw new CaseCatalogError(loaded.issues);
   return loaded.cases;
+}
+
+export function loadHoldout(repoRoot: string, path = "eval/catalog/holdout.json"): HoldoutSpec {
+  return parseHoldout(JSON.parse(readFileSync(join(repoRoot, path), "utf8")));
 }
 
 export interface CatalogShapeOptions {

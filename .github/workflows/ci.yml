@@ -23,5 +23,6 @@ jobs:
       - run: npm test
       - run: npm run test:web
       - run: npm run typecheck
+      - run: npm run eval:holdout:check
       - run: npm run build
       - run: npm run docs:build

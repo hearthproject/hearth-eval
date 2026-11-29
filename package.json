@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "eval:calibrate": "tsx apps/eval-server/src/calibration-cli.ts",
+    "eval:holdout:check": "node scripts/check-holdout.mjs",
     "bench:import": "tsx apps/eval-server/src/benchmark-import-cli.ts",
     "dev": "concurrently -k -n eval-server,eval-web -c magenta,cyan \"npm run dev -w @hearth/eval-server\" \"npm run dev -w @hearth/eval-web\"",
     "dev:server": "npm run dev -w @hearth/eval-server",
@@ -28,7 +29,7 @@
     "typecheck:scenarios": "tsc -p scenario-runner/tsconfig.json --noEmit",
     "eval:scenarios": "tsx --tsconfig scenario-runner/tsconfig.json scenario-runner/run-scenarios.ts",
     "eval:submit": "node scripts/hearth-eval.mjs submit",
-    "check": "npm run lint && npm run knip && npm run typecheck && npm test && npm run test:web && npm run build",
+    "check": "npm run lint && npm run knip && npm run typecheck && npm run eval:holdout:check && npm test && npm run test:web && npm run build",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"

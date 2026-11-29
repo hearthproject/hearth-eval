@@ -1,0 +1,18 @@
+{
+  "version": "holdout-v1-30",
+  "selection": "fixed",
+  "caseIds": [
+    "GUI-01", "GUI-02", "GUI-03",
+    "DESK-01", "DESK-02", "DESK-03",
+    "WEB-01", "WEB-02", "WEB-03",
+    "XAPP-01", "XAPP-02", "XAPP-03",
+    "EMAIL-01", "EMAIL-02", "EMAIL-03",
+    "CAL-01", "CAL-02",
+    "CODE-01", "CODE-02",
+    "DOC-01", "DOC-02",
+    "MEM-01", "MEM-02", "MEM-03",
+    "OPS-01", "OPS-02", "OPS-03",
+    "RES-01", "RES-02", "RES-03"
+  ],
+  "note": "固定 30 条 holdout；普通实验不能选择，只有 HEARTH_ALLOW_HOLDOUT=1 的最终评测可以运行。"
+}

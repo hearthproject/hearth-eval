@@ -18,6 +18,7 @@ export * from "./benchmark.ts";
 export * from "./evidence.ts";
 export * from "./verification.ts";
 export * from "./experiment-manifest.ts";
+export * from "./holdout.ts";
 export * from "./failure-case.ts";
 export * from "./regression-budget.ts";
 export * from "./variant-lab.ts";

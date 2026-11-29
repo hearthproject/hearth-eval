@@ -22,9 +22,9 @@ import type {
   RegressionReport,
   SubmitReviewRequest
 } from "@hearth/eval-core";
-import { EVAL_FAMILIES } from "@hearth/eval-core";
+import { EVAL_FAMILIES, assertSelectable, isHoldout } from "@hearth/eval-core";
 import type { LoadedCase } from "@hearth/eval-core/node";
-import { resolveCaseInput } from "@hearth/eval-core/node";
+import { loadHoldout, resolveCaseInput } from "@hearth/eval-core/node";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import Fastify from "fastify";
 import { z } from "zod";
@@ -110,6 +110,8 @@ interface JudgeInfo {
 
 export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInstance> {
   const { store, runner, client, catalog, repoRoot, artifactRoot } = options;
+  const holdout = existsSync(join(repoRoot, "eval", "catalog", "holdout.json")) ? loadHoldout(repoRoot) : null;
+  const allowHoldout = process.env.HEARTH_ALLOW_HOLDOUT === "1";
   const localJudge = options.localJudge ?? new LocalJudge(new JudgeProviderStore({ file: join(repoRoot, ".hearth", "judge-providers.json") }));
   const app = Fastify({ logger: options.logger ?? false, bodyLimit: 1_000_000 });
   const acceptance = new AcceptanceAgent({ store, executor: new HearthAcceptanceExecutor(client.baseUrl), desktopRoot: desktopDirectory, judge: localJudge });
@@ -260,13 +262,15 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     };
   });
 
-  app.get<{ Querystring: { family?: string; difficulty?: string; runMode?: string; search?: string } }>("/api/cases", async (request, reply) => {
+  app.get<{ Querystring: { family?: string; difficulty?: string; runMode?: string; search?: string; includeHoldout?: string } }>("/api/cases", async (request, reply) => {
     reply.header("cache-control", "no-store");
     const family = request.query.family;
     const difficulty = request.query.difficulty;
     const runMode = request.query.runMode;
     const search = request.query.search?.trim().toLowerCase();
+    const includeHoldout = allowHoldout && request.query.includeHoldout === "1";
     const cases = store.listCases().filter((item) => {
+      if (holdout && !includeHoldout && isHoldout(item.summary.caseKey, holdout)) return false;
       if (family && item.summary.family !== family) return false;
       if (difficulty && item.summary.difficulty !== difficulty) return false;
       if (runMode && !item.summary.runModes.includes(runMode as CaseVersionSummary["runModes"][number])) return false;
@@ -319,6 +323,13 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     const parsed = createExperimentSchema.safeParse(request.body ?? {});
     if (!parsed.success) {
       return reply.code(400).send({ error: "INVALID_EXPERIMENT", message: "实验参数不正确", issues: parsed.error.issues });
+    }
+    if (holdout && !allowHoldout) {
+      try {
+        assertSelectable((parsed.data as CreateExperimentRequest).caseIds, holdout, false);
+      } catch (error) {
+        return reply.code(400).send({ error: "HOLDOUT_CASE_FORBIDDEN", message: error instanceof Error ? error.message : String(error), blockingReasons: ["holdout case"] });
+      }
     }
     try {
       const judge = await judgeInfo();
