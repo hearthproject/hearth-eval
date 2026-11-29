@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { CaseManifest } from "./types.ts";
-import { scoreRun, shouldSample } from "./scoring.ts";
+import { familySummary, scoreRun, shouldSample } from "./scoring.ts";
 
-const manifest: CaseManifest = {
-  schemaVersion: 1,
+const manifest: CaseManifest = {  schemaVersion: 1,
   id: "TEST-01",
   version: 1,
   title: "测试任务",
@@ -280,5 +279,25 @@ describe("scoreRun gates and budgets", () => {
     expect(outcome.verdict).toBe("failed");
     expect(outcome.humanOverride).toBe(true);
     expect(outcome.score).toBeGreaterThan(80);
+  });
+});
+
+describe("familySummary", () => {
+  it("excludes needs_review and blocked runs from the pass-rate denominator", () => {
+    const summary = familySummary("documents", [
+      { family: "documents", status: "passed", score: 100, reviewPending: false },
+      { family: "documents", status: "failed", score: 40, reviewPending: false },
+      { family: "documents", status: "needs_review", score: null, reviewPending: true },
+      { family: "documents", status: "blocked", score: null, reviewPending: false }
+    ]);
+    expect(summary).toMatchObject({ total: 4, passed: 1, failed: 1, needsReview: 1, blocked: 1, scored: 2, passRate: 50 });
+  });
+
+  it("returns a null pass rate when no run has a scored verdict", () => {
+    const summary = familySummary("documents", [
+      { family: "documents", status: "needs_review", score: null, reviewPending: true }
+    ]);
+    expect(summary.scored).toBe(0);
+    expect(summary.passRate).toBeNull();
   });
 });

@@ -199,6 +199,7 @@ export function familySummary(
   const failed = selected.filter((row) => row.status === "failed" || row.status === "error").length;
   const blocked = selected.filter((row) => row.status === "blocked").length;
   const needsReview = selected.filter((row) => row.reviewPending || row.status === "needs_review").length;
+  const scored = passed + failed;
   const scores = selected.flatMap((row) => row.score === null ? [] : [row.score]);
   return {
     family,
@@ -207,7 +208,8 @@ export function familySummary(
     failed,
     blocked,
     needsReview,
-    passRate: selected.length === 0 ? null : round(passed / selected.length * 100),
+    scored,
+    passRate: scored === 0 ? null : round(passed / scored * 100),
     avgScore: scores.length === 0 ? null : round(scores.reduce((sum, score) => sum + score, 0) / scores.length)
   };
 }
@@ -220,6 +222,7 @@ export function emptyFamilySummaries(): FamilySummary[] {
     failed: 0,
     blocked: 0,
     needsReview: 0,
+    scored: 0,
     passRate: null,
     avgScore: null
   }));

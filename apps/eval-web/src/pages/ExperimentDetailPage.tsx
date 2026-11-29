@@ -115,7 +115,7 @@ export function ExperimentDetailPage() {
       </section>
 
       <section className="metric-grid">
-        <MetricCard label="通过率" value={formatPercent(summary?.passRate ?? null)} detail={summary ? `${summary.passed} 通过 / ${summary.totalRuns} 运行` : "等待运行数据"} icon={<ShieldCheck size={16} />} tone="success" />
+        <MetricCard label="通过率" value={formatPercent(summary?.passRate ?? null)} detail={summary ? `${summary.passed} 通过 / ${summary.scored} 计分运行${summary.wilson95 ? `，95% CI ${Math.round(summary.wilson95.lower * 100)}–${Math.round(summary.wilson95.upper * 100)}%` : ""}` : "等待运行数据"} icon={<ShieldCheck size={16} />} tone="success" />
         <MetricCard label="平均分" value={summary?.avgScore === null || summary?.avgScore === undefined ? "—" : summary.avgScore.toFixed(1)} detail="确定性 + 模型评委 + 人工" icon={<Gauge size={16} />} />
         <MetricCard label="待复核" value={summary?.needsReview ?? 0} detail="低置信度、冲突或失败样本" icon={<TriangleAlert size={16} />} tone={(summary?.needsReview ?? 0) > 0 ? "warning" : "neutral"} />
         <MetricCard label="平均耗时" value={summary?.avgDurationMs === null || summary?.avgDurationMs === undefined ? "—" : `${(summary.avgDurationMs / 1_000).toFixed(1)}s`} detail={`${summary?.retries ?? 0} 次重试 · ${summary?.approvals ?? 0} 次审批`} icon={<Clock3 size={16} />} />

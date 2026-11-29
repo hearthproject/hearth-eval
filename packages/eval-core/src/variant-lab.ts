@@ -85,6 +85,7 @@ function summaryOf(runs: PairedRun[], variantId: string): VariantExperimentSumma
     harnessVariantId: variantId,
     totalRuns: total,
     passed,
+    scored: total,
     passRate: total === 0 ? null : passed / total * 100,
     avgScore: scores.length === 0 ? null : scores.reduce((sum, value) => sum + value, 0) / scores.length,
     totalUsd: priced.reduce((sum, run) => sum + (run.costUsd ?? 0), 0),

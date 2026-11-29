@@ -608,10 +608,11 @@ function groupRunsByCase(runs: ExperimentRunRecord[]): Map<string, ExperimentRun
 function caseStats(runs: ExperimentRunRecord[]): { runs: number; versions: number[]; passRate: number | null; avgScore: number | null } {
   const versions = [...new Set(runs.map((run) => run.caseVersion))].sort((left, right) => left - right);
   const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
+  const scored = runs.filter((run) => run.status === "passed" || run.status === "failed" || run.status === "error").length;
   return {
     runs: runs.length,
     versions,
-    passRate: runs.length === 0 ? null : round2(runs.filter((run) => run.status === "passed").length / runs.length * 100),
+    passRate: scored === 0 ? null : round2(runs.filter((run) => run.status === "passed").length / scored * 100),
     avgScore: scores.length === 0 ? null : round2(scores.reduce((sum, score) => sum + score, 0) / scores.length)
   };
 }

@@ -284,6 +284,7 @@ export class EvalRunner {
     const failed = runs.filter((run) => run.status === "failed" || run.status === "error").length;
     const blocked = runs.filter((run) => run.status === "blocked").length;
     const needsReview = runs.filter((run) => run.reviewReasons.length > 0 && !this.store.getHumanReview(run.id)).length;
+    const scored = passed + failed;
     const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
     const durations = runs.flatMap((run) => run.startedAt && run.finishedAt
       ? [Math.max(0, Date.parse(run.finishedAt) - Date.parse(run.startedAt))]
@@ -296,7 +297,9 @@ export class EvalRunner {
       failed,
       blocked,
       needsReview,
-      passRate: runs.length === 0 ? null : round(passed / runs.length * 100),
+      scored,
+      passRate: scored === 0 ? null : round(passed / scored * 100),
+      wilson95: wilsonInterval(passed, scored),
       avgScore: scores.length === 0 ? null : round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
       avgDurationMs: durations.length === 0 ? null : Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length),
       inputTokens: runMetrics.reduce((sum, metric) => sum + (metric?.inputTokens ?? 0), 0),
@@ -1371,6 +1374,8 @@ function variantSummaryFor(
   const variantId = experiment.config.harnessVariantId ?? "baseline";
   if (runs.length === 0) return null;
   const passed = runs.filter((run) => run.status === "passed").length;
+  const failed = runs.filter((run) => run.status === "failed" || run.status === "error").length;
+  const scored = passed + failed;
   const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
   const durations = runs.flatMap((run) => run.startedAt && run.finishedAt
     ? [Math.max(0, Date.parse(run.finishedAt) - Date.parse(run.startedAt))]
@@ -1380,11 +1385,12 @@ function variantSummaryFor(
     harnessVariantId: variantId,
     totalRuns: runs.length,
     passed,
-    passRate: round(passed / runs.length * 100),
+    scored,
+    passRate: scored === 0 ? null : round(passed / scored * 100),
     avgScore: scores.length === 0 ? null : round(scores.reduce((sum, value) => sum + value, 0) / scores.length),
     totalUsd: round(totalUsd),
     avgDurationMs: durations.length === 0 ? null : Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length),
-    wilson95: wilsonInterval(passed, runs.length)
+    wilson95: wilsonInterval(passed, scored)
   };
 }
 

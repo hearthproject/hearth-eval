@@ -330,6 +330,8 @@ export interface FamilySummary {
   failed: number;
   blocked: number;
   needsReview: number;
+  /** passed + failed; needs_review and blocked are excluded from the denominator. */
+  scored: number;
   passRate: number | null;
   avgScore: number | null;
 }
@@ -341,7 +343,11 @@ export interface ExperimentSummary {
   failed: number;
   blocked: number;
   needsReview: number;
+  /** passed + failed; the only valid denominator for passRate. */
+  scored: number;
   passRate: number | null;
+  /** Wilson 95% interval over scored runs. */
+  wilson95: { lower: number; upper: number } | null;
   avgScore: number | null;
   avgDurationMs: number | null;
   inputTokens: number;
@@ -374,6 +380,7 @@ export interface VariantExperimentSummary {
   harnessVariantId: string;
   totalRuns: number;
   passed: number;
+  scored: number;
   passRate: number | null;
   avgScore: number | null;
   totalUsd: number;

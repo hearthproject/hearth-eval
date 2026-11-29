@@ -102,7 +102,7 @@ export function DashboardPage() {
           </p>
         </div>
         <div className="overview-stats">
-          <div><span>通过率</span><strong>{formatPercent(summary?.passRate ?? null)}</strong><small>{summary ? `${summary.passed} / ${summary.totalRuns} 通过` : "等待运行"}</small></div>
+          <div><span>通过率</span><strong>{formatPercent(summary?.passRate ?? null)}</strong><small>{summary ? `${summary.passed} / ${summary.scored} 计分运行通过` : "等待运行"}</small></div>
           <div><span>平均分</span><strong>{summary?.avgScore === null || summary?.avgScore === undefined ? "—" : summary.avgScore.toFixed(1)}</strong><small>最新实验</small></div>
           <div><span>平均耗时</span><strong>{summary?.avgDurationMs === null || summary?.avgDurationMs === undefined ? "—" : `${(summary.avgDurationMs / 1_000).toFixed(1)}s`}</strong><small>{summary ? `${summary.totalRuns} 次运行` : "暂无数据"}</small></div>
         </div>
@@ -117,7 +117,7 @@ export function DashboardPage() {
 
       <section className="metric-grid">
         <MetricCard label="任务目录" value={totalCases} detail={`${Object.values(data.catalog.counts).filter((count) => count > 0).length} 个任务族`} icon={<Layers3 size={16} />} />
-        <MetricCard label="最近通过率" value={formatPercent(summary?.passRate ?? null)} detail={summary ? `${summary.passed} / ${summary.totalRuns} 通过` : "尚未产生运行"} icon={<ShieldCheck size={16} />} tone="success" />
+        <MetricCard label="最近通过率" value={formatPercent(summary?.passRate ?? null)} detail={summary ? `${summary.passed} / ${summary.scored} 计分运行通过` : "尚未产生运行"} icon={<ShieldCheck size={16} />} tone="success" />
         <MetricCard label="待人工复核" value={pending} detail={pending > 0 ? "等待确认最终结论" : "队列已清空"} icon={<ClipboardCheck size={16} />} tone={pending > 0 ? "warning" : "neutral"} />
         <MetricCard label="运行中实验" value={data.runningExperiments} detail={data.system.judgeConfigured ? `评委：${data.system.judgeModel ?? "已配置"}` : "模型评委未配置"} icon={<FlaskConical size={16} />} />
       </section>

@@ -438,7 +438,9 @@ function makeSummary(family: ExperimentSummary["families"][number]["family"], ca
     failed: 0,
     blocked: 0,
     needsReview: 1,
+    scored: 1,
     passRate,
+    wilson95: { lower: 0.2, upper: 1 },
     avgScore,
     avgDurationMs: 1200,
     inputTokens: 100,
@@ -452,6 +454,7 @@ function makeSummary(family: ExperimentSummary["families"][number]["family"], ca
       failed: 0,
       blocked: 0,
       needsReview: 0,
+      scored: 1,
       passRate,
       avgScore
     }],
