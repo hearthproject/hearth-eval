@@ -192,6 +192,8 @@ export interface CommandRunResult {
   stderr: string;
   timedOut: boolean;
   error: string | null;
+  /** The runner refused to execute, for example a cwd outside the workspace. */
+  blocked?: boolean;
 }
 
 export type CommandUnitRunner = (unit: CommandUnit, context: VerificationContext) => Promise<CommandRunResult>;
@@ -199,13 +201,47 @@ export type JudgeRunner = (unit: JudgeUnit, context: VerificationContext) => Pro
 export type HumanRunner = (unit: HumanUnit, context: VerificationContext) => Promise<{ pass: boolean; reason: string }>;
 
 export function defaultCommandRunner(unit: CommandUnit, context: VerificationContext): Promise<CommandRunResult> {
-  const cwd = unit.cwd ? resolve(context.workspaceRoot, unit.cwd) : context.workspaceRoot;
+  const root = resolve(context.workspaceRoot);
+  const cwd = unit.cwd ? resolve(root, unit.cwd) : root;
+  const relativeCwd = relative(root, cwd);
+  if (relativeCwd.startsWith("..") || isAbsolute(relativeCwd)) {
+    return Promise.resolve({
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: false,
+      blocked: true,
+      error: `命令工作目录越界：${unit.cwd}`
+    });
+  }
   const timeoutMs = Math.max(1_000, Math.min(600_000, unit.timeoutMs ?? 120_000));
+  // Verification commands are case-authored and trusted, but they must not
+  // inherit cloud credentials or a host-wide PATH. A dead proxy is set so a
+  // naive HTTP client fails closed; platform sandboxes remain the real network
+  // boundary.
+  const env: Record<string, string> = {
+    PATH: process.platform === "win32"
+      ? [process.env.SystemRoot ? `${process.env.SystemRoot}\\System32` : "", process.env.PATH ?? ""].filter(Boolean).join(";")
+      : "/usr/local/bin:/usr/bin:/bin",
+    HOME: root,
+    TMPDIR: root,
+    TEMP: root,
+    TMP: root,
+    CI: "1",
+    HEARTH_VERIFY: "1",
+    HTTP_PROXY: "http://127.0.0.1:9",
+    HTTPS_PROXY: "http://127.0.0.1:9",
+    NO_PROXY: ""
+  };
+  if (process.platform === "win32") {
+    if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
+    if (process.env.windir) env.windir = process.env.windir;
+  }
   return new Promise((resolveRun) => {
     execFile(
       process.platform === "win32" ? "powershell.exe" : "/bin/sh",
       process.platform === "win32" ? ["-NoProfile", "-Command", unit.command] : ["-c", unit.command],
-      { cwd, timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024, windowsHide: true },
+      { cwd, timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024, windowsHide: true, env },
       (error, stdout, stderr) => {
         const rawCode = (error as NodeJS.ErrnoException & { code?: unknown } | null)?.code;
         const code = typeof rawCode === "number" ? rawCode : error ? 1 : 0;
@@ -477,6 +513,7 @@ async function runUnit(unit: VerificationUnit, context: VerificationContext): Pr
     case "command": {
       if (!context.runCommand) return result("inconclusive", "未提供命令执行器");
       const outcome = await context.runCommand(unit, context);
+      if (outcome.blocked) return result("inconclusive", outcome.error ?? "命令执行被拒绝");
       const expectedCode = unit.expectExitCode ?? 0;
       if (outcome.exitCode !== expectedCode) {
         return result("fail", outcome.timedOut ? "命令超时" : `退出码 ${outcome.exitCode}，期望 ${expectedCode}`, {
