@@ -101,7 +101,10 @@ describe("native agent loop", () => {
       "run.started", "model.response", "artifact.written", "tool.call", "model.response", "run.completed"
     ]);
     expect(requests[0]?.model).toBe("test-model");
-    expect((requests[1]?.messages as Array<Record<string, unknown>>)[2]).toMatchObject({ role: "tool", tool_call_id: "c1" });
+    const secondRequest = requests[1];
+    expect(secondRequest).toBeDefined();
+    const secondMessages = secondRequest!.messages as Array<Record<string, unknown>>;
+    expect(secondMessages[2]).toMatchObject({ role: "tool", tool_call_id: "c1" });
   });
 
   it("nudges the model when required outputs are missing, then fails on budget", async () => {

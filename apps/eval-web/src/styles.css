@@ -33,8 +33,6 @@
   --radius: 6px;
   --radius-pill: 999px;
   --radius-sm: 4px;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
 }
 
 * { box-sizing: border-box; }
