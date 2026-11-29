@@ -24,13 +24,26 @@ export function calibrationStats(rows: CalibrationRow[]) {
   const negative = rows.length - positive;
   const falsePass = rows.filter(r => r.expected === "fail" && r.actual === "pass").length;
   const falseFail = rows.filter(r => r.expected === "pass" && r.actual === "fail").length;
+  const truePass = rows.filter(r => r.expected === "pass" && r.actual === "pass").length;
+  const trueFail = rows.filter(r => r.expected === "fail" && r.actual === "fail").length;
   const unknown = rows.filter(r => r.actual === "unknown").length;
   const graderError = rows.filter(r => r.actual === "grader_error").length;
-  const correct = rows.filter(r => r.actual === r.expected).length;
+  const correct = truePass + trueFail;
   const percent = (n: number, d: number) => d ? Math.round(n / d * 10000) / 100 : null;
-  return { total: rows.length, positive, negative, correct, falsePass, falseFail, unknown, graderError,
+  const decided = truePass + falsePass + falseFail + trueFail;
+  const expectedAgreement = decided === 0
+    ? null
+    : ((truePass + falsePass) * (truePass + falseFail) + (falseFail + trueFail) * (falsePass + trueFail)) / (decided * decided);
+  const cohensKappa = decided === 0 || expectedAgreement === null || expectedAgreement === 1
+    ? null
+    : Math.round(((correct / decided) - expectedAgreement) / (1 - expectedAgreement) * 10000) / 10000;
+  return {
+    total: rows.length, positive, negative, correct, falsePass, falseFail, unknown, graderError,
+    confusionMatrix: { truePass, falsePass, falseFail, trueFail, unknown, graderError },
+    cohensKappa,
     falsePassRate: percent(falsePass, negative), falseFailRate: percent(falseFail, positive),
-    coverage: percent(rows.length - unknown - graderError, rows.length), accuracy: percent(correct, rows.length) };
+    coverage: percent(rows.length - unknown - graderError, rows.length), accuracy: percent(correct, rows.length)
+  };
 }
 export function runCalibration(input: unknown) {
   const suite = calibrationSuiteSchema.parse(input);
