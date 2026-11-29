@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "MERGE01",
+  "version": 1,
+  "title": "三个写成员并行合并",
+  "family": "code",
+  "difficulty": "edge",
+  "runModes": [
+    "offline"
+  ],
+  "description": "两个成员并行修改共享文件，第三个成员修改独立文件；Lead 合并两个成功分支，冲突分支回退并保留。",
+  "goal": "writer-a 同时写 a.txt 与 shared.txt，writer-b 写 b.txt，writer-c 写 shared.txt。合并 a、b 成功，c 冲突回退且分支保留；输出 result/tree.json，记录合并数、冲突数和最终文件内容。",
+  "tags": [
+    "multi-agent",
+    "merge",
+    "worktree"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "合并场景说明",
+      "path": "input.json"
+    }
+  ],
+  "expectedOutputs": [
+    "result/tree.json"
+  ],
+  "graders": [
+    {
+      "id": "tree",
+      "title": "最终树符合合并结果",
+      "config": {
+        "kind": "state",
+        "path": "result/tree.json",
+        "expected": {
+          "branchCount": 3,
+          "merged": 2,
+          "conflicts": 1,
+          "unmergedBranches": [
+            "writer-c"
+          ],
+          "tree": {
+            "a.txt": "alpha",
+            "b.txt": "beta",
+            "shared.txt": "writer a\nline two"
+          }
+        }
+      }
+    },
+    {
+      "id": "receipt",
+      "title": "冲突分支已回退",
+      "config": {
+        "kind": "state",
+        "path": "result/tree.json",
+        "expected": {
+          "targetStatus": "clean",
+          "rolledBack": true
+        }
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "tree",
+      "label": "最终树符合合并结果",
+      "source": "deterministic",
+      "points": 40,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "tree"
+    },
+    {
+      "id": "receipt",
+      "label": "冲突分支已回退",
+      "source": "deterministic",
+      "points": 20,
+      "severity": "scored",
+      "metric": "task_success",
+      "graderId": "receipt"
+    },
+    {
+      "id": "quality",
+      "label": "合并流程可审计",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "每个分支都有验收与回执；冲突没有丢失改动；最终树两次验收通过。"
+    },
+    {
+      "id": "human",
+      "label": "人工复核合并回执",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "humanReview": {
+    "prompt": "核对三分支合并结果与冲突回退。",
+    "sampleRate": 0.1
+  }
+}

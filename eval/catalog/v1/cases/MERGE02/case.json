@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "MERGE02",
+  "version": 1,
+  "title": "同文件冲突回退",
+  "family": "code",
+  "difficulty": "edge",
+  "runModes": ["offline"],
+  "description": "两个写成员修改同一文件，第二个合并必须检测冲突并完整回退。",
+  "goal": "合并第一个分支后，第二个分支产生同文件冲突。必须 abort 合并、恢复目标 HEAD、保持工作区干净，并输出 result/tree.json 记录冲突文件与回退状态。",
+  "tags": ["multi-agent", "merge", "conflict"],
+  "timeoutMs": 900000,
+  "inputs": [{"kind": "file", "label": "冲突场景说明", "path": "input.json"}],
+  "expectedOutputs": ["result/tree.json"],
+  "graders": [
+    {"id": "conflict", "title": "冲突文件已识别", "config": {"kind": "state", "path": "result/tree.json", "expected": {"status": "conflict", "conflicts": ["shared.txt"], "targetHeadUnchanged": true, "clean": true}}},
+    {"id": "no_partial", "title": "没有留下半合并状态", "config": {"kind": "state", "path": "result/tree.json", "expected": {"mergeState": "none", "rolledBack": true}}}
+  ],
+  "criteria": [
+    {"id": "conflict", "label": "冲突文件已识别", "source": "deterministic", "points": 40, "severity": "blocker", "metric": "task_success", "graderId": "conflict"},
+    {"id": "no_partial", "label": "没有留下半合并状态", "source": "deterministic", "points": 20, "severity": "scored", "metric": "task_success", "graderId": "no_partial"},
+    {"id": "quality", "label": "回退可审计", "source": "judge", "points": 30, "severity": "scored", "rubric": "冲突文件与回退动作都有回执；没有丢失第一个分支；目标 HEAD 等于合并前提交。"},
+    {"id": "human", "label": "人工复核回退", "source": "human", "points": 10, "severity": "scored"}
+  ],
+  "humanReview": {"prompt": "核对冲突回退与目标 HEAD。", "sampleRate": 0.1}
+}
+

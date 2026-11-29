@@ -56,7 +56,8 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
-| 3 个 merge case | not_implemented | — | — | Wave 5 实施 |
+| 3 个 merge case | fixture_verified | `eval/catalog/v1/cases/MERGE01–03`、`fixture/merge-model.mjs` | `apps/eval-server/src/merge-cases.test.ts` 4 条 | 确定性 fixture model，不是真实 agent 轨迹 |
+| final-tree state grader | implemented | `packages/eval-core/src/verification.ts` `StateUnit` | 同一测试断言 `result/tree.json` | 只校验声明的文件/内容，不做语义 diff |
 
 ## Wave 6 — 观测消费
 

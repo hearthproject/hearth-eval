@@ -1,0 +1,11 @@
+{
+  "scenario": "same-file-conflict",
+  "writers": [
+    { "branch": "writer-a", "file": "shared.txt", "content": "writer a\nline two\n" },
+    { "branch": "writer-b", "file": "shared.txt", "content": "writer b\nline two\n" }
+  ],
+  "expect": {
+    "mergeState": "none",
+    "targetHeadUnchanged": true
+  }
+}

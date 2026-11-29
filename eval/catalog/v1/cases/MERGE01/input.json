@@ -1,0 +1,26 @@
+{
+  "scenario": "three-writers",
+  "baseFiles": {
+    "shared.txt": "line one\nline two\n"
+  },
+  "writers": [
+    {
+      "branch": "writer-a",
+      "files": {
+        "a.txt": "alpha\n",
+        "shared.txt": "writer a\nline two"
+      }
+    },
+    {
+      "branch": "writer-b",
+      "file": "b.txt",
+      "content": "beta\n"
+    },
+    {
+      "branch": "writer-c",
+      "file": "shared.txt",
+      "content": "writer c\nline two\n"
+    }
+  ],
+  "acceptance": "node --test fixture/merge.test.mjs"
+}

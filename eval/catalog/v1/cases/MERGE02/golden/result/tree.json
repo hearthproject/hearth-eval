@@ -1,0 +1,8 @@
+{
+  "status": "conflict",
+  "conflicts": ["shared.txt"],
+  "targetHeadUnchanged": true,
+  "clean": true,
+  "mergeState": "none",
+  "rolledBack": true
+}

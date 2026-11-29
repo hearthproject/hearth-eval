@@ -1,0 +1,10 @@
+{
+  "scenario": "budget-overrun",
+  "budget": { "maxTokens": 1000 },
+  "usage": { "inputTokens": 800, "outputTokens": 400 },
+  "expect": {
+    "childStatus": "blocked",
+    "parentStatus": "completed",
+    "committed": false
+  }
+}

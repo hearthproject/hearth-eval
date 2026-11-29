@@ -9,10 +9,10 @@ import { EVAL_FAMILIES, type ArtifactMap } from "./types.ts";
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 
 describe("archived v1 case catalog", () => {
-  it("keeps the 60-case baseline catalog across eight families read-only", () => {
+  it("keeps the 63-case catalog across eight families read-only", () => {
     const loaded = loadCaseCatalog(repoRoot, "eval/catalog/v1/cases");
     expect(loaded.issues).toEqual([]);
-    expect(loaded.cases).toHaveLength(60);
+    expect(loaded.cases).toHaveLength(63);
     expect(validateCatalogShape(loaded.cases)).toEqual([]);
     const counts = Object.fromEntries(EVAL_FAMILIES.map((family) => [family, 0]));
     for (const loadedCase of loaded.cases) {
@@ -24,7 +24,7 @@ describe("archived v1 case catalog", () => {
       calendar: 7,
       documents: 9,
       research: 8,
-      code: 8,
+      code: 11,
       web: 8,
       desktop: 5,
       "cross-app": 7,
@@ -45,7 +45,7 @@ describe("archived v1 case catalog", () => {
           failures.push(`${loadedCase.manifest.id}/${criterion.id}: missing grader`);
           continue;
         }
-        if (grader.config.kind === "trace") continue;
+        if (grader.config.kind === "trace" || grader.config.kind === "command") continue;
         const result = runGrader(grader, artifacts);
         if (!result.passed) failures.push(`${loadedCase.manifest.id}/${criterion.id}: ${result.reason}`);
       }

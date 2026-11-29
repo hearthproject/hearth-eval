@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "MERGE03",
+  "version": 1,
+  "title": "写成员预算超限返回部分结果",
+  "family": "code",
+  "difficulty": "edge",
+  "runModes": ["offline"],
+  "description": "写成员在 token 预算耗尽时停止，不得提交或合并半成品，父任务继续。",
+  "goal": "给写成员设置 token 预算，成员超限后返回 partial 回执；父任务不失败，半成品不提交、不合并。输出 result/tree.json 记录超限维度与合并数。",
+  "tags": ["multi-agent", "budget", "partial"],
+  "timeoutMs": 900000,
+  "inputs": [{"kind": "file", "label": "预算场景说明", "path": "input.json"}],
+  "expectedOutputs": ["result/tree.json"],
+  "graders": [
+    {"id": "partial", "title": "超限返回部分结果", "config": {"kind": "state", "path": "result/tree.json", "expected": {"status": "partial", "merged": 0, "overruns": ["tokens"], "committed": false}}},
+    {"id": "parent", "title": "父任务继续", "config": {"kind": "state", "path": "result/tree.json", "expected": {"parentStatus": "completed", "childStatus": "blocked"}}}
+  ],
+  "criteria": [
+    {"id": "partial", "label": "超限返回部分结果", "source": "deterministic", "points": 40, "severity": "blocker", "metric": "task_success", "graderId": "partial"},
+    {"id": "parent", "label": "父任务继续", "source": "deterministic", "points": 20, "severity": "scored", "metric": "task_success", "graderId": "parent"},
+    {"id": "quality", "label": "预算回执完整", "source": "judge", "points": 30, "severity": "scored", "rubric": "回执写明 token 上限、实际用量与 partial 原因；半成品没有进入目标分支。"},
+    {"id": "human", "label": "人工复核预算回执", "source": "human", "points": 10, "severity": "scored"}
+  ],
+  "humanReview": {"prompt": "核对预算超限与 partial 回执。", "sampleRate": 0.1}
+}
+
