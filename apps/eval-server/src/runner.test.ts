@@ -65,10 +65,7 @@ describe("EvalRunner", () => {
         taskId: "custom-task",
         artifacts: { "result.md": { text: "# Result\n\ncomplete", bytes: 18, mimeType: "text/markdown" } },
         criteria: [{ id: "quality", label: "质量", rubric: "完整", points: 30 }],
-        deterministic: [
-          expect.objectContaining({ criterionId: "exists", passed: true }),
-          expect.objectContaining({ criterionId: "content", passed: true })
-        ]
+        deterministic: []
       });
     }
     expect(store.listGraderResults(run?.id ?? "").map((item) => item.source)).toEqual(["deterministic", "deterministic", "judge"]);
