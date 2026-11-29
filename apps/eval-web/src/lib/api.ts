@@ -230,6 +230,10 @@ export const api = {
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     return request<RunArtifactView>(`/api/runs/${encodeURIComponent(runId)}/artifacts/${encodedPath}`);
   },
+  artifactRawUrl: (runId: string, path: string) => {
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    return `/api/runs/${encodeURIComponent(runId)}/artifacts-raw/${encodedPath}`;
+  },
   benchmarks: () => request<BenchmarkListResponse>("/api/benchmarks"),
   benchmarkJobs: () => request<BenchmarkJobsResponse>("/api/benchmarks/jobs"),
   importBenchmark: (input: BenchmarkImportInput) => request<BenchmarkImportResult>("/api/benchmarks/import", {

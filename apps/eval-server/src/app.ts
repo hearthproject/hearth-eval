@@ -541,6 +541,26 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     };
   });
 
+  app.get<{ Params: { id: string; "*": string } }>("/api/runs/:id/artifacts-raw/*", async (request, reply) => {
+    const run = store.getRun(request.params.id);
+    if (!run) return reply.code(404).send({ error: "RUN_NOT_FOUND", message: "评测运行不存在" });
+    const root = resolveRunOutputDir(repoRoot, artifactRoot, run.outputDir);
+    const relative = decodeURIComponent(request.params["*"] ?? "");
+    if (!relative) return reply.code(400).send({ error: "ARTIFACT_PATH_REQUIRED", message: "缺少产物路径" });
+    const candidate = resolve(root, relative);
+    if (!isPathInside(root, candidate) || !isPathInside(artifactRoot, candidate)) {
+      return reply.code(403).send({ error: "ARTIFACT_PATH_DENIED", message: "不允许访问该产物路径" });
+    }
+    if (!existsSync(candidate)) return reply.code(404).send({ error: "ARTIFACT_NOT_FOUND", message: "产物不存在" });
+    const stats = statSync(candidate);
+    if (!stats.isFile()) return reply.code(400).send({ error: "ARTIFACT_NOT_FILE", message: "目标不是文件" });
+    if (stats.size > 20_000_000) return reply.code(413).send({ error: "ARTIFACT_TOO_LARGE", message: "产物超过 20MB，无法在控制台内预览" });
+    reply.header("content-type", mimeFor(candidate));
+    reply.header("cache-control", "private, max-age=300");
+    reply.header("x-content-type-options", "nosniff");
+    return reply.send(readFileSync(candidate));
+  });
+
   if (options.webDist && existsSync(join(options.webDist, "index.html"))) {
     await app.register(fastifyStatic, { root: options.webDist, wildcard: false });
   }

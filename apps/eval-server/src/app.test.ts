@@ -235,6 +235,24 @@ describe("eval control plane", () => {
     expect((await harness.app.inject({ method: "GET", url: "/api/unknown" })).statusCode).toBe(404);
   });
 
+  it("serves raw artifact bytes for image evidence with the same path confinement", async () => {
+    const harness = await createHarness();
+    const raw = await harness.app.inject({
+      method: "GET",
+      url: `/api/runs/${harness.passedRun.id}/artifacts-raw/result.md`
+    });
+    expect(raw.statusCode).toBe(200);
+    expect(raw.headers["content-type"]).toContain("text/markdown");
+    expect(raw.body).toContain("# Result");
+
+    const outside = await harness.app.inject({
+      method: "GET",
+      url: `/api/runs/${harness.passedRun.id}/artifacts-raw/${encodeURIComponent("../../../../secret.txt")}`
+    });
+    expect(outside.statusCode).toBe(403);
+    expect(outside.json()).toMatchObject({ error: "ARTIFACT_PATH_DENIED" });
+  });
+
   it("serves the SPA fallback without swallowing API missing routes", async () => {
     const harness = await createHarness();
     const page = await harness.app.inject({ method: "GET", url: "/experiments/example" });

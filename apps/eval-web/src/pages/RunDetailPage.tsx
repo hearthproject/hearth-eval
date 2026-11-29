@@ -184,7 +184,7 @@ export function RunDetailPage() {
                   <button className="artifact-row" key={artifact.path} onClick={() => setPreviewArtifact(artifact)}>
                     <span className="artifact-icon"><FileText size={15} /></span>
                     <span className="artifact-copy"><strong>{artifact.path}</strong><small>{artifact.mimeType} · {formatBytes(artifact.bytes)}</small></span>
-                    <span className="artifact-preview-tag">{artifact.preview === null ? "二进制" : "预览"}</span>
+                    <span className="artifact-preview-tag">{artifact.preview === null ? (artifact.mimeType.startsWith("image/") ? "图片" : "二进制") : "预览"}</span>
                   </button>
                 ))}
               </div>
@@ -249,7 +249,11 @@ export function RunDetailPage() {
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="产物预览" onClick={() => setPreviewArtifact(null)}>
           <div className="modal-card artifact-modal" onClick={(event) => event.stopPropagation()}>
             <div className="modal-head"><div><h2>{previewArtifact.path}</h2><small>{previewArtifact.mimeType} · {formatBytes(previewArtifact.bytes)}</small></div><button className="icon-button" onClick={() => setPreviewArtifact(null)} aria-label="关闭"><X size={18} /></button></div>
-            {previewArtifact.preview === null ? <div className="binary-notice"><FileText size={24} /><p>该产物为二进制文件，无法在控制台中预览。</p></div> : <pre className="artifact-preview">{previewArtifact.preview}</pre>}
+            {previewArtifact.preview === null
+              ? previewArtifact.mimeType.startsWith("image/")
+                ? <img className="artifact-image-preview" src={api.artifactRawUrl(run.id, previewArtifact.path)} alt={previewArtifact.path} />
+                : <div className="binary-notice"><FileText size={24} /><p>该产物为二进制文件，无法在控制台中预览。</p></div>
+              : <pre className="artifact-preview">{previewArtifact.preview}</pre>}
           </div>
         </div>
       )}
