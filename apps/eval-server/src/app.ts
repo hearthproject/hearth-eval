@@ -438,11 +438,47 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     const leftSummary = left.summary ?? runner.summarize(left.id);
     const rightSummary = right.summary ?? runner.summarize(right.id);
     const warnings: string[] = [];
-    if (!leftSummary || !rightSummary) warnings.push("至少一侧实验还没有可用的汇总结果。");
-    if (left.config.runMode !== right.config.runMode) warnings.push("两侧运行模式不同。");
-    if (left.config.repetitions !== right.config.repetitions) warnings.push("两侧重复次数不同。");
-    if (!sameStrings(left.config.executorIds, right.config.executorIds)) warnings.push("两侧执行器集合不同。");
-    if (!sameStrings(left.config.caseIds, right.config.caseIds)) warnings.push("两侧 case 集合不同。");
+    const blockingReasons: string[] = [];
+    if (!leftSummary || !rightSummary) {
+      warnings.push("至少一侧实验还没有可用的汇总结果。");
+      blockingReasons.push("至少一侧实验缺少汇总结果");
+    }
+    if (left.config.runMode !== right.config.runMode) {
+      warnings.push("两侧运行模式不同。");
+      blockingReasons.push("运行模式不同");
+    }
+    if (left.config.repetitions !== right.config.repetitions) {
+      warnings.push("两侧重复次数不同。");
+      blockingReasons.push("重复次数不同");
+    }
+    if (!sameStrings(left.config.executorIds, right.config.executorIds)) {
+      warnings.push("两侧执行器集合不同。");
+      blockingReasons.push("执行器集合不同");
+    }
+    if (!sameStrings(left.config.caseIds, right.config.caseIds)) {
+      warnings.push("两侧 case 集合不同。");
+      blockingReasons.push("case 集合不同");
+    }
+    const leftManifest = store.getExperimentManifest(left.id);
+    const rightManifest = store.getExperimentManifest(right.id);
+    const leftFingerprint = typeof leftManifest?.compatibilityFingerprint === "string" ? leftManifest.compatibilityFingerprint : null;
+    const rightFingerprint = typeof rightManifest?.compatibilityFingerprint === "string" ? rightManifest.compatibilityFingerprint : null;
+    if (leftFingerprint && rightFingerprint && leftFingerprint !== rightFingerprint) {
+      warnings.push("两侧兼容性指纹不同，行为组件发生了变化。");
+      blockingReasons.push("兼容性指纹不同");
+    }
+    const manifestCompleteness = (manifest: Record<string, unknown> | null) => {
+      const completeness = manifest?.completeness as { status?: unknown; missing?: unknown } | undefined;
+      return completeness?.status === "incomplete_provenance"
+        ? Array.isArray(completeness.missing) ? completeness.missing.map(String) : ["未知组件"]
+        : [];
+    };
+    const leftMissing = manifestCompleteness(leftManifest);
+    const rightMissing = manifestCompleteness(rightManifest);
+    if (leftMissing.length > 0 || rightMissing.length > 0) {
+      warnings.push(`provenance 不完整：A ${leftMissing.join("/") || "完整"} · B ${rightMissing.join("/") || "完整"}`);
+      blockingReasons.push("provenance 不完整");
+    }
     const environmentDifferences: CompareResponse["environmentDifferences"] = [];
     const environmentChecks: Array<[string, string | number | null, string | number | null]> = [
       ["Judge 模型", left.environment.judgeModel, right.environment.judgeModel],
@@ -468,8 +504,7 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
       if (versionMismatch) {
         caseVersionMismatches.push(caseKey);
         warnings.push(`${caseKey} 的 case 版本不同：A ${leftStats.versions.join("/")} · B ${rightStats.versions.join("/")}`);
-      }
-      return {
+      }      return {
         caseKey,
         leftVersions: leftStats.versions,
         rightVersions: rightStats.versions,
@@ -484,6 +519,8 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
         versionMismatch
       };
     });
+    if (caseVersionMismatches.length > 0) blockingReasons.push("case 版本不同");
+    const comparable = blockingReasons.length === 0;
     const familyDeltas = EVAL_FAMILIES.map((family) => {
       const leftPassRate = leftSummary?.families.find((item) => item.family === family)?.passRate ?? null;
       const rightPassRate = rightSummary?.families.find((item) => item.family === family)?.passRate ?? null;
@@ -500,6 +537,8 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
       leftName: left.name,
       rightName: right.name,
       aligned: warnings.length === 0,
+      comparable,
+      blockingReasons,
       warnings,
       left: leftSummary,
       right: rightSummary,

@@ -427,6 +427,8 @@ export interface ExperimentComparison {
   leftExperimentId: string;
   rightExperimentId: string;
   aligned: boolean;
+  comparable: boolean;
+  blockingReasons: string[];
   warnings: string[];
   left: ExperimentSummary | null;
   right: ExperimentSummary | null;

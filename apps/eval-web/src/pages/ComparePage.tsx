@@ -82,9 +82,9 @@ function CompareResult({ data }: { data: CompareResponse }) {
   }
   return (
     <>
-      <div className={`alignment-banner ${data.aligned ? "aligned" : "warning"}`}>
-        {data.aligned ? <GitCompareArrows size={18} /> : <AlertTriangle size={18} />}
-        <div><strong>{data.aligned ? "实验条件已对齐" : "实验条件不完全一致"}</strong><span>{data.aligned ? "case、执行器、运行模式与重复次数一致，差值可直接参考。" : data.warnings.join(" ")}</span></div>
+      <div className={`alignment-banner ${data.comparable && data.aligned ? "aligned" : "warning"}`}>
+        {data.comparable && data.aligned ? <GitCompareArrows size={18} /> : <AlertTriangle size={18} />}
+        <div><strong>{!data.comparable ? "实验不可比，差值不能作为结论" : data.aligned ? "实验条件已对齐" : "实验条件不完全一致"}</strong><span>{!data.comparable ? (data.blockingReasons.join("；") || data.warnings.join(" ")) : data.aligned ? "case、执行器、运行模式与重复次数一致，差值可直接参考。" : data.warnings.join(" ")}</span></div>
       </div>
 
       <section className="compare-hero">
