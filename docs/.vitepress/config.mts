@@ -53,6 +53,7 @@ export default withMermaid(defineConfig({
             { text: "任务集", link: "/guide/task-catalog" },
             { text: "评分与复核", link: "/guide/scoring" },
             { text: "live-only 冒烟", link: "/guide/live-smoke" },
+            { text: "基线记录", link: "/evaluation/baseline-2026-11-29" },
             { text: "Terminal-Bench 2.1", link: "/guide/terminal-bench-2-1" }
           ]
         }
@@ -65,6 +66,7 @@ export default withMermaid(defineConfig({
             { text: "控制面 API", link: "/reference/api" },
             { text: "白盒场景", link: "/reference/scenarios" },
             { text: "评测结果", link: "/reference/results" },
+            { text: "架构决策记录 (ADR)", link: "/adr/" },
             { text: "第一阶段验收", link: "/reference/legacy-mvp" }
           ]
         }
