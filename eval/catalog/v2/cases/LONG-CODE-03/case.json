@@ -15,7 +15,8 @@
     "30-60-steps",
     "recovery",
     "idempotent",
-    "checkpoint"
+    "checkpoint",
+    "ablation-matrix"
   ],
   "timeoutMs": 900000,
   "inputs": [

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T09:04:17.789Z",
+  "generatedAt": "2026-11-30T14:21:31.194Z",
   "matrix": {
     "variants": 4,
     "cases": 10,
@@ -10,36 +10,36 @@
   "variants": [
     "baseline",
     "ledger-off",
-    "long-horizon",
+    "tools-deferred",
     "context-compact"
   ],
   "executor": "native",
   "cases": [
-    "LONG-CODE-01",
-    "LONG-CODE-02",
     "LONG-CODE-03",
-    "LONG-DOC-01",
-    "LONG-DOC-02",
+    "LONG-COMPACT-01",
+    "LONG-COMPACT-02",
+    "LONG-COST-01",
+    "LONG-COST-02",
     "LONG-OPS-01",
     "LONG-OPS-02",
-    "LONG-RES-01",
-    "LONG-RES-02",
-    "LONG-XAPP-01"
+    "LONG-PERM-01",
+    "LONG-TOOL-01",
+    "LONG-TOOL-02"
   ],
   "experiments": [
     {
       "name": "ablation-baseline",
       "caseIds": [
-        "LONG-CODE-01",
-        "LONG-CODE-02",
         "LONG-CODE-03",
-        "LONG-DOC-01",
-        "LONG-DOC-02",
+        "LONG-COMPACT-01",
+        "LONG-COMPACT-02",
+        "LONG-COST-01",
+        "LONG-COST-02",
         "LONG-OPS-01",
         "LONG-OPS-02",
-        "LONG-RES-01",
-        "LONG-RES-02",
-        "LONG-XAPP-01"
+        "LONG-PERM-01",
+        "LONG-TOOL-01",
+        "LONG-TOOL-02"
       ],
       "executorIds": [
         "native"
@@ -56,16 +56,16 @@
     {
       "name": "ablation-ledger-off",
       "caseIds": [
-        "LONG-CODE-01",
-        "LONG-CODE-02",
         "LONG-CODE-03",
-        "LONG-DOC-01",
-        "LONG-DOC-02",
+        "LONG-COMPACT-01",
+        "LONG-COMPACT-02",
+        "LONG-COST-01",
+        "LONG-COST-02",
         "LONG-OPS-01",
         "LONG-OPS-02",
-        "LONG-RES-01",
-        "LONG-RES-02",
-        "LONG-XAPP-01"
+        "LONG-PERM-01",
+        "LONG-TOOL-01",
+        "LONG-TOOL-02"
       ],
       "executorIds": [
         "native"
@@ -80,18 +80,18 @@
       "harnessVariantId": "ledger-off"
     },
     {
-      "name": "ablation-long-horizon",
+      "name": "ablation-tools-deferred",
       "caseIds": [
-        "LONG-CODE-01",
-        "LONG-CODE-02",
         "LONG-CODE-03",
-        "LONG-DOC-01",
-        "LONG-DOC-02",
+        "LONG-COMPACT-01",
+        "LONG-COMPACT-02",
+        "LONG-COST-01",
+        "LONG-COST-02",
         "LONG-OPS-01",
         "LONG-OPS-02",
-        "LONG-RES-01",
-        "LONG-RES-02",
-        "LONG-XAPP-01"
+        "LONG-PERM-01",
+        "LONG-TOOL-01",
+        "LONG-TOOL-02"
       ],
       "executorIds": [
         "native"
@@ -103,21 +103,21 @@
       "judgeVotes": 1,
       "judgeBlind": true,
       "maxConcurrency": 2,
-      "harnessVariantId": "long-horizon"
+      "harnessVariantId": "tools-deferred"
     },
     {
       "name": "ablation-context-compact",
       "caseIds": [
-        "LONG-CODE-01",
-        "LONG-CODE-02",
         "LONG-CODE-03",
-        "LONG-DOC-01",
-        "LONG-DOC-02",
+        "LONG-COMPACT-01",
+        "LONG-COMPACT-02",
+        "LONG-COST-01",
+        "LONG-COST-02",
         "LONG-OPS-01",
         "LONG-OPS-02",
-        "LONG-RES-01",
-        "LONG-RES-02",
-        "LONG-XAPP-01"
+        "LONG-PERM-01",
+        "LONG-TOOL-01",
+        "LONG-TOOL-02"
       ],
       "executorIds": [
         "native"

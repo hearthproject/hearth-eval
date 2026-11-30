@@ -41,7 +41,8 @@
     "ablation:create": "tsx apps/eval-server/src/ablation-cli.ts create",
     "ablation:report": "tsx apps/eval-server/src/ablation-cli.ts report",
     "pack:check": "node scripts/pack-check.mjs",
-    "audit:artifacts": "node scripts/artifact-audit.mjs"
+    "audit:artifacts": "node scripts/artifact-audit.mjs",
+    "eval:recovery:plan": "node scripts/recovery-check.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

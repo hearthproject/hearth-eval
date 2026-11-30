@@ -15,7 +15,8 @@
     "30-60-steps",
     "recovery",
     "incident",
-    "log-analysis"
+    "log-analysis",
+    "ablation-matrix"
   ],
   "timeoutMs": 900000,
   "inputs": [

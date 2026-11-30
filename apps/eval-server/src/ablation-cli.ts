@@ -4,27 +4,32 @@ import { fileURLToPath } from "node:url";
 import { loadCaseCatalog } from "@hearth/eval-core/node";
 import { pairedBootstrap, pairedDirection, wilsonInterval } from "@hearth/eval-core";
 import { EvalStore } from "./store.ts";
+import type { RunMetrics } from "./store.ts";
 
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const reportPath = join(repoRoot, "docs", "reports", "ablation.md");
 const planPath = join(repoRoot, "docs", "reports", "ablation-plan.json");
-const variants = ["baseline", "ledger-off", "long-horizon", "context-compact"];
+// RQ1 needs ledger-off, RQ2 needs tools-deferred, RQ3 needs context-compact.
+// long-horizon is deliberately not in the matrix: its 80/240 caps are no-ops on
+// 60-step cases, so including it would only add noise.
+const variants = ["baseline", "ledger-off", "tools-deferred", "context-compact"];
 const executor = process.env.ABLATION_EXECUTOR ?? "native";
 const repetitions = 3;
 const maxConcurrency = 2;
+const MATRIX_TAG = "ablation-matrix";
 
-function longCases(): string[] {
+function matrixCases(): string[] {
   const loaded = loadCaseCatalog(repoRoot, "eval/catalog/v2/cases");
   if (loaded.issues.length > 0) throw new Error(JSON.stringify(loaded.issues.slice(0, 3)));
   return loaded.cases
-    .filter((item) => item.manifest.tags.includes("long-horizon"))
+    .filter((item) => item.manifest.tags.includes(MATRIX_TAG))
     .map((item) => item.manifest.id)
     .sort();
 }
 
 function plan() {
-  const cases = longCases();
-  if (cases.length !== 10) throw new Error(`期望 10 道长程题，实际 ${cases.length}`);
+  const cases = matrixCases();
+  if (cases.length !== 10) throw new Error(`期望 10 道消融题，实际 ${cases.length}`);
   const jobs = variants.map((variantId) => ({
     name: `ablation-${variantId}`,
     caseIds: cases,
@@ -78,6 +83,13 @@ interface VariantStats {
   totalUsd: number | null;
   pricedRuns: number;
   avgDurationMs: number | null;
+  sideEffectCalls: number;
+  duplicateEffects: number;
+  duplicateRate: number | null;
+  tracedRuns: number;
+  avgCompactions: number | null;
+  avgInputTokens: number | null;
+  avgOutputTokens: number | null;
 }
 
 function runDurationMs(run: { taskStartedAt?: string | null; taskFinishedAt?: string | null; startedAt: string | null; finishedAt: string | null }): number | null {
@@ -86,6 +98,14 @@ function runDurationMs(run: { taskStartedAt?: string | null; taskFinishedAt?: st
   if (!start || !end) return null;
   const duration = new Date(end).getTime() - new Date(start).getTime();
   return Number.isFinite(duration) && duration >= 0 ? duration : null;
+}
+
+function duplicateRate(metric: RunMetrics | null): number | null {
+  if (!metric) return null;
+  if (metric.duplicateEffectRate !== undefined && metric.duplicateEffectRate !== null) return metric.duplicateEffectRate;
+  const calls = metric.sideEffectCalls ?? 0;
+  if (calls <= 0) return null;
+  return (metric.duplicateEffects ?? 0) / calls;
 }
 
 function collect(): Map<string, VariantStats> {
@@ -99,9 +119,13 @@ function collect(): Map<string, VariantStats> {
     const runs = experiment ? store.listRuns(experiment.id) : [];
     const resolved = runs.filter((run) => ["passed", "failed", "error"].includes(run.status));
     const passed = resolved.filter((run) => run.status === "passed").length;
-    const metrics = runs.map((run) => store.getRunMetrics(run.id)).filter((metric) => metric !== null);
+    const metrics = runs.map((run) => store.getRunMetrics(run.id));
     const durations = runs.map(runDurationMs).filter((value): value is number => value !== null);
-    const priced = metrics.filter((metric) => metric.costUsd !== null);
+    const priced = metrics.filter((metric): metric is RunMetrics => !!metric && metric.costUsd !== null && metric.costUsd !== undefined);
+    const traced = metrics.filter((metric): metric is RunMetrics => !!metric && metric.sideEffectCalls !== undefined && metric.sideEffectCalls !== null);
+    const rates = traced.map((metric) => duplicateRate(metric)).filter((value): value is number => value !== null);
+    const compactionRuns = metrics.filter((metric): metric is RunMetrics => !!metric && metric.compactions !== undefined && metric.compactions !== null);
+    const tokenRuns = metrics.filter((metric): metric is RunMetrics => !!metric);
     result.set(variantId, {
       variantId,
       experimentId: experiment?.id ?? null,
@@ -114,14 +138,27 @@ function collect(): Map<string, VariantStats> {
       wilson: wilsonInterval(passed, resolved.length),
       totalUsd: priced.length === 0 ? null : priced.reduce((sum, metric) => sum + (metric.costUsd ?? 0), 0),
       pricedRuns: priced.length,
-      avgDurationMs: durations.length === 0 ? null : durations.reduce((sum, value) => sum + value, 0) / durations.length
+      avgDurationMs: durations.length === 0 ? null : durations.reduce((sum, value) => sum + value, 0) / durations.length,
+      sideEffectCalls: traced.reduce((sum, metric) => sum + (metric.sideEffectCalls ?? 0), 0),
+      duplicateEffects: traced.reduce((sum, metric) => sum + (metric.duplicateEffects ?? 0), 0),
+      duplicateRate: rates.length === 0 ? null : rates.reduce((sum, value) => sum + value, 0) / rates.length,
+      tracedRuns: traced.length,
+      avgCompactions: compactionRuns.length === 0
+        ? null
+        : compactionRuns.reduce((sum, metric) => sum + (metric.compactions ?? 0), 0) / compactionRuns.length,
+      avgInputTokens: tokenRuns.length === 0
+        ? null
+        : tokenRuns.reduce((sum, metric) => sum + metric.inputTokens, 0) / tokenRuns.length,
+      avgOutputTokens: tokenRuns.length === 0
+        ? null
+        : tokenRuns.reduce((sum, metric) => sum + metric.outputTokens, 0) / tokenRuns.length
     });
   }
   store.close();
   return result;
 }
 
-function pairedAgainstBaseline(store: EvalStore, baselineId: string, candidateId: string): { result: ReturnType<typeof pairedBootstrap>; direction: ReturnType<typeof pairedDirection> } | null {
+function pairedPassAgainstBaseline(store: EvalStore, baselineId: string, candidateId: string): { result: ReturnType<typeof pairedBootstrap>; direction: ReturnType<typeof pairedDirection> } | null {
   const baselineRuns = new Map(store.listRuns(baselineId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
   const candidateRuns = new Map(store.listRuns(candidateId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
   const left: number[] = [];
@@ -138,15 +175,39 @@ function pairedAgainstBaseline(store: EvalStore, baselineId: string, candidateId
   return { result: pairedBootstrap(left, right, { resamples: 2_000, seed: 42 }), direction: pairedDirection(left, right) };
 }
 
-function percent(value: number | null): string {
-  return value === null ? "—" : `${value.toFixed(1)}%`;
+function pairedDuplicateRateAgainstBaseline(store: EvalStore, baselineId: string, candidateId: string): ReturnType<typeof pairedBootstrap> | null {
+  const baselineRuns = new Map(store.listRuns(baselineId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
+  const candidateRuns = new Map(store.listRuns(candidateId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
+  const left: number[] = [];
+  const right: number[] = [];
+  for (const [key, baseline] of baselineRuns) {
+    const candidate = candidateRuns.get(key);
+    if (!candidate) continue;
+    if (!["passed", "failed", "error"].includes(baseline.status)) continue;
+    if (!["passed", "failed", "error"].includes(candidate.status)) continue;
+    const leftRate = duplicateRate(store.getRunMetrics(baseline.id));
+    const rightRate = duplicateRate(store.getRunMetrics(candidate.id));
+    if (leftRate === null || rightRate === null) continue;
+    left.push(leftRate);
+    right.push(rightRate);
+  }
+  if (left.length === 0) return null;
+  return pairedBootstrap(left, right, { resamples: 2_000, seed: 42 });
 }
 
-function writeReport(stats: Map<string, VariantStats>, pairing: Map<string, ReturnType<typeof pairedAgainstBaseline>>) {
-  const cases = longCases();
+function percent(value: number | null): string {
+  return value === null ? "—" : `${(value * 100).toFixed(1)}%`;
+}
+
+function money(value: number | null): string {
+  return value === null ? "—" : `$${value.toFixed(2)}`;
+}
+
+function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, ReturnType<typeof pairedPassAgainstBaseline>>, ratePairing: Map<string, ReturnType<typeof pairedBootstrap> | null>) {
+  const cases = matrixCases();
   const executed = [...stats.values()].some((item) => item.total > 0);
   const lines: string[] = [
-    "# Ablation: operation ledger, long-horizon profile and context compaction",
+    "# Ablation: operation ledger, deferred tools and context compaction",
     "",
     `Generated: ${new Date().toISOString()}`,
     "",
@@ -158,9 +219,10 @@ function writeReport(stats: Map<string, VariantStats>, pairing: Map<string, Retu
     "",
     "## Design",
     "",
-    `- 10 道长程题（\`${cases.join("`, `")}\`），每题 3 次重复。`,
-    "- 4 个变体：`baseline`、`ledger-off`、`long-horizon`、`context-compact`。",
+    `- 10 道机制消融题（\`${cases.join("`, `")}\`），每题 3 次重复：3 道恢复、2 道压缩、2 道工具选择、2 道成本预算、1 道权限。`,
+    "- 4 个变体：`baseline`、`ledger-off`（RQ1）、`tools-deferred`（RQ2）、`context-compact`（RQ3）。",
     "- 配对单位：同一 `caseKey#repetition`；只对两侧都 resolved 的配对做 bootstrap。",
+    "- RQ1 指标：重复副作用率 = 同一 run 内重复（工具, 目标）的副作用调用 / 副作用调用总数，由 trace 的 `tool.call` 计算，不依赖被消融的 ledger。",
     "- 统计：paired bootstrap（2000 次重采样，seed=42，95% 百分位区间）+ Wilson 区间。",
     "",
     "## Planned matrix",
@@ -171,47 +233,57 @@ function writeReport(stats: Map<string, VariantStats>, pairing: Map<string, Retu
     "",
     "## RQ1: operation ledger",
     "",
-    "| Variant | Status | Runs | Resolved | Passed | Pass rate (resolved) | Unresolved | Wilson 95% | Δ vs baseline | Improved/Worsened |",
+    "| Variant | Status | Runs | Traced | Side-effect calls | Duplicate effects | Duplicate rate | Δ vs baseline (pp) | Pass rate (resolved) | Wilson 95% |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   for (const variantId of variants) {
     const item = stats.get(variantId);
     if (!item) continue;
-    const pair = variantId === "baseline" ? null : pairing.get(variantId);
+    const ratePair = variantId === "baseline" ? null : ratePairing.get(variantId);
     lines.push([
       variantId,
       item.status,
       item.total,
-      item.resolved,
-      item.passed,
-      percent(item.passRate),
-      item.unresolved,
-      item.wilson ? `${(item.wilson.lower * 100).toFixed(1)}–${(item.wilson.upper * 100).toFixed(1)}%` : "—",
-      pair ? `${(pair.result.delta * 100).toFixed(1)} pp (${(pair.result.lower * 100).toFixed(1)}–${(pair.result.upper * 100).toFixed(1)} pp)` : "—",
-      pair ? `${pair.direction.improved}/${pair.direction.worsened}` : "—"
+      item.tracedRuns,
+      item.sideEffectCalls,
+      item.duplicateEffects,
+      percent(item.duplicateRate),
+      ratePair ? `${(ratePair.delta * 100).toFixed(1)} pp (${(ratePair.lower * 100).toFixed(1)}–${(ratePair.upper * 100).toFixed(1)} pp)` : "—",
+      percent(item.passRate === null ? null : item.passRate / 100),
+      item.wilson ? `${(item.wilson.lower * 100).toFixed(1)}–${(item.wilson.upper * 100).toFixed(1)}%` : "—"
     ].join(" | ").replace(/^/, "| ").replace(/$/, " |"));
   }
   lines.push(
     "",
-    "RQ1 判定规则：`ledger-off` 相对 baseline 的重复副作用率必须显著更低，否则机制不成立；若区间跨 0，只能报告为不确定。",
+    "RQ1 判定规则：`ledger-off` 的重复副作用率应显著**高于** baseline（区间下界 > 0），否则 ledger 的机制价值不成立；若区间跨 0，只能报告为不确定。",
     "",
-    "## RQ2 / RQ3: long-horizon profile and context compaction",
+    "## RQ2: deferred tool catalogue",
     "",
-    "| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg duration | Total USD |",
-    "| --- | --- | --- | --- | --- |",
-    ...variants.filter((variantId) => variantId !== "baseline").map((variantId) => {
+    "| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg input tokens | Avg output tokens | Avg duration | Total USD |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...["tools-deferred", "baseline"].map((variantId) => {
       const item = stats.get(variantId);
-      const pair = pairing.get(variantId);
-      return `| ${variantId} | ${percent(item?.passRate ?? null)} | ${pair ? `${(pair.result.delta * 100).toFixed(1)} pp` : "—"} | ${item?.avgDurationMs != null ? `${Math.round(item.avgDurationMs)} ms` : "—"} | ${item?.totalUsd != null ? `$${item.totalUsd.toFixed(2)} (${item.pricedRuns} priced)` : "—"} |`;
+      const pair = passPairing.get(variantId);
+      return `| ${variantId} | ${item?.passRate != null ? percent(item.passRate / 100) : "—"} | ${pair ? `${(pair.result.delta * 100).toFixed(1)} pp` : "—"} | ${item?.avgInputTokens != null ? Math.round(item.avgInputTokens) : "—"} | ${item?.avgOutputTokens != null ? Math.round(item.avgOutputTokens) : "—"} | ${item?.avgDurationMs != null ? `${Math.round(item.avgDurationMs)} ms` : "—"} | ${money(item?.totalUsd ?? null)} |`;
+    }),
+    "",
+    "## RQ3: context compaction",
+    "",
+    "| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg compactions/run | Avg input tokens | Total USD |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...["context-compact", "baseline"].map((variantId) => {
+      const item = stats.get(variantId);
+      const pair = passPairing.get(variantId);
+      return `| ${variantId} | ${item?.passRate != null ? percent(item.passRate / 100) : "—"} | ${pair ? `${(pair.result.delta * 100).toFixed(1)} pp` : "—"} | ${item?.avgCompactions != null ? item.avgCompactions.toFixed(2) : "—"} | ${item?.avgInputTokens != null ? Math.round(item.avgInputTokens) : "—"} | ${money(item?.totalUsd ?? null)} |`;
     }),
     "",
     "## Negative-result rule",
     "",
-    "如果 `ledger-off` 没有降低重复副作用、`long-horizon` 没有提升长程完成率、或 `context-compact` 只省成本但掉分，报告必须原样写出负结果，不得改分母、删题或换 seed。",
+    "如果 `ledger-off` 没有提高重复副作用、`tools-deferred` 没有降低输入 token、或 `context-compact` 只省成本但掉分，报告必须原样写出负结果，不得改分母、删题或换 seed。",
     "",
     "## Known negative result (pre-existing data)",
     "",
-    "历史 OS 事件里有 90 次 `runtime.compacted` end 事件，90/90 为 `compacted:false`：压缩机制执行了检查，但没有真正压缩。这是已存在的负结果，不能用“压缩省了 X%”对外表述；需要先用 >20k token 的 LONG 题触发真实压缩，再评估收益。",
+    "历史 OS 事件里有 90 次 `runtime.compacted` end 事件，90/90 为 `compacted:false`：压缩机制执行了检查，但没有真正压缩。新的 2 道压缩题会读取 >20k token 的材料，并让 `context-compact` 在 0.15 阈值触发；如果仍然没有真实压缩，报告必须保留这条负结果。",
     "",
     "## Reproduction",
     "",
@@ -230,17 +302,19 @@ function writeReport(stats: Map<string, VariantStats>, pairing: Map<string, Retu
 function report() {
   const stats = collect();
   const store = new EvalStore(join(repoRoot, ".hearth", "eval", "eval.sqlite"));
-  const pairing = new Map<string, ReturnType<typeof pairedAgainstBaseline>>();
+  const passPairing = new Map<string, ReturnType<typeof pairedPassAgainstBaseline>>();
+  const ratePairing = new Map<string, ReturnType<typeof pairedBootstrap> | null>();
   const baseline = stats.get("baseline");
   if (baseline?.experimentId) {
     for (const variantId of variants) {
       const candidate = stats.get(variantId);
       if (!candidate?.experimentId || variantId === "baseline") continue;
-      pairing.set(variantId, pairedAgainstBaseline(store, baseline.experimentId, candidate.experimentId));
+      passPairing.set(variantId, pairedPassAgainstBaseline(store, baseline.experimentId, candidate.experimentId));
+      ratePairing.set(variantId, pairedDuplicateRateAgainstBaseline(store, baseline.experimentId, candidate.experimentId));
     }
   }
   store.close();
-  writeReport(stats, pairing);
+  writeReport(stats, passPairing, ratePairing);
 }
 
 const command = process.argv[2] ?? "plan";

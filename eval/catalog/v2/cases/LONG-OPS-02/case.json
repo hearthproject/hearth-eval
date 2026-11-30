@@ -15,7 +15,8 @@
     "30-60-steps",
     "recovery",
     "batch",
-    "rename"
+    "rename",
+    "ablation-matrix"
   ],
   "timeoutMs": 900000,
   "inputs": [

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "crashPoints": [
+    "after-prepare",
+    "after-dispatch",
+    "mid-tool",
+    "after-settle",
+    "after-checkpoint",
+    "after-cleanup"
+  ],
+  "expected": "每个崩溃点重启后 0 重复副作用；无法确认的副作用以 unknown 留给 reconcile",
+  "harness": "e2e/longrun/matrix.test.ts"
+}
