@@ -98,3 +98,51 @@ describe("Hearth artifact adapter", () => {
       .rejects.toThrow("artifactStorage");
   });
 });
+
+describe("Hearth cost adapter", () => {
+  const respond = (entries: unknown[]): typeof fetch => (async () => new Response(
+    JSON.stringify({ taskId: "task-1", entries }),
+    { status: 200, headers: { "content-type": "application/json" } }
+  )) as unknown as typeof fetch;
+
+  it("ignores ledger rows that are explicitly unpriced instead of billing them at zero", async () => {
+    const client = new HearthClient({
+      baseUrl: "http://hearth.test",
+      fetchImpl: respond([
+        {
+          usd: 1.25, pricingSnapshotId: "pricing:abc", provider: "deepseek", model: "deepseek-v4.1-flash",
+          inputTokens: 1_000_000, cachedInputTokens: 400_000, outputTokens: 10_000, reasoningOutputTokens: 0,
+          breakdown: { priced: 1, input: 0.18, cached_input: 0.0024, output: 0.012 }
+        },
+        {
+          usd: 0, pricingSnapshotId: "pricing:abc", provider: "unknown", model: "some-local-model",
+          inputTokens: 500_000, cachedInputTokens: 0, outputTokens: 4_000, reasoningOutputTokens: 0,
+          breakdown: { priced: 0 }
+        }
+      ])
+    });
+
+    const cost = await client.getCost("task-1");
+    expect(cost.usd).toBe(1.25);
+    expect(cost.breakdown).toMatchObject({
+      entries: 2,
+      pricedEntries: 1,
+      unpricedEntries: 1,
+      cachedInputTokens: 400_000,
+      byModel: {
+        "deepseek/deepseek-v4.1-flash": { runs: 1, pricedRuns: 1, usd: 1.25 },
+        "unknown/some-local-model": { runs: 1, pricedRuns: 0, usd: 0 }
+      }
+    });
+  });
+
+  it("returns null when every ledger row is unpriced", async () => {
+    const client = new HearthClient({
+      baseUrl: "http://hearth.test",
+      fetchImpl: respond([{ usd: 0, pricingSnapshotId: "pricing:abc", breakdown: { priced: 0 } }])
+    });
+    const cost = await client.getCost("task-1");
+    expect(cost.usd).toBeNull();
+    expect(cost.breakdown).toMatchObject({ entries: 1, pricedEntries: 0, unpricedEntries: 1 });
+  });
+});

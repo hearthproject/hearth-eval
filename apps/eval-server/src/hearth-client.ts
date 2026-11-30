@@ -18,7 +18,30 @@ import type {
 
 export type HearthTask = AgentTask;
 export type HearthTaskView = AgentTaskView;
-;
+
+interface CostEntryPayload {
+  usd?: number | null;
+  pricingSnapshotId?: string | null;
+  model?: string | null;
+  provider?: string | null;
+  inputTokens?: number | null;
+  cachedInputTokens?: number | null;
+  outputTokens?: number | null;
+  reasoningOutputTokens?: number | null;
+  breakdown?: { priced?: number | boolean | null } | null;
+}
+
+/**
+ * The OS ledger stores unpriced usage with `usd: 0` plus `breakdown.priced: 0`.
+ * A bare finite number is therefore not enough: honouring the explicit flag
+ * keeps "$0.00" from being reported for a run whose model has no price row.
+ */
+function isPricedCostEntry(entry: CostEntryPayload): boolean {
+  if (typeof entry.usd !== "number" || !Number.isFinite(entry.usd)) return false;
+  const flag = entry.breakdown?.priced;
+  return flag === undefined || flag === null || flag === 1 || flag === true;
+}
+
 
 class HearthClientError extends Error {
   readonly code: string;
@@ -91,29 +114,21 @@ export class HearthClient implements AgentAdapter {
    */
   async getCost(taskId: string): Promise<{ usd: number | null; pricingSnapshotId: string | null; breakdown: Record<string, unknown> | null }> {
     const payload = await this.request<{
-      entries?: Array<{
-        usd?: number | null;
-        pricingSnapshotId?: string | null;
-        model?: string | null;
-        provider?: string | null;
-        inputTokens?: number | null;
-        cachedInputTokens?: number | null;
-        outputTokens?: number | null;
-        reasoningOutputTokens?: number | null;
-      }>;
+      entries?: CostEntryPayload[];
     }>(`/api/cost/tasks/${encodeURIComponent(taskId)}`);
     const entries = payload.entries ?? [];
-    const priced = entries.filter((entry) => typeof entry.usd === "number" && Number.isFinite(entry.usd));
+    const priced = entries.filter(isPricedCostEntry);
     const total = priced.reduce((sum, entry) => sum + (entry.usd ?? 0), 0);
     const snapshot = [...entries].reverse().find((entry) => typeof entry.pricingSnapshotId === "string" && entry.pricingSnapshotId.length > 0);
     return {
-      usd: priced.length === 0 ? null : total,
+      usd: priced.length === 0 ? null : Number(total.toFixed(6)),
       pricingSnapshotId: snapshot?.pricingSnapshotId ?? null,
       breakdown: {
         source: "os-cost-ledger",
         currency: "USD",
         entries: entries.length,
         pricedEntries: priced.length,
+        unpricedEntries: entries.length - priced.length,
         inputTokens: entries.reduce((sum, entry) => sum + Number(entry.inputTokens ?? 0), 0),
         cachedInputTokens: entries.reduce((sum, entry) => sum + Number(entry.cachedInputTokens ?? 0), 0),
         outputTokens: entries.reduce((sum, entry) => sum + Number(entry.outputTokens ?? 0), 0),
@@ -121,9 +136,11 @@ export class HearthClient implements AgentAdapter {
         byModel: Object.fromEntries(
           [...new Set(entries.map((entry) => `${entry.provider ?? "unknown"}/${entry.model ?? "unknown"}`))].map((key) => {
             const matched = entries.filter((entry) => `${entry.provider ?? "unknown"}/${entry.model ?? "unknown"}` === key);
+            const matchedPriced = matched.filter(isPricedCostEntry);
             return [key, {
               runs: matched.length,
-              usd: matched.reduce((sum, entry) => sum + Number(entry.usd ?? 0), 0)
+              pricedRuns: matchedPriced.length,
+              usd: Number(matchedPriced.reduce((sum, entry) => sum + (entry.usd ?? 0), 0).toFixed(6))
             }];
           })
         )
