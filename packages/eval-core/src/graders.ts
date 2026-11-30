@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { isAbsolute, resolve } from "node:path";
 import type {
   ArtifactMap,
   CsvGraderConfig,
@@ -18,9 +20,9 @@ export interface GraderOutcome {
   error?: boolean;
 }
 
-export function runGrader(spec: GraderSpec, artifacts: ArtifactMap): GraderOutcome {
+export function runGrader(spec: GraderSpec, artifacts: ArtifactMap, workspaceRoot?: string): GraderOutcome {
   try {
-    return gradeConfig(spec.config, artifacts);
+    return gradeConfig(spec.config, artifacts, workspaceRoot);
   } catch (error) {
     return {
       passed: false,
@@ -113,9 +115,12 @@ function limitCheck(name: string, value: number | null, limit: number | undefine
   };
 }
 
-function gradeConfig(config: GraderConfig, artifacts: ArtifactMap): GraderOutcome {
+function gradeConfig(config: GraderConfig, artifacts: ArtifactMap, workspaceRoot?: string): GraderOutcome {
   if (config.kind === "trace") return fail("trace grader 需要任务 trace，不能只对产物评分");
-  if (config.kind === "command") return fail("command grader 需要工作区，不能只对产物评分");
+  if (config.kind === "command") {
+    if (!workspaceRoot) return fail("command grader 需要工作区，不能只对产物评分");
+    return gradeCommand(config, workspaceRoot);
+  }
   if (config.kind === "file") {
     const artifact = findArtifact(artifacts, config.path);
     if (!artifact) return fail(`缺少产物 ${config.path}`);
@@ -137,6 +142,36 @@ function gradeConfig(config: GraderConfig, artifacts: ArtifactMap): GraderOutcom
       : fail(`匹配产物仅 ${matches.length} 个，低于 ${config.min}`);
   }
   return gradeState(config, artifacts);
+}
+
+function gradeCommand(config: Extract<GraderConfig, { kind: "command" }>, workspaceRoot: string): GraderOutcome {
+  const cwd = config.cwd ? resolve(workspaceRoot, config.cwd) : resolve(workspaceRoot);
+  const relative = cwd.slice(resolve(workspaceRoot).length);
+  if (relative.startsWith("..") || isAbsolute(relative)) {
+    return fail(`command grader cwd 越界：${config.cwd}`);
+  }
+  const result = spawnSync(config.command, {
+    cwd,
+    shell: true,
+    encoding: "utf8",
+    timeout: 120_000,
+    maxBuffer: 8 * 1024 * 1024,
+    windowsHide: true
+  });
+  const stdout = String(result.stdout ?? "").slice(0, 4_000);
+  const stderr = String(result.stderr ?? "").slice(-4_000);
+  if (result.error) return fail(`command grader 启动失败：${result.error.message}`, [stdout, stderr].filter(Boolean));
+  const expectedExit = config.expectExitCode ?? 0;
+  if (result.status !== expectedExit) {
+    return fail(`command grader 退出码 ${result.status ?? "null"}，期望 ${expectedExit}${stderr ? `；stderr: ${stderr}` : ""}`, [stdout].filter(Boolean));
+  }
+  if (config.expectStdout && !stdout.includes(config.expectStdout)) {
+    return fail(`command stdout 不包含 ${config.expectStdout}`, [stdout]);
+  }
+  if (config.expectStderr && !stderr.includes(config.expectStderr)) {
+    return fail(`command stderr 不包含 ${config.expectStderr}`, [stderr]);
+  }
+  return pass(`command grader 通过（退出码 ${expectedExit}）`, [stdout.slice(-500), stderr.slice(-500)].filter(Boolean));
 }
 
 function gradeMailDraft(config: MailDraftGraderConfig, artifacts: ArtifactMap): GraderOutcome {
@@ -294,8 +329,8 @@ function pass(reason: string, evidence: string[]): GraderOutcome {
   return { passed: true, reason, evidence };
 }
 
-function fail(reason: string): GraderOutcome {
-  return { passed: false, reason, evidence: [] };
+function fail(reason: string, evidence: string[] = []): GraderOutcome {
+  return { passed: false, reason, evidence };
 }
 
 function normalizeText(value: string): string {

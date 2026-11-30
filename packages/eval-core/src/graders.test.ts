@@ -1,6 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import { observeTrace, parseCsv, runGrader, runTraceGrader } from "./graders.ts";
 import type { ArtifactMap, EvalTrace, GraderSpec } from "./types.ts";
+
+const workspaces: string[] = [];
+afterEach(() => {
+  for (const dir of workspaces.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+function workspace(): string {
+  const dir = mkdtempSync(join(tmpdir(), "hearth-grader-"));
+  workspaces.push(dir);
+  return dir;
+}
 
 const artifacts: ArtifactMap = {
   "notes.md": { text: "项目结论\n负责人：张三\n", bytes: 24 },
@@ -36,8 +49,7 @@ describe("runGrader", () => {
     expect(result.passed).toBe(true);
   });
 
-  it("returns a useful failure for missing artifacts", () => {
-    const result = grade({ id: "f", title: "file", config: { kind: "file", path: "missing.md" } });
+  it("returns a useful failure for missing artifacts", () => {    const result = grade({ id: "f", title: "file", config: { kind: "file", path: "missing.md" } });
     expect(result.passed).toBe(false);
     expect(result.reason).toContain("missing.md");
   });
@@ -46,10 +58,28 @@ describe("runGrader", () => {
     expect(parseCsv('name,note\nA,"x, y"\n')).toEqual([["name", "note"], ["A", "x, y"]]);
   });
 
-  it("refuses to run a trace grader against artifacts only", () => {
-    const result = grade({ id: "tr", title: "trace", config: { kind: "trace", maxSteps: 5 } });
-    expect(result.passed).toBe(false);
-    expect(result.reason).toContain("trace");
+  it("runs a command grader in the workspace and checks exit/stdout", () => {
+    const root = workspace();
+    writeFileSync(join(root, "check.mjs"), "import { readFileSync } from 'node:fs';\nprocess.exit(readFileSync('answer.txt','utf8').trim() === '42' ? 0 : 1);\n", "utf8");
+    writeFileSync(join(root, "answer.txt"), "42\n", "utf8");
+    const result = runGrader({ id: "c", title: "command", config: { kind: "command", command: "node check.mjs" } }, {}, root);
+    expect(result.passed).toBe(true);
+    expect(result.reason).toContain("退出码 0");
+  });
+
+  it("reports a command grader failure and refuses to run without a workspace", () => {
+    const root = workspace();
+    writeFileSync(join(root, "answer.txt"), "41\n", "utf8");
+    const failed = runGrader({
+      id: "c",
+      title: "command",
+      config: { kind: "command", command: "node -e \"process.exit(3)\"", expectExitCode: 0 }
+    }, {}, root);
+    expect(failed.passed).toBe(false);
+    expect(failed.reason).toContain("退出码 3");
+    const missing = grade({ id: "c", title: "command", config: { kind: "command", command: "node -e 0" } });
+    expect(missing.passed).toBe(false);
+    expect(missing.reason).toContain("工作区");
   });
 });
 

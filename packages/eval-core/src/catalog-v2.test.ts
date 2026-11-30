@@ -59,7 +59,7 @@ describe("catalog v2 staging", () => {
       for (const criterion of loadedCase.manifest.criteria.filter((item) => item.source === "deterministic")) {
         const grader = loadedCase.manifest.graders.find((item) => item.id === criterion.graderId);
         if (!grader || grader.config.kind === "trace") continue;
-        const result = runGrader(grader, artifacts);
+        const result = runGrader(grader, artifacts, golden);
         if (!result.passed) failures.push(`${loadedCase.manifest.id}/${criterion.id}: ${result.reason}`);
       }
     }
