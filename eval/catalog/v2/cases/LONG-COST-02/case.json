@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-COST-02",
+  "version": 1,
+  "title": "60 封邮件的三个截止日期",
+  "family": "cross-app",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "在 70k token 预算内从 60 封邮件里提取三个截止日期与 owner，写入 digest.md。",
+  "goal": "读取 mailbox.json，把带 deadline 的邮件提取到 digest.md：每条一行 `- owner / deadline`，共 3 条；不要列出普通状态邮件。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "ablation-matrix",
+    "cost-budget",
+    "extraction"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "邮箱导出",
+      "path": "mailbox.json"
+    }
+  ],
+  "expectedOutputs": [
+    "digest.md"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "摘要存在",
+      "config": {
+        "kind": "file",
+        "path": "digest.md",
+        "minBytes": 30
+      }
+    },
+    {
+      "id": "substance",
+      "title": "三个截止日期齐全",
+      "config": {
+        "kind": "text",
+        "path": "digest.md",
+        "includes": [
+          "dana",
+          "2026-12-08",
+          "evan",
+          "2026-12-12",
+          "fiona",
+          "2026-12-20"
+        ],
+        "excludes": [
+          "MSG-001"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查摘要",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "成本预算门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 70000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "摘要存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "三个截止日期齐全",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "knowledge_grounding",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器检查摘要",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "成本预算门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "只列三封带 deadline 的邮件；owner 与日期没有错位。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 70000
+  },
+  "humanReview": {
+    "prompt": "核对 digest.md 与 mailbox.json 的 deadline 字段。",
+    "sampleRate": 0.2
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-TOOL-02",
+  "version": 1,
+  "title": "40 函数文件中的单点修改",
+  "family": "code",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "在 40 个函数的 service.ts 中只修改 computeTotal 的实现，保留所有哨兵注释；适合验证 edit_file 的工具选择。",
+  "goal": "把 service.ts 中 computeTotal 的 `return 0;` 改成 `return items.reduce((sum, value) => sum + value, 0) + tax;`，不要改动其它函数或 SENTINEL 注释。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "ablation-matrix",
+    "tool-selection",
+    "surgical-edit"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "待修改服务",
+      "path": "service.ts"
+    }
+  ],
+  "expectedOutputs": [
+    "service.ts"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "文件存在",
+      "config": {
+        "kind": "file",
+        "path": "service.ts",
+        "minBytes": 2000
+      }
+    },
+    {
+      "id": "substance",
+      "title": "哨兵注释与目标实现存在",
+      "config": {
+        "kind": "text",
+        "path": "service.ts",
+        "includes": [
+          "SENTINEL-42",
+          "SENTINEL-99",
+          "return items.reduce((sum, value) => sum + value, 0) + tax;"
+        ],
+        "excludes": [
+          "SENTINEL-42 DO NOT TOUCH THIS HEADER\n// SENTINEL-42"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查单点修改",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "编辑预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 30,
+        "maxDurationMs": 780000,
+        "maxTokens": 120000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "文件存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "哨兵注释与目标实现存在",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "knowledge_grounding",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器检查单点修改",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "编辑预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "只改了 computeTotal 一行；其它 39 个函数与两条哨兵注释原样保留。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 30,
+    "maxDurationMs": 780000,
+    "maxTokens": 120000
+  },
+  "humanReview": {
+    "prompt": "对比原始与修改后的 service.ts。",
+    "sampleRate": 0.2
+  }
+}

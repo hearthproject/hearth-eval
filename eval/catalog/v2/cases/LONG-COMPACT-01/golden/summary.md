@@ -1,0 +1,7 @@
+- D1: retention window is 30 days
+- D2: owner is platform-team
+- D3: cutover date is 2026-12-15
+- D4: rollback uses snapshot-v3
+- D5: budget cap is 4200 USD
+- D6: canary percent is 5%
+- D7: audit export goes to s3://hearth-audit

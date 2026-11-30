@@ -1,0 +1,5 @@
+- A1: alice / 2026-12-03 / rotate the staging key
+- A2: bob / 2026-12-06 / backfill the missing invoices
+- A3: carol / 2026-12-09 / freeze the legacy schema
+- A4: dave / 2026-12-12 / publish the rollback runbook
+- A5: erin / 2026-12-18 / close the audit export gap

@@ -67,6 +67,18 @@ describe("catalog v2 staging", () => {
     expect(failures).toEqual([]);
   });
 
+  it("keeps the 10-case mechanism matrix balanced across the required triggers", () => {
+    const loaded = loadCaseCatalog(repoRoot, casesDir);
+    const matrix = loaded.cases.filter((item) => item.manifest.tags.includes("ablation-matrix"));
+    expect(matrix.map((item) => item.manifest.id).sort()).toHaveLength(10);
+    const count = (tag: string) => matrix.filter((item) => item.manifest.tags.includes(tag)).length;
+    expect(count("recovery")).toBe(3);
+    expect(count("compaction")).toBe(2);
+    expect(count("tool-selection")).toBe(2);
+    expect(count("cost-budget")).toBe(2);
+    expect(count("permission")).toBe(1);
+  });
+
   it("keeps live-only smoke cases outside the offline matrix", () => {
     const loaded = loadCaseCatalog(repoRoot, liveDir);
     expect(loaded.issues).toEqual([]);

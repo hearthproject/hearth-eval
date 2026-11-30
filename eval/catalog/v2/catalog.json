@@ -9,13 +9,13 @@
   },
   "matrix": {
     "calendar": 5,
-    "code": 8,
+    "code": 10,
     "desktop": 8,
-    "documents": 7,
+    "documents": 8,
     "email": 5,
-    "operations": 7,
-    "research": 7,
-    "cross-app": 6,
+    "operations": 8,
+    "research": 9,
+    "cross-app": 7,
     "memory": 5,
     "web": 5
   },
@@ -37,6 +37,6 @@
     "requiresMetricAnnotation": true,
     "requiresGoldenForOffline": true
   },
-  "note": "v2 为活动 catalog；v1 已归档到 eval/catalog/v1/cases 仅用于历史回归。LONG-* 为 2026-11-30 新增的 10 道长程题族（含 3 道恢复题）。",
-  "updatedAt": "2026-11-30"
+  "note": "v2 为活动 catalog；v1 已归档到 eval/catalog/v1/cases 仅用于历史回归。LONG-* 为长程题族：10 道领域长程 + 7 道机制题（压缩/工具选择/成本/权限），其中 10 道带 ablation-matrix 标签用于 4×10×3 消融。",
+  "updatedAt": "2026-12-01"
 }

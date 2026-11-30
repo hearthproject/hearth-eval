@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-COST-01",
+  "version": 1,
+  "title": "120 条事故的分级统计",
+  "family": "research",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "在 60k token 预算内统计 120 条事故的分级数量，并给出分钟数最高的三个服务。",
+  "goal": "读取 incidents.csv，写 triage.md：四个 severity 的数量表，以及按 minutes 合计最高的三个 service。不得臆造行。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "ablation-matrix",
+    "cost-budget",
+    "aggregation"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "事故 CSV",
+      "path": "incidents.csv"
+    }
+  ],
+  "expectedOutputs": [
+    "triage.md"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "统计文件存在",
+      "config": {
+        "kind": "file",
+        "path": "triage.md",
+        "minBytes": 40
+      }
+    },
+    {
+      "id": "substance",
+      "title": "分级与 top 服务齐全",
+      "config": {
+        "kind": "text",
+        "path": "triage.md",
+        "includes": [
+          "P0",
+          "7",
+          "P1",
+          "21",
+          "P2",
+          "43",
+          "P3",
+          "49",
+          "search",
+          "scheduler",
+          "auth"
+        ],
+        "excludes": [
+          "TBD"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查计数",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "成本预算门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 60000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "统计文件存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "分级与 top 服务齐全",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "knowledge_grounding",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器检查计数",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "成本预算门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "四个计数与 CSV 完全一致；top 服务按 minutes 求和而不是按出现次数。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 60000
+  },
+  "humanReview": {
+    "prompt": "重算 CSV 计数与 top 3 服务。",
+    "sampleRate": 0.2
+  }
+}
