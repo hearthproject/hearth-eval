@@ -313,8 +313,13 @@ export function observationForRun(
   metrics: RunMetrics | null,
   now: Date
 ): TraceObservation | null {
-  const durationMs = run.startedAt
-    ? Math.max(0, Date.parse(run.finishedAt ?? now.toISOString()) - Date.parse(run.startedAt))
+  // Execution latency only: startedAt/finishedAt also contain queueing and
+  // grading. Prefer the task timestamps when the run recorded them; old rows
+  // fall back to the coarse window so history stays comparable and labelled.
+  const start = run.taskStartedAt ?? run.startedAt;
+  const end = run.taskFinishedAt ?? (run.taskStartedAt ? null : run.finishedAt);
+  const durationMs = start
+    ? Math.max(0, Date.parse(end ?? now.toISOString()) - Date.parse(start))
     : null;
   const tokens = metrics ? metrics.inputTokens + metrics.outputTokens : null;
   const costUsd = metrics?.costUsd ?? null;
