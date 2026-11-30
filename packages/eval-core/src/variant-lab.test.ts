@@ -42,6 +42,19 @@ describe("variant lab pass rate", () => {
     expect(comparison.left.wilson95).not.toBeNull();
   });
 
+  it("excludes a pair when either side is unresolved instead of scoring it as a failure", () => {
+    const left = [run("passed", true, 1), run("passed", true, 2), run("passed", true, 3), run("blocked", false, 4), run("needs_review", false, 5)];
+    const right = [run("passed", true, 1), run("passed", true, 2), run("failed", false, 3), run("blocked", false, 4), run("blocked", false, 5)];
+    const comparison = compareVariants({
+      leftVariantId: "long-horizon",
+      rightVariantId: "baseline",
+      leftRuns: left,
+      rightRuns: right
+    });
+    expect(comparison.alignedPairs).toBe(3);
+    expect(comparison.warnings).toContainEqual(expect.stringContaining("2 对运行因一侧未 resolved"));
+  });
+
   it("treats runs without a status as resolved, preserving legacy callers", () => {
     const runs: PairedRun[] = [
       { caseKey: "a", repetition: 0, passed: true, score: 100, costUsd: null, durationMs: null },

@@ -122,11 +122,22 @@ export function compareVariants(input: {
   const leftMap = new Map(input.leftRuns.map((run) => [pairKey(run), run]));
   const rightMap = new Map(input.rightRuns.map((run) => [pairKey(run), run]));
   const pairs: Array<{ left: PairedRun; right: PairedRun }> = [];
+  let unresolvedPairs = 0;
   for (const [key, leftRun] of leftMap) {
     const rightRun = rightMap.get(key);
-    if (rightRun) pairs.push({ left: leftRun, right: rightRun });
+    if (!rightRun) continue;
+    // A blocked/needs_review side is not a 0: pairing it with a resolved pass
+    // would manufacture a regression that the experiment never observed.
+    if (!isResolved(leftRun) || !isResolved(rightRun)) {
+      unresolvedPairs += 1;
+      continue;
+    }
+    pairs.push({ left: leftRun, right: rightRun });
   }
   const warnings: string[] = [];
+  if (unresolvedPairs > 0) {
+    warnings.push(`${unresolvedPairs} 对运行因一侧未 resolved 被排除在配对统计外`);
+  }
   if (pairs.length === 0) warnings.push("没有可对齐的成对运行，结论只能是描述性的");
   if (pairs.length < 10) warnings.push(`成对样本只有 ${pairs.length} 个，置信区间会很宽`);
   if (input.leftRuns.length !== input.rightRuns.length) warnings.push("两组运行数量不同，已按 case+repetition 对齐");
