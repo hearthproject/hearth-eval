@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { hearthTempDir } from "./temp-dir.ts";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -44,7 +44,7 @@ export class ScenarioSelfCheckService {
     this.state = { status: "running", output: "正在准备隔离测试环境…\n", markdown: null, total: null, passed: null };
     let root: string;
     try {
-      root = await mkdtemp(join(tmpdir(), "hearth-self-check-"));
+      root = await mkdtemp(join(hearthTempDir(), "hearth-self-check-"));
     } catch (error) {
       this.fail(error);
       return this.snapshot();

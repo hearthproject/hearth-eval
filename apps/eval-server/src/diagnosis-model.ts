@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { hearthTempDir } from "./temp-dir.ts";
 import { join } from "node:path";
 import { z } from "zod";
 import type { DiagnosisJob } from "@hearth/eval-core";
@@ -30,7 +30,7 @@ finish 前至少读取目标实验和一个运行。每条 finding 的 evidenceI
 /** Model chooses actions; only DiagnosisAgent can execute the allowlisted tools. */
 export class CodexDiagnosisModel implements DiagnosisModel {
   async next(job: DiagnosisJob, signal: AbortSignal): Promise<unknown> {
-    const cwd = await mkdtemp(join(tmpdir(), "hearth-diagnosis-"));
+    const cwd = await mkdtemp(join(hearthTempDir(), "hearth-diagnosis-"));
     const schema = join(cwd, "schema.json");
     try {
       await writeFile(schema, JSON.stringify(z.toJSONSchema(decisionSchema)), "utf8");
