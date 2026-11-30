@@ -7,7 +7,7 @@
  */
 import { createHash } from "node:crypto";
 
-export interface FailureSignal {
+export interface MinedFailureSignal {
   caseKey: string;
   family: string;
   code: string;
@@ -46,8 +46,8 @@ function normalizedMessage(message: string): string {
 }
 
 /** Group by family + failure code, keeping the most frequent messages. */
-export function clusterFailures(signals: FailureSignal[], minSize = 2): FailureCluster[] {
-  const groups = new Map<string, { family: string; code: string; signals: FailureSignal[] }>();
+export function clusterFailures(signals: MinedFailureSignal[], minSize = 2): FailureCluster[] {
+  const groups = new Map<string, { family: string; code: string; signals: MinedFailureSignal[] }>();
   for (const signal of signals) {
     const key = `${signal.family}\u0000${signal.code}`;
     const group = groups.get(key);
@@ -91,6 +91,6 @@ export function buildCandidateCase(cluster: FailureCluster): CandidateCase {
 }
 
 /** Candidate ids are deterministic for a cluster, so repeated mining is idempotent. */
-export function mineCandidates(signals: FailureSignal[], minSize = 2): CandidateCase[] {
+export function mineCandidates(signals: MinedFailureSignal[], minSize = 2): CandidateCase[] {
   return clusterFailures(signals, minSize).map((cluster) => buildCandidateCase(cluster));
 }
