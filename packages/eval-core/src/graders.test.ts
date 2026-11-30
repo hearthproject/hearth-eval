@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { observeTrace, parseCsv, runGrader, runTraceGrader } from "./graders.ts";
+import { executeCommandGrader } from "./command-grader.ts";
 import type { ArtifactMap, EvalTrace, GraderSpec } from "./types.ts";
 
 const workspaces: string[] = [];
@@ -62,7 +63,7 @@ describe("runGrader", () => {
     const root = workspace();
     writeFileSync(join(root, "check.mjs"), "import { readFileSync } from 'node:fs';\nprocess.exit(readFileSync('answer.txt','utf8').trim() === '42' ? 0 : 1);\n", "utf8");
     writeFileSync(join(root, "answer.txt"), "42\n", "utf8");
-    const result = runGrader({ id: "c", title: "command", config: { kind: "command", command: "node check.mjs" } }, {}, root);
+    const result = runGrader({ id: "c", title: "command", config: { kind: "command", command: "node check.mjs" } }, {}, root, executeCommandGrader);
     expect(result.passed).toBe(true);
     expect(result.reason).toContain("退出码 0");
   });
@@ -74,7 +75,7 @@ describe("runGrader", () => {
       id: "c",
       title: "command",
       config: { kind: "command", command: "node -e \"process.exit(3)\"", expectExitCode: 0 }
-    }, {}, root);
+    }, {}, root, executeCommandGrader);
     expect(failed.passed).toBe(false);
     expect(failed.reason).toContain("退出码 3");
     const missing = grade({ id: "c", title: "command", config: { kind: "command", command: "node -e 0" } });

@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/browser.ts",
-    "./node": "./src/node.ts"
+    "./node": "./src/node.ts",
+    "./command": "./src/command-grader.ts"
   }
 }

@@ -53,6 +53,7 @@ import {
   defaultCommandRunner
 } from "@hearth/eval-core";
 import { resolveCaseInput, type LoadedCase } from "@hearth/eval-core/node";
+import { executeCommandGrader } from "@hearth/eval-core/command";
 import { isTerminalTaskStatus, type AgentAdapter, type AgentTaskView } from "./agent-adapter.ts";
 import type { EvalStore, RecoverySummary, RunMetrics } from "./store.ts";
 import type { JudgeAdapter } from "./judge-adapter.ts";
@@ -517,7 +518,7 @@ export class EvalRunner {
         continue;
       }
       try {
-        deterministic[criterion.id] = runGrader(grader, artifacts, resolveRunOutputDir(this.repoRoot, this.artifactRoot, run.outputDir));
+        deterministic[criterion.id] = runGrader(grader, artifacts, resolveRunOutputDir(this.repoRoot, this.artifactRoot, run.outputDir), executeCommandGrader);
       } catch (error) {
         deterministic[criterion.id] = { passed: false, reason: error instanceof Error ? error.message : String(error), evidence: [] };
       }
@@ -1023,7 +1024,7 @@ export class EvalRunner {
         result = runTraceGrader(grader, trace, observed);
       } else {
         try {
-          result = runGrader(grader, artifacts, workspaceRoot);
+          result = runGrader(grader, artifacts, workspaceRoot, executeCommandGrader);
         } catch (error) {
           result = { passed: false, reason: error instanceof Error ? error.message : String(error), evidence: [] };
         }

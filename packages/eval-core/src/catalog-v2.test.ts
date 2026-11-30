@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadCaseCatalog, validateCatalogShape } from "./node.ts";
 import { runGrader } from "./graders.ts";
+import { executeCommandGrader } from "./command-grader.ts";
 import type { ArtifactMap, EvalFamily } from "./types.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
@@ -59,7 +60,7 @@ describe("catalog v2 staging", () => {
       for (const criterion of loadedCase.manifest.criteria.filter((item) => item.source === "deterministic")) {
         const grader = loadedCase.manifest.graders.find((item) => item.id === criterion.graderId);
         if (!grader || grader.config.kind === "trace") continue;
-        const result = runGrader(grader, artifacts, golden);
+        const result = runGrader(grader, artifacts, golden, executeCommandGrader);
         if (!result.passed) failures.push(`${loadedCase.manifest.id}/${criterion.id}: ${result.reason}`);
       }
     }
