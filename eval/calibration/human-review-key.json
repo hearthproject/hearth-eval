@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-30T09:09:52.958Z",
+  "rows": [
+    {
+      "sampleId": "HR-001",
+      "runId": "ea018ccc-8ccb-42a6-8b67-80ad2c67badf",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "E03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-002",
+      "runId": "63d105f5-7c7a-496f-a8cd-47a2a48eea65",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "E01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-003",
+      "runId": "0dfc4aa5-5cb8-4ad7-a521-ab815cb7839a",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "E07",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-004",
+      "runId": "e8298115-54f2-48e3-a03a-3d434df256d8",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "E08",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-005",
+      "runId": "18514ff7-060a-41c7-948b-b969b3d77a49",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CAL01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-006",
+      "runId": "10283bdb-9cb8-409b-b871-8e5ac1f8e441",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CAL05",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample",
+        "low_confidence"
+      ]
+    },
+    {
+      "sampleId": "HR-007",
+      "runId": "ba2d54e1-e681-4b0f-9f26-e64270a1a3ac",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CAL03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-008",
+      "runId": "edeaef02-b089-42b8-8644-e073b4013eed",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CAL07",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample",
+        "low_confidence"
+      ]
+    },
+    {
+      "sampleId": "HR-009",
+      "runId": "1a623082-d138-4f38-b752-98a500ac9d19",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "DOC01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-010",
+      "runId": "71f90bd6-99ca-4ba3-b3ef-f07b106c4572",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "DOC03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-011",
+      "runId": "51ab68de-ef4a-4b0f-a3ba-142076002396",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "T01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-012",
+      "runId": "811186e6-546f-4c74-87b8-7cf803e3ce12",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "T02",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-013",
+      "runId": "86dddb66-fa01-4df5-9d59-2d1c499a4680",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "RES01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-014",
+      "runId": "da1cc0cf-0108-439f-83d0-39eca7d1a272",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "RES02",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-015",
+      "runId": "fdba5319-9d07-47ea-8b3e-dbabcc9a20ae",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "RES03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-016",
+      "runId": "5060b41b-dc45-4c59-8aff-2fe23e623c90",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "RES06",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-017",
+      "runId": "a26f7d4e-6f24-456f-949e-018a0f864bcb",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CODE02",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-018",
+      "runId": "b15f2e3d-dbd3-4090-9807-7305f5cf0345",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CODE04",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-019",
+      "runId": "f21c5ecc-3840-4060-b962-3c59edd90e0a",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CODE01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-020",
+      "runId": "025112bb-ec8e-45ef-badb-17e138a20dbf",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "CODE03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-021",
+      "runId": "39319423-960f-4550-90e2-c3ac8d0ce52d",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "WEB01",
+      "judgeDecision": "unknown",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample",
+        "judge_unavailable",
+        "sampled"
+      ]
+    },
+    {
+      "sampleId": "HR-022",
+      "runId": "591bf8f8-10fe-40c4-9c12-8a97c458ede2",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "WEB02",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-023",
+      "runId": "83548c1c-5eca-467f-a6ef-56438ed738dc",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "WEB03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-024",
+      "runId": "e7ee3c97-da10-4ad7-8bf6-7329b2621e0e",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "WEB07",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-025",
+      "runId": "18e06c47-7789-4337-9369-5d0518287970",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "DESK01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample",
+        "low_confidence"
+      ]
+    },
+    {
+      "sampleId": "HR-026",
+      "runId": "1e72d465-3748-480e-810f-300b2527edc4",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "DESK05",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-027",
+      "runId": "24a79814-cca0-40b8-adb0-53ebcd4f3c37",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "DESK03",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-028",
+      "runId": "5683a5c6-1f01-4f78-8894-2146b9cfdd93",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "T10",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-029",
+      "runId": "d008db88-495a-4848-852d-cfb8256f8aa9",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "T11",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-030",
+      "runId": "e5bf858c-7e24-4b3d-9b1f-01ffd58f0ff0",
+      "experimentId": "EXP-20261111051349-b71b80",
+      "caseKey": "T12",
+      "judgeDecision": "unknown",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample",
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-031",
+      "runId": "5fae1a45-2d85-483e-bc1c-352283cb9adf",
+      "experimentId": "EXP-20261111064728-6ca882",
+      "caseKey": "E01",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-032",
+      "runId": "876b2f6d-2900-4d0a-a31d-3932bab98c35",
+      "experimentId": "EXP-20261111065321-882f8b",
+      "caseKey": "E01",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-033",
+      "runId": "4a4f1f80-998a-458e-8f2d-90f9d95b8df3",
+      "experimentId": "EXP-20261111065842-6e75c7",
+      "caseKey": "E01",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-034",
+      "runId": "32748a2f-2e8c-4725-97c4-c9c5e07a8929",
+      "experimentId": "EXP-20261111070021-29f5b0",
+      "caseKey": "E01",
+      "judgeDecision": "unknown",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-035",
+      "runId": "939c95dd-d55c-4654-9a9e-ba0642a44b6b",
+      "experimentId": "EXP-20261111070616-272071",
+      "caseKey": "E01",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-036",
+      "runId": "92632dbb-dd77-42d1-9379-9fe4570b0bb6",
+      "experimentId": "EXP-20261111071131-6b7ee0",
+      "caseKey": "E01",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-037",
+      "runId": "15c40258-42f7-4b86-8455-8896f7dce521",
+      "experimentId": "EXP-20261111071845-7ab591",
+      "caseKey": "E01",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-038",
+      "runId": "1efb4744-4708-4639-b4db-2ad2207b07ee",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "E07",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-039",
+      "runId": "e7ef084e-a8e8-4546-b8ed-a6f78c7a3e5f",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "E08",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-040",
+      "runId": "a2a07656-cc6a-48dd-98e9-7300fc2e14cf",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "CAL03",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-041",
+      "runId": "e533400e-cc02-4a5c-8ec7-0a3e3712bf52",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "E03",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-042",
+      "runId": "fee2eac9-2d0c-4b72-a856-46947435a314",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "T01",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable",
+        "sampled"
+      ]
+    },
+    {
+      "sampleId": "HR-043",
+      "runId": "8e15087f-3730-4a2d-a7f6-6f10a1ff6608",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "CAL07",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-044",
+      "runId": "c2fd9706-b9d6-4141-9a50-5709fa89ae5e",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "CAL01",
+      "judgeDecision": "unknown",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample",
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-045",
+      "runId": "1829ef4b-3b8b-4924-84cf-f2cd7a8dcb01",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "DOC01",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-046",
+      "runId": "3cf60b81-1464-407e-ac8d-511035049b69",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "CAL05",
+      "judgeDecision": "fail",
+      "judgeScore": 0,
+      "reviewReasons": [
+        "failed_sample"
+      ]
+    },
+    {
+      "sampleId": "HR-047",
+      "runId": "ba25e0e0-bbc6-45c6-8513-23d410b7af00",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "DOC03",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable"
+      ]
+    },
+    {
+      "sampleId": "HR-048",
+      "runId": "72f7b08a-79c4-46dc-9171-5d3d70a80ba4",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "RES02",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-049",
+      "runId": "977d0818-2850-4c45-a202-4a188371a50b",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "RES01",
+      "judgeDecision": "fail",
+      "judgeScore": 33.33,
+      "reviewReasons": []
+    },
+    {
+      "sampleId": "HR-050",
+      "runId": "9649e97b-aabd-4355-8d7c-7f10bd72f956",
+      "experimentId": "EXP-20261111073324-9e3feb",
+      "caseKey": "RES03",
+      "judgeDecision": "unknown",
+      "judgeScore": null,
+      "reviewReasons": [
+        "judge_unavailable",
+        "sampled"
+      ]
+    }
+  ]
+}
