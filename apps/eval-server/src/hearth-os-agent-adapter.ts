@@ -124,6 +124,9 @@ export class HearthOsAgentAdapter implements AgentAdapter {
       toolCalls: result?.toolCalls ?? 0,
       approvals: 0,
       effects: 0,
+      sideEffectCalls: 0,
+      duplicateEffects: 0,
+      compactions: 0,
       artifacts: task.artifacts?.length ?? 0,
       errors: [],
       primaryCause: "none"

@@ -35,6 +35,7 @@ export function buildEvalTrace(taskId: string, events: RawTraceEvent[], context:
     .map((event) => ({ event, message: errorMessage(event) }))
     .filter((item): item is { event: EvalTraceEvent; message: string } => item.message !== null)
     .map((item) => ({ seq: item.event.seq, message: item.message }));
+  const sideEffects = sideEffectStats(normalized);
   return {
     taskId,
     fetchedAt: context.fetchedAt ?? new Date().toISOString(),
@@ -44,10 +45,56 @@ export function buildEvalTrace(taskId: string, events: RawTraceEvent[], context:
     toolCalls: normalized.filter((event) => event.type.includes("tool")).length,
     approvals: normalized.filter((event) => event.type.startsWith("approval.")).length,
     effects: normalized.filter((event) => event.type.startsWith("effect.")).length,
+    sideEffectCalls: sideEffects.calls,
+    duplicateEffects: sideEffects.duplicates,
+    compactions: normalized.filter((event) => event.type === "runtime.compacted" && event.payload.compacted === true).length,
     artifacts: normalized.filter((event) => event.type.startsWith("artifact.")).length,
     errors,
     primaryCause: attributePrimaryCause(normalized, context)
   };
+}
+
+const SIDE_EFFECT_KINDS = new Set(["local_write", "external_write", "destructive", "unknown"]);
+
+/**
+ * Count side-effect tool calls and repeated (tool, target) pairs.
+ *
+ * This is a replay/duplicate proxy that works without the operation ledger:
+ * ledger-off must show a higher duplicate rate than baseline if the ledger is
+ * doing its job. It intentionally ignores read-only calls.
+ */
+export function sideEffectStats(events: EvalTraceEvent[]): { calls: number; duplicates: number } {
+  const seenCallIds = new Set<string>();
+  const keys: string[] = [];
+  for (const event of events) {
+    if (event.type !== "tool.call") continue;
+    const effect = typeof event.payload.effect === "string" ? event.payload.effect : "";
+    if (!SIDE_EFFECT_KINDS.has(effect)) continue;
+    const callId = typeof event.payload.callId === "string" ? event.payload.callId : "";
+    if (callId && seenCallIds.has(callId)) continue;
+    if (callId) seenCallIds.add(callId);
+    const name = typeof event.payload.name === "string" ? event.payload.name : "unknown";
+    keys.push(`${name}\u0000${effectTarget(event.payload.args)}`);
+  }
+  return { calls: keys.length, duplicates: keys.length - new Set(keys).size };
+}
+
+function effectTarget(args: unknown): string {
+  const record = asRecord(args);
+  for (const key of ["path", "file_path", "filePath", "target", "to", "from", "command", "cmd", "url"]) {
+    const value = record[key];
+    if (typeof value === "string" && value.length > 0) return value;
+  }
+  return stableValue(record);
+}
+
+function stableValue(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableValue).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableValue(record[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
 }
 
 export function attributePrimaryCause(events: EvalTraceEvent[], context: TraceContext = {}): AttributionCause {

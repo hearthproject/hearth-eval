@@ -50,6 +50,9 @@ export interface TraceObservation {
   toolCalls: number;
   approvals: number;
   effects: number;
+  sideEffectCalls: number;
+  duplicateEffects: number;
+  compactions: number;
   errors: number;
   durationMs: number | null;
   tokens: number | null;
@@ -67,6 +70,9 @@ export function observeTrace(
     toolCalls: trace.toolCalls,
     approvals: trace.approvals,
     effects: trace.effects,
+    sideEffectCalls: trace.sideEffectCalls,
+    duplicateEffects: trace.duplicateEffects,
+    compactions: trace.compactions,
     errors: trace.errors.length,
     durationMs: extra.durationMs ?? null,
     tokens: extra.tokens ?? null,

@@ -129,7 +129,8 @@ export function judgeFromRecords(records: GraderResultRecord[]): JudgeOutcome | 
 
 export function metricsFromView(
   view: AgentTaskView | null,
-  cost: { usd: number | null; pricingSnapshotId: string | null; breakdown?: Record<string, unknown> | null } | null = null
+  cost: { usd: number | null; pricingSnapshotId: string | null; breakdown?: Record<string, unknown> | null } | null = null,
+  trace: EvalTrace | null = null
 ): RunMetrics {
   const runs = view?.runs ?? [];
   return {
@@ -140,6 +141,12 @@ export function metricsFromView(
     reasoningTokens: runs.reduce((sum, run) => sum + (run.usage?.reasoningTokens ?? 0), 0),
     retryCount: runs.reduce((sum, run) => sum + Math.max(0, run.attempt - 1), 0),
     approvalCount: view?.approvals?.length ?? 0,
+    ...(trace ? {
+      sideEffectCalls: trace.sideEffectCalls,
+      duplicateEffects: trace.duplicateEffects,
+      duplicateEffectRate: trace.sideEffectCalls > 0 ? trace.duplicateEffects / trace.sideEffectCalls : null,
+      compactions: trace.compactions
+    } : {}),
     costUsd: cost?.usd ?? null,
     pricingSnapshotId: cost?.pricingSnapshotId ?? null,
     costBreakdown: cost?.breakdown ?? null
@@ -265,6 +272,16 @@ export function variantSummaryFor(
     ? [Math.max(0, Date.parse(run.finishedAt) - Date.parse(run.startedAt))]
     : []);
   const totalUsd = metrics.reduce((sum, metric) => sum + (metric?.costUsd ?? 0), 0);
+  const traced = metrics.filter((metric): metric is RunMetrics => !!metric && metric.sideEffectCalls !== undefined && metric.sideEffectCalls !== null);
+  const totalSideEffectCalls = traced.reduce((sum, metric) => sum + (metric.sideEffectCalls ?? 0), 0);
+  const totalDuplicateEffects = traced.reduce((sum, metric) => sum + (metric.duplicateEffects ?? 0), 0);
+  const duplicateRates = traced.flatMap((metric) => {
+    if (metric.duplicateEffectRate !== undefined && metric.duplicateEffectRate !== null) return [metric.duplicateEffectRate];
+    const calls = metric.sideEffectCalls ?? 0;
+    return calls > 0 ? [(metric.duplicateEffects ?? 0) / calls] : [];
+  });
+  const compactionRuns = metrics.filter((metric): metric is RunMetrics => !!metric && metric.compactions !== undefined && metric.compactions !== null);
+  const inputRuns = metrics.filter((metric): metric is RunMetrics => !!metric);
   return {
     harnessVariantId: variantId,
     totalRuns: runs.length,
@@ -277,6 +294,20 @@ export function variantSummaryFor(
     avgScore: scores.length === 0 ? null : round(scores.reduce((sum, value) => sum + value, 0) / scores.length),
     totalUsd: round(totalUsd),
     avgDurationMs: durations.length === 0 ? null : Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length),
+    avgDuplicateEffectRate: duplicateRates.length === 0
+      ? null
+      : round(duplicateRates.reduce((sum, value) => sum + value, 0) / duplicateRates.length),
+    totalSideEffectCalls,
+    totalDuplicateEffects,
+    avgCompactions: compactionRuns.length === 0
+      ? null
+      : round(compactionRuns.reduce((sum, metric) => sum + (metric.compactions ?? 0), 0) / compactionRuns.length),
+    avgInputTokens: inputRuns.length === 0
+      ? null
+      : Math.round(inputRuns.reduce((sum, metric) => sum + metric.inputTokens, 0) / inputRuns.length),
+    avgOutputTokens: inputRuns.length === 0
+      ? null
+      : Math.round(inputRuns.reduce((sum, metric) => sum + metric.outputTokens, 0) / inputRuns.length),
     wilson95: wilsonInterval(passed, scored)
   };
 }
@@ -336,6 +367,9 @@ export function observationForRun(
     toolCalls: trace?.toolCalls ?? 0,
     approvals: trace?.approvals ?? 0,
     effects: trace?.effects ?? 0,
+    sideEffectCalls: trace?.sideEffectCalls ?? 0,
+    duplicateEffects: trace?.duplicateEffects ?? 0,
+    compactions: trace?.compactions ?? 0,
     errors: trace?.errors.length ?? 0,
     durationMs,
     tokens,

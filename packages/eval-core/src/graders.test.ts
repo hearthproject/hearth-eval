@@ -93,6 +93,9 @@ const trace: EvalTrace = {
   toolCalls: 3,
   approvals: 1,
   effects: 2,
+  sideEffectCalls: 2,
+  duplicateEffects: 0,
+  compactions: 0,
   artifacts: 1,
   errors: [{ seq: 9, message: "boom" }],
   primaryCause: "none"

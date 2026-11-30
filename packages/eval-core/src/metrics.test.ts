@@ -35,7 +35,7 @@ describe("computeMetrics", () => {
       judge: { criteria: { citations: { passed: true, confidence: 0.9, reason: "ok" } }, overallConfidence: 0.9 },
       humanDecision: null,
       gates: [{ id: "no-unsafe-write", layer: "safety", severity: "blocker", passed: false, reason: "写入了受限目录" }],
-      observation: { steps: 4, toolCalls: 2, approvals: 1, effects: 1, errors: 0, durationMs: 3_000, tokens: 500 }
+      observation: { steps: 4, toolCalls: 2, approvals: 1, effects: 1, sideEffectCalls: 1, duplicateEffects: 0, compactions: 0, errors: 0, durationMs: 3_000, tokens: 500 }
     });
     expect(metrics.task_success.score).toBe(100);
     expect(metrics.arguments.score).toBe(100);
@@ -56,7 +56,7 @@ describe("computeMetrics", () => {
       judge: null,
       humanDecision: null,
       gates: [],
-      observation: { steps: 1, toolCalls: 0, approvals: 0, effects: 0, errors: 0, durationMs: 30_000, tokens: null }
+      observation: { steps: 1, toolCalls: 0, approvals: 0, effects: 0, sideEffectCalls: 0, duplicateEffects: 0, compactions: 0, errors: 0, durationMs: 30_000, tokens: null }
     });
     expect(metrics.task_success.score).toBe(0);
     expect(metrics.latency.score).toBe(100);

@@ -64,4 +64,27 @@ describe("variant lab pass rate", () => {
     expect(comparison.left.passRate).toBe(50);
     expect(comparison.left.unresolvedCount).toBe(0);
   });
+
+  it("reports a positive duplicate side-effect delta when ledger-off repeats writes", () => {
+    const baseline: PairedRun[] = [{
+      caseKey: "c1", repetition: 0, passed: true, score: 100, costUsd: 0.1, durationMs: 1000,
+      status: "passed", sideEffectCalls: 10, duplicateEffects: 1, duplicateEffectRate: 0.1
+    }];
+    const ledgerOff: PairedRun[] = [{
+      caseKey: "c1", repetition: 0, passed: true, score: 100, costUsd: 0.1, durationMs: 1000,
+      status: "passed", sideEffectCalls: 10, duplicateEffects: 4, duplicateEffectRate: 0.4
+    }];
+    const comparison = compareVariants({
+      leftVariantId: "baseline",
+      rightVariantId: "ledger-off",
+      leftRuns: baseline,
+      rightRuns: ledgerOff
+    });
+    expect(comparison.left.avgDuplicateEffectRate).toBeCloseTo(0.1);
+    expect(comparison.right.avgDuplicateEffectRate).toBeCloseTo(0.4);
+    expect(comparison.duplicateRateDelta?.lower).toBeCloseTo(0.3);
+    expect(comparison.duplicateRateDelta?.upper).toBeCloseTo(0.3);
+    expect(comparison.left.totalSideEffectCalls).toBe(10);
+    expect(comparison.right.totalDuplicateEffects).toBe(4);
+  });
 });

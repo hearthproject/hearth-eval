@@ -419,6 +419,14 @@ export interface VariantExperimentSummary {
   avgScore: number | null;
   totalUsd: number;
   avgDurationMs: number | null;
+  /** Mean duplicate side-effect rate across runs that recorded a trace. */
+  avgDuplicateEffectRate: number | null;
+  totalSideEffectCalls: number;
+  totalDuplicateEffects: number;
+  /** Mean successful compactions per run (0 when the runtime never compacted). */
+  avgCompactions: number | null;
+  avgInputTokens: number | null;
+  avgOutputTokens: number | null;
   wilson95: { lower: number; upper: number } | null;
 }
 
@@ -562,6 +570,12 @@ export interface EvalTrace {
   toolCalls: number;
   approvals: number;
   effects: number;
+  /** Side-effect tool invocations (local_write / external_write / destructive / unknown). */
+  sideEffectCalls: number;
+  /** Repeated side-effect invocations with the same tool + target (a retry/replay proxy). */
+  duplicateEffects: number;
+  /** Successful context compactions recorded by the runtime. */
+  compactions: number;
   artifacts: number;
   errors: Array<{ seq: number; message: string }>;
   primaryCause: AttributionCause;

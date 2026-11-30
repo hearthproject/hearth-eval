@@ -17,6 +17,12 @@ export interface RunMetrics {
   reasoningTokens?: number;
   retryCount: number;
   approvalCount: number;
+  /** Side-effect tool calls and repeated (tool, target) calls, from the trace. */
+  sideEffectCalls?: number;
+  duplicateEffects?: number;
+  duplicateEffectRate?: number | null;
+  /** Successful context compactions recorded by the runtime. */
+  compactions?: number;
   /** Real USD from the OS pricing snapshot; null when unpriced. */
   costUsd?: number | null;
   pricingSnapshotId?: string | null;

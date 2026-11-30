@@ -14,6 +14,13 @@ export interface PairedRun {
   score: number | null;
   costUsd: number | null;
   durationMs: number | null;
+  /** Duplicate side-effect evidence; null/undefined when the trace was unavailable. */
+  sideEffectCalls?: number | null;
+  duplicateEffects?: number | null;
+  duplicateEffectRate?: number | null;
+  compactions?: number | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
   /** Full run status when available; lets blocked/needs_review stay out of the denominator. */
   status?: ExperimentRunStatus;
 }
@@ -34,6 +41,8 @@ export interface PairedComparison {
   costDeltaUsd: BootstrapInterval | null;
   latencyDeltaMs: BootstrapInterval | null;
   scoreDelta: BootstrapInterval | null;
+  /** Change in duplicate side-effect rate (right minus left), in 0..1 units. */
+  duplicateRateDelta: BootstrapInterval | null;
   direction: "better" | "worse" | "same" | "inconclusive";
   warnings: string[];
 }
@@ -90,6 +99,18 @@ function summaryOf(runs: PairedRun[], variantId: string): VariantExperimentSumma
   const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
   const durations = runs.flatMap((run) => run.durationMs === null ? [] : [run.durationMs]);
   const priced = runs.filter((run) => run.costUsd !== null);
+  const traced = runs.filter((run) => run.sideEffectCalls !== undefined && run.sideEffectCalls !== null);
+  const totalSideEffectCalls = traced.reduce((sum, run) => sum + (run.sideEffectCalls ?? 0), 0);
+  const totalDuplicateEffects = traced.reduce((sum, run) => sum + (run.duplicateEffects ?? 0), 0);
+  const duplicateRates = traced.flatMap((run) => {
+    const rate = run.duplicateEffectRate;
+    if (rate !== undefined && rate !== null) return [rate];
+    const calls = run.sideEffectCalls ?? 0;
+    return calls > 0 ? [(run.duplicateEffects ?? 0) / calls] : [];
+  });
+  const compactionRuns = runs.filter((run) => run.compactions !== undefined && run.compactions !== null);
+  const inputRuns = runs.filter((run) => run.inputTokens !== undefined && run.inputTokens !== null);
+  const outputRuns = runs.filter((run) => run.outputTokens !== undefined && run.outputTokens !== null);
   return {
     harnessVariantId: variantId,
     totalRuns: total,
@@ -102,12 +123,31 @@ function summaryOf(runs: PairedRun[], variantId: string): VariantExperimentSumma
     avgScore: scores.length === 0 ? null : scores.reduce((sum, value) => sum + value, 0) / scores.length,
     totalUsd: priced.reduce((sum, run) => sum + (run.costUsd ?? 0), 0),
     avgDurationMs: durations.length === 0 ? null : durations.reduce((sum, value) => sum + value, 0) / durations.length,
+    avgDuplicateEffectRate: duplicateRates.length === 0 ? null : duplicateRates.reduce((sum, value) => sum + value, 0) / duplicateRates.length,
+    totalSideEffectCalls,
+    totalDuplicateEffects,
+    avgCompactions: compactionRuns.length === 0
+      ? null
+      : compactionRuns.reduce((sum, run) => sum + (run.compactions ?? 0), 0) / compactionRuns.length,
+    avgInputTokens: inputRuns.length === 0
+      ? null
+      : inputRuns.reduce((sum, run) => sum + (run.inputTokens ?? 0), 0) / inputRuns.length,
+    avgOutputTokens: outputRuns.length === 0
+      ? null
+      : outputRuns.reduce((sum, run) => sum + (run.outputTokens ?? 0), 0) / outputRuns.length,
     wilson95: wilsonInterval(passed, scored)
   };
 }
 
 function pairKey(run: PairedRun): string {
   return `${run.caseKey}\u0000${run.repetition}`;
+}
+
+function rateOf(run: PairedRun): number | null {
+  if (run.duplicateEffectRate !== undefined && run.duplicateEffectRate !== null) return run.duplicateEffectRate;
+  const calls = run.sideEffectCalls ?? 0;
+  if (calls <= 0) return null;
+  return (run.duplicateEffects ?? 0) / calls;
 }
 
 export function compareVariants(input: {
@@ -147,11 +187,17 @@ export function compareVariants(input: {
   const costValues = pairs.flatMap((pair) => pair.right.costUsd === null || pair.left.costUsd === null ? [] : [pair.right.costUsd - pair.left.costUsd]);
   const latencyValues = pairs.flatMap((pair) => pair.right.durationMs === null || pair.left.durationMs === null ? [] : [pair.right.durationMs - pair.left.durationMs]);
   const scoreValues = pairs.flatMap((pair) => pair.right.score === null || pair.left.score === null ? [] : [pair.right.score - pair.left.score]);
+  const duplicateValues = pairs.flatMap((pair) => {
+    const leftRate = rateOf(pair.left);
+    const rightRate = rateOf(pair.right);
+    return leftRate === null || rightRate === null ? [] : [rightRate - leftRate];
+  });
 
   const passRateDelta = passDeltas.length === 0 ? null : bootstrapMean(passDeltas, { seed });
   const costDeltaUsd = costValues.length === 0 ? null : bootstrapMean(costValues, { seed });
   const latencyDeltaMs = latencyValues.length === 0 ? null : bootstrapMean(latencyValues, { seed });
   const scoreDelta = scoreValues.length === 0 ? null : bootstrapMean(scoreValues, { seed });
+  const duplicateRateDelta = duplicateValues.length === 0 ? null : bootstrapMean(duplicateValues, { seed });
 
   let direction: PairedComparison["direction"] = "inconclusive";
   if (passRateDelta) {
@@ -170,6 +216,7 @@ export function compareVariants(input: {
     costDeltaUsd,
     latencyDeltaMs,
     scoreDelta,
+    duplicateRateDelta,
     direction,
     warnings
   };

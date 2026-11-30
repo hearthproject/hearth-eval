@@ -335,6 +335,9 @@ export class EvalRunner {
         toolCalls: trace?.toolCalls ?? 0,
         approvals: trace?.approvals ?? 0,
         effects: trace?.effects ?? 0,
+        sideEffectCalls: trace?.sideEffectCalls ?? 0,
+        duplicateEffects: trace?.duplicateEffects ?? 0,
+        compactions: trace?.compactions ?? 0,
         errors: trace?.errors.length ?? 0,
         durationMs,
         tokens
@@ -836,7 +839,7 @@ export class EvalRunner {
         cost = null;
       }
     }
-    this.store.setRunMetrics(run.id, metricsFromView(wait.view, cost));
+    this.store.setRunMetrics(run.id, metricsFromView(wait.view, cost, trace));
     const metrics = this.store.getRunMetrics(run.id) ?? { inputTokens: 0, outputTokens: 0, retryCount: 0, approvalCount: 0 };
     const finishedAt = this.now().toISOString();
     const runFailed = wait.status !== "completed";
