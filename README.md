@@ -30,7 +30,7 @@
   <img alt="5 gates" src="https://img.shields.io/badge/non--scoring--gates-5-6a4fa3">
   <img alt="8 metrics" src="https://img.shields.io/badge/metrics-8-2f607d">
   <img alt="25 scenarios" src="https://img.shields.io/badge/scenarios-25-b8471d">
-  <img alt="247 tests passing" src="https://img.shields.io/badge/tests-247%20passing-2f7d4f">
+  <img alt="eval CLI" src="https://img.shields.io/badge/eval--cli-validate%20%7C%20run%20%7C%20report-2f7d4f">
   <img alt="Node.js 22.13+" src="https://img.shields.io/badge/node-22.13%2B-3c8773">
   <img alt="Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1b1815">
 </p>
@@ -41,7 +41,9 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 
 它回答一个很具体的问题：**同一批真实任务，在不同执行器、重复次数和运行模式下，通过率、质量分数、耗时、成本、审批次数和失败原因发生了什么变化？**
 
-> **边界**：本仓库负责“怎么评测”，不伪造评测结论。首次启动只校验目录、同步 case 版本并恢复中断运行，不会自动创建实验。真实通过率、执行器差异与模型成本必须由你实际运行后产生。
+> **边界**：本仓库负责“怎么评测”，不伪造评测结论。首次启动只校验目录、同步 case 版本并恢复中断运行，不会自动创建实验。真实通过率、执行器差异与模型成本必须由你实际运行后产生。合成 fixture 与真实跑分在榜单里显式分流；没有 `provenance` 的报告不上榜。证据见 [`docs/evidence/capability-matrix.md`](docs/evidence/capability-matrix.md)，统计口径见 [`docs/reports/eval-statistics.md`](docs/reports/eval-statistics.md)。
+>
+> **Wave 9 新增**：`packages/eval-cli`（validate / run-fixture / report）、失败挖掘候选生成、Leaderboard 模板、评测统计报告。
 
 ## 目录
 

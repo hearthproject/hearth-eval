@@ -71,3 +71,28 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | --- | --- | --- | --- | --- |
 | 配对 A/B 统计（RRF、bootstrap CI） | implemented | `packages/eval-core/src/variant-lab.ts` | `variant-lab` 测试；seed 可复现 | 不替代真实模型实验 |
 | MEM/TOOL A/B fixture | fixture_verified | `packages/eval-core/src/memory-tool-ab.test.ts`、`docs/reports/wave-7-memory-tool-ab.md` | 2 条测试；10 对样本/族 | 合成检查结果，不是跑分 |
+
+## Wave 8 — 结构
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| runner 行数达标 | implemented | `apps/eval-server/src/runner.ts` | 1446 行 | 未按 orchestration/grading/judge 拆文件 |
+| 评测 store 拆分 | not_implemented | — | — | 仍为单 store |
+
+## Wave 9 — 数据 / CLI / 报告
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| 失败挖掘候选 | implemented | `packages/eval-core/src/failure-mining.ts` | `failure-mining.test.ts` 2 条；候选 `status: candidate`，不自动入 catalog | 无 UI 按钮；需人工迁移 |
+| hearth-eval CLI | implemented | `packages/eval-cli/src/index.ts` | `index.test.ts` 3 条；validate/run-fixture/report | `bin` 依赖 tsx；未做 npm pack 安装验收 |
+| 统计与 judge 校准报告 | implemented | `docs/reports/eval-statistics.md` | docs build；Wilson/bootstrap 代码 | 无真实人工标注 κ |
+| Leaderboard 模板 | implemented | `apps/eval-web/src/pages/LeaderboardPage.tsx`、`docs/guide/leaderboard-submission.md` | `LeaderboardPage.render.test.tsx` | 本地只读；无提交 API |
+
+## Wave 10 — 发布收口
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| README 证据与边界 | implemented | `README.md` | 无 stale 测试 badge；provenance 边界 | 真实跑分仍缺 |
+| CONTRIBUTING / SECURITY | implemented | `CONTRIBUTING.md`、`SECURITY.md` | 规则与门禁 | 无 CLA |
+| Artifact audit | implemented | `scripts/artifact-audit.mjs`、`npm run audit:artifacts` | 必需文档/CLI/页面检查 | 未检查外部链接存活 |
+| CI 覆盖与 CLI validate | implemented | `.github/workflows/ci.yml` | coverage + eval:cli validate | 无真实 provider job |
