@@ -1,6 +1,6 @@
 # Hearth Eval 能力证据矩阵
 
-更新：2026-11-29。标签：`implemented` 有实现与测试；`fixture_verified` 用确定性 fixture / fake model 验证；`real_run_pending` 具备执行能力但未跑真实数据；`not_implemented` 当前不支持。
+更新：2026-11-30。标签：`implemented` 有实现与测试；`fixture_verified` 用确定性 fixture / fake model 验证；`real_run_pending` 具备执行能力但未跑真实数据；`not_implemented` 当前不支持。
 
 ## Wave 0 — 门禁与基线
 
@@ -76,8 +76,8 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
-| runner 行数达标 | implemented | `apps/eval-server/src/runner.ts` | 1446 行 | 未按 orchestration/grading/judge 拆文件 |
-| 评测 store 拆分 | implemented | `apps/eval-server/src/store-schema.ts`、`store-rows.ts` | store.ts 551 行；DDL 与 row mapper 独立；`store.test.ts` 2 条 | repository 类仍在 store.ts 单类内 |
+| runner 行数达标 | implemented | `apps/eval-server/src/runner.ts`（1169 行）+ `runner/analytics.ts` | 按领域拆出 analytics；`typecheck`、`runner.test.ts` | orchestration/grading/judge 仍在单文件内 |
+| 评测 store 拆分 | implemented | `apps/eval-server/src/store-schema.ts`、`store-rows.ts`、`store/*.ts` | `store.ts` 26 行入口；DDL 与 row mapper 独立；`store.test.ts` | repository 类仍在 `store/` 各域文件内 |
 
 ## Wave 9 — 数据 / CLI / 报告
 

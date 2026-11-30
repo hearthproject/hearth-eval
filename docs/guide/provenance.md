@@ -1,29 +1,34 @@
+---
+title: Provenance
+description: 每条运行、复核与 Benchmark 记录都必须携带来源标签。
+---
+
 # Provenance
 
-Every run, review and benchmark row carries a provenance label. The label is
-data, not decoration: the UI and exports must show it before showing a score.
+Provenance 是数据，不是装饰：UI 和导出必须先显示标签，再显示分数。
 
-## Labels
+## 标签
 
-| Label | Meaning |
+| 标签 | 含义 |
 |---|---|
-| `synthetic_fixture` | Scripted or fixture agent; exercises the pipeline only. |
-| `real_model` | A real model endpoint produced the answer. |
-| `harbor_job` | Imported from a Harbor job directory with verifier rewards. |
-| `dry_run` | Parsed and summarized, not written to the database. |
-| `unknown` | No provenance was recorded; never treat as real. |
+| `synthetic_fixture` | Scripted / fixture agent，只验证链路与统计 |
+| `real_model` | 真实模型 endpoint 产出的回答 |
+| `harbor_job` | 从 Harbor job 目录导入，带 verifier reward |
+| `dry_run` | 只解析与汇总，未写库 |
+| `unknown` | 未记录来源；永远不能当成真实 |
 
-## Rules
+## 规则
 
-1. Do not turn a fixture pass rate into a model score.
-2. Do not drop `needs_review` rows to make a pass rate look better.
-3. Re-importing identical bytes is idempotent; the same digest maps to the same
-   run id.
-4. Missing verifier reward or token usage becomes a warning, not a zero.
-5. A benchmark report without provenance is imported as `unknown` and labelled
-   as such.
+1. 不把 fixture 通过率写成模型分数。
+2. 不删 `needs_review` 行来让通过率更好看。
+3. 相同字节重复导入幂等；同一 digest 映射到同一 run id。
+4. 缺失 verifier reward 或 token usage 变成 warning，不是 0。
+5. 没有 provenance 的 benchmark 报告按 `unknown` 导入并标注，不参与真实排序。
 
-## Review records
+## 复核记录
 
-Review provenance stores reviewer, decision, note and timestamp. A review that
-changes a verdict must keep the original score and the reviewer identity.
+复核 provenance 保存 reviewer、决定、备注与时间戳。改变 verdict 的复核必须保留原始分数与 reviewer 身份；`humanOverride=true` 与原始触发原因同时保留。
+
+## Benchmark 排序
+
+`/leaderboard` 只读本地 `benchmark_runs`：`synthetic` / `unknown` 条目只用于回归，不进入真实榜单；缺少 dataset、harness、model 或报告路径的条目不显示为 real。

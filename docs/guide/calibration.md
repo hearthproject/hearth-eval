@@ -1,33 +1,37 @@
-# Calibration
+---
+title: 校准
+description: Judge / grader 与参考标签的一致性、混淆矩阵与 Cohen's κ。
+---
 
-Calibration compares a judge (or a deterministic grader) with a reference label
-on the same cases.
+# 校准
 
-## Current corpus
+校准把 judge（或确定性 grader）与同一批 case 的参考标签比较，回答“评分器是否和标准一致”，而不是“分数看起来高不高”。
 
-The seed corpus is 18 items. It is enough to test the pipeline and κ math, but
-it is **not** the 200-item calibration suite described in the long-term plan.
-Do not present a κ from the seed corpus as a production calibration result.
+## 当前语料
 
-## Provenance
+- 位置：`eval/calibration/author-v1-200.json`
+- 版本：`author-v1-200`，200 条（4 个规则集 × 50 条）
+- 标签：`author_audited`（reviewedBy: hearth-eval authors, 2026-11-29）
+- 分布：157 positive / 43 negative
 
-Each calibration item must carry an `author_audited` or `human_reviewed` label.
-Items without a reference label are `unknown` and stay out of κ.
+> 这是**规则型 grader 与作者标注语料**的一致性证明，不是独立人工标注，也不是 LLM judge 与真人的一致性结论。κ=1.00 说明语料与 `checks-v1` 规则完全对齐；不能写成“Judge 已验证可靠”。
 
-## Metrics
+## provenance
 
-- Confusion matrix cells: `truePass`, `falsePass`, `falseFail`, `trueFail`.
-- `graderError` rows are excluded from κ and from the answer pass rate.
-- `agreement` is the share of decided rows where judge and reference agree.
-- κ is reported with the same decided-row filter; `null` means the matrix was
-  degenerate, not perfect agreement.
+每条校准项必须带 `author_audited` 或 `human_reviewed`；没有参考标签的条目是 `unknown`，不进入 κ。当前仓库没有 `human_reviewed` 语料，UI 的 `CalibrationPanel` 只在 provenance 满足时展示结论。
 
-## Commands
+## 指标
+
+- 混淆矩阵：`truePass`、`falsePass`、`falseFail`、`trueFail`；`unknown` 与 `graderError` 单独计数。
+- `graderError` 行不进入 κ，也不进入答案通过率。
+- `agreement` 是已判定行中 judge 与参考一致的占比。
+- κ 使用同一“已判定行”过滤；`null` 表示矩阵退化，不是完全一致。
+- `falsePassRate` 分母为 negative，`falseFailRate` 分母为 positive，`coverage` 排除 unknown / graderError。
+
+## 命令
 
 ```bash
 npm run eval:calibrate
 ```
 
-The command reads the checked-in seed set, prints the matrix and κ, and never
-calls a real model. A live calibration requires an explicit model endpoint and
-is outside the default test suite.
+命令读取仓库内语料，输出 `CalibrationReport`（summary / groups / rows），不调用真实模型。真实人工标注与真实 judge 校准仍未执行。

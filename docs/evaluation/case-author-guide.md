@@ -23,9 +23,9 @@
 
 ## 4. 评分与校准
 
-- `judge` criterion 必须写可观察的 rubric；至少 3 票，盲评，允许弃权。
+- `judge` criterion 必须写可观察的 rubric；正式实验建议 3 票盲评，允许弃权，本地 smoke 可用 1 票但必须标注。
 - 新增或修改 deterministic 规则后，运行 `npm run eval:calibrate -- eval/calibration/author-v1-200.json`。
-- 目标：Cohen's κ ≥ 0.8，误放过率 ≤ 5%。未达标不得写“已验证准确率”。
+- 目标：Cohen's κ ≥ 0.8，误放过率 ≤ 5%。未达标不得写“已验证准确率”；当前 200 条 author-audited 语料的 κ=1 只证明规则与作者标注对齐，不是 LLM judge 的人工一致性。
 
 ## 5. Holdout 规则
 
@@ -36,7 +36,7 @@
 
 ## 6. 评审流程
 
-1. 本地编译 catalog：`npm run typecheck`。
-2. 跑相关测试：`npm test -- <case>` 或 `npx vitest run ...`。
+1. 本地编译 catalog：`npm run typecheck`，并运行 `npm run eval:cli -- validate --repo . --json`。
+2. 跑相关测试：`npm test` 或 `npx vitest run <file>`。
 3. 更新 `docs/evidence/capability-matrix.md`，写真实文件、真实测试、真实限制。
 4. Commit message 英文，按 case / 能力拆分，不把未验证能力写成 implemented。

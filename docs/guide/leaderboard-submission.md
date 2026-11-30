@@ -17,7 +17,7 @@
   "dataset": { "name": "terminal-bench", "version": "2.1" },
   "harness": { "name": "hearth", "version": "0.9.0" },
   "model": "provider/model-name",
-  "provenance": "real|synthetic_fixture",
+  "provenance": "harbor_job|real_model|synthetic_fixture",
   "reportPath": "bench/reports/terminal-bench-2-1.json",
   "summary": { "trials": 30, "passRate": 0.4, "passAt5": 0.6, "costUsd": 12.3 },
   "trials": [
@@ -28,9 +28,9 @@
 
 ## 导入路径
 
-- 原始 Harbor job → Benchmark 页「导入 job」；
-- Hearth `bench:report` JSON → Benchmark 页「导入 Hearth 报告」；
-- 导入后 `provenance` 原样保存，榜单页只做展示与排序。
+- 原始 Harbor job → Benchmark 页「导入 job」（provenance=`harbor_job`，榜单按 real 展示）；
+- Hearth `bench:report` JSON → Benchmark 页「导入 Hearth 报告」（provenance 原样保存）；
+- 导入后榜单页只做展示与排序，不接收手填数字。
 
 ## 评审
 

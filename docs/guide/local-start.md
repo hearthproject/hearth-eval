@@ -7,7 +7,7 @@
 打开 PowerShell，执行：
 
 ```powershell
-cd E:\codex-eval-agent\hearth-eval
+cd D:\App\hearth-eval
 npm run dev
 ```
 
@@ -25,6 +25,12 @@ npm run dev
 | 评测控制台 | http://127.0.0.1:5175/ |
 | 系统配置 | http://127.0.0.1:5175/system |
 | 原生 LLM 评测 | http://127.0.0.1:5175/native.html |
+| 外部 Agent 评测 | http://127.0.0.1:5175/imported-evaluations |
+| 公开 Benchmark | http://127.0.0.1:5175/benchmarks |
+| 证据控制台 | http://127.0.0.1:5175/evidence |
+| 诊断 Agent | http://127.0.0.1:5175/diagnosis |
+| 交付验收 | http://127.0.0.1:5175/acceptance |
+| 场景测试 | http://127.0.0.1:5175/scenarios |
 
 保持这个终端运行。停止时，在该终端按 `Ctrl+C`，整组开发服务会一起停止。
 
@@ -42,7 +48,7 @@ npm run dev
 ## 2. 更新代码后怎么重启
 
 1. 回到之前运行 `npm run dev` 的终端，按 `Ctrl+C` 停止整组服务。
-2. 在 `E:\codex-eval-agent\hearth-eval` 重新运行 `npm run dev`。
+2. 在 `D:\App\hearth-eval` 重新运行 `npm run dev`。
 3. 等待 **4318 后端和 5175 前端都启动成功**，再刷新浏览器；必要时按 `Ctrl+F5`。
 
 不要只重启 5175。新增的“本地存储”和“模型评委”接口由 4318 提供。
@@ -83,7 +89,7 @@ Get-NetTCPConnection -State Listen -LocalPort 4318,5175 -ErrorAction SilentlyCon
   }
 ```
 
-本机可能有多份 hearth-eval 检出。应使用本文的 `E:\codex-eval-agent\hearth-eval`；其他工作目录启动的服务不会自动使用这里的新代码。
+本机可能有多份 hearth-eval 检出。应使用本文的 `D:\App\hearth-eval`；其他工作目录启动的服务不会自动使用这里的新代码。
 
 优先回到所属终端按 `Ctrl+C`。找不到终端时，确认上面列出的 PID 后再停止指定进程，例如：
 
@@ -124,7 +130,7 @@ Stop-Process -Id 12345
 - 数据库文件名固定为 `eval.sqlite`。
 - 不会自动迁移旧数据库、被测模型配置或旧产物。切换空目录后看不到旧记录，不代表旧文件被删除；需要保留历史时，先停服务、备份并安排迁移。
 
-默认位置（相对于 `E:\codex-eval-agent\hearth-eval`）：
+默认位置（相对于 `D:\App\hearth-eval`）：
 
 | 内容 | 默认位置 |
 |---|---|
@@ -172,10 +178,10 @@ npm start
 在另一个 PowerShell 启动 Hearth 后端：
 
 ```powershell
-cd E:\codex-eval-agent\hearth-os
+cd D:\App\hearth-os
 # 首次安装或依赖更新后才需要 npm ci
 $env:HEARTH_EVAL_MODE = '1'
-$env:HEARTH_EVAL_INPUT_ROOT = 'E:\codex-eval-agent\hearth-eval\eval'
+$env:HEARTH_EVAL_INPUT_ROOT = 'D:\App\hearth-eval\eval'
 node --import tsx apps/server/src/index.ts
 ```
 
@@ -184,17 +190,19 @@ node --import tsx apps/server/src/index.ts
 如需 Hearth 自己的控制台，再另开终端运行：
 
 ```powershell
-cd E:\codex-eval-agent\hearth-os
+cd D:\App\hearth-os
 npm run dev -w @hearth/web -- --port 5173 --strictPort
 ```
 
-Hearth 白盒场景依赖同级 `hearth-os` 源码，不属于纯独立运行能力。当前已知其类型检查存在 PDF 依赖声明问题，待修复验收。
+Hearth 白盒场景依赖同级 `hearth-os` 源码，不属于纯独立运行能力。运行前先执行 `npm run typecheck:scenarios`；类型检查失败时按 `scenario-runner/tsconfig.json` 的路径映射排查 Hearth 源码依赖。
 
-## 7. 桌面 Markdown 交付验收
+## 7. 交付验收
 
 启动 Hearth OS 后端并配置好 native 模型，再启动 Eval 前后端，打开 `http://127.0.0.1:5175/acceptance`（侧栏“交付验收”）。
 
-填写一个尚不存在的 `.md` 文件名、标题和必含内容，选择是否允许失败后修复一次，点击“开始执行与验收”。Hearth 在任务沙箱生成产物，交付步骤原样保存到指定桌面文件，Eval 再读取真实文件并独立检查；已有同名文件不会覆盖。
+**Markdown 交付**：填写一个尚不存在的 `.md` 文件名、标题和必含内容，选择是否允许失败后修复一次，点击“开始执行与验收”。Hearth 在任务沙箱生成产物，交付步骤原样保存到指定桌面文件，Eval 再读取真实文件并独立检查；已有同名文件不会覆盖。
+
+**订单 CSV 验收**：选择 Hearth 任务产物中的 CSV，确认去重列与金额列，按同一套规则检查重复订单、无效金额与订单号完整性，并记录逐行证据。
 
 若显示“等待 Hearth 审批”，请按页面显示的任务 ID 到 Hearth 审批。需要 Hearth 控制台时按第 6 节启动 5173 前端。批准后 Eval 自动继续跟踪，最多等待每轮 10 分钟。
 

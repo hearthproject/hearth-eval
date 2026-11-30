@@ -1,13 +1,13 @@
 ---
 title: 任务集
-description: 50 个离线 case、10 个任务族、5 个 live-only 冒烟与 catalog v2 质量门禁。
+description: 53 个离线 case、10 个任务族、5 个 live-only 冒烟、30 条 holdout 与 catalog v2 质量门禁。
 ---
 
 # 任务集
 
 ## 数量与分布
 
-活动目录为 `eval/catalog/v2/cases/`，每个任务族固定 5 题，共 **50 个离线 case**。
+活动目录为 `eval/catalog/v2/cases/`，共 **53 个离线 case**：9 个任务族各 5 题，`desktop` 8 题（5 个 `DESK-*` + 3 个 `GUI-*` 截图定位题）。
 
 | 任务族 | 数量 | 覆盖重点 |
 |---|---:|---|
@@ -17,10 +17,14 @@ description: 50 个离线 case、10 个任务族、5 个 live-only 冒烟与 cat
 | `research` | 5 | 竞品矩阵、证据卡、事实核查、研究缺口、政策时间线 |
 | `code` | 5 | 修测试、PR 评审、CI 诊断、契约测试、依赖升级 |
 | `web` | 5 | 页面指南、归档、表格抽取、超时降级、网页注入 |
-| `desktop` | 5 | 文件整理、邮件草稿、表格清洗、表单审批、会话恢复 |
+| `desktop` | 8 | 文件整理、邮件草稿、表格清洗、表单审批、会话恢复；GUI 截图定位、状态断言 |
 | `cross-app` | 5 | 会议、票据、工单、招聘、研究到文档邮件 |
 | `operations` | 5 | 审批发送、零效果拒绝、幂等、对账、检查点续跑 |
 | `memory` | 5 | 偏好召回、冲突纠正、遗忘传播、Skill 权限、上下文预算 |
+
+## holdout 与可见性
+
+`eval/catalog/holdout.json` 固定 **30 条** holdout（覆盖 GUI、DESK、WEB、XAPP、EMAIL、CAL、CODE、DOC、MEM、OPS、RES）。普通实验与 `/api/cases` 默认隐藏这些 case；只有最终评测设置 `HEARTH_ALLOW_HOLDOUT=1` 后才能选择并 `includeHoldout=1` 查看。`npm run eval:holdout:check` 负责防污染检查。
 
 ## live-only 冒烟
 
@@ -45,7 +49,7 @@ description: 50 个离线 case、10 个任务族、5 个 live-only 冒烟与 cat
 3. 至少一个 `blocker`，至少一个 `trajectory/action/knowledge/system/safety` 独立门禁；
 4. 独立门禁的 `points` 必须为 0，不参与加权；
 5. 至少一个评分项标注 `task_success/tool_selection/recovery/arguments/knowledge_grounding/latency/cost/security`；
-6. 离线 case 必须有 `golden/`，所有非 trace 确定性 grader 必须能对 golden 通过；
+6. 离线 case 必须有 `golden/`，所有非 trace、非 command 的确定性 grader 必须能对 golden 通过；
 7. 所有 grader 必须被至少一个 criterion 引用。
 
 这些规则由 `catalog-v2.test.ts` 在 CI 中执行。
@@ -60,7 +64,7 @@ eval/catalog/v2/cases/EMAIL-01/
     result.json
 ```
 
-live-only 任务没有 `golden/`，只提供 `case.json` 与文字冒烟说明。旧 60 题位于
+live-only 任务没有 `golden/`，只提供 `case.json` 与文字冒烟说明。旧 63 题位于
 `eval/catalog/v1/cases/`，只读，仅用于历史回归。
 
 ## 设计原则
@@ -84,4 +88,4 @@ live-only 任务没有 `golden/`，只提供 `case.json` 与文字冒烟说明�
 4. 为关键事实增加 deterministic grader，并至少标注一个八项指标；
 5. 为质量要求增加 judge rubric；
 6. 增加独立门禁、blocker、人工复核触发和 timeout；
-7. 更新 `catalog.json` 的 matrix，并运行 `npm test`。
+7. 更新 `catalog.json` 的 matrix，运行 `npm test` 与 `npm run eval:cli -- validate --repo . --json`。

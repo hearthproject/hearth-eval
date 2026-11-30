@@ -1,40 +1,39 @@
-# Benchmark provenance and no-fabrication policy
+---
+title: Benchmark 证据与不伪造政策
+description: Harbor job 与 Hearth 报告的导入、provenance 标签与“不把 fixture 当跑分”的边界。
+---
 
-`hearth-eval` imports data produced by `hearth-os` benchmark runs. It must never
-claim that a fixture run is a real model score.
+# Benchmark 证据与不伪造政策
 
-## Report sources
+`hearth-eval` 只读导入 `hearth-os` / Harbor 产出的 benchmark 数据，必须始终区分“链路验证”和“真实模型跑分”。
 
-- Harbor job: `POST /api/benchmarks/import` reads trial directories and
-  verifier rewards. Provenance is `harbor_job`.
-- Hearth report: `POST /api/benchmarks/import-hearth` reads a
-  `hearth-bench-suite-report/1` or `hearth-benchmark-report/1` JSON and copies
-  its `provenance` field. `synthetic_fixture` stays `synthetic_fixture`.
+## 报告来源
 
-Both paths are idempotent for identical input. A dry-run parses and summarizes
-without writing a row.
+- **Harbor job**：`POST /api/benchmarks/import` 或 `npm run bench:import -- --job <job>` 读取 trial 目录与 verifier reward。`provenance` 固定为 `harbor_job`。
+- **Hearth report**：`POST /api/benchmarks/import-hearth` 或 `npm run bench:import -- --hearth-report <report.json>` 读取 `hearth-bench-suite-report/1` / `hearth-benchmark-report/1` JSON，原样复制 `provenance`；`synthetic_fixture` 保持合成标签。
+- **合成 fixture**：`eval/fixtures/terminal-mini-report.json` 只用于 CI 与本地链路验证，`provenance: synthetic_fixture`。
 
-## UI labels
+两条路径对相同输入幂等；`--dry-run` 只解析、汇总，不写库。缺 reward、token 或耗时的 trial 记为 `null` 并附 warning，不记 0。
 
-`BenchmarksPage` shows a provenance badge next to every run. A synthetic run
-uses the warning colour. `BenchmarkDetailPage` shows pass@k, Wilson 95%, p50/p95,
-cost and a failure taxonomy; all are computed from stored trials.
+## UI 标签
 
-## No-fabrication checklist
+- `/benchmarks` 每条 run 显示 provenance 徽标；合成 run 用警告色。
+- `/benchmarks/:id` 展示 mean reward、pass@k、Wilson 95%、p50/p95、cost 与失败分类，全部由已存 trial 计算。
+- `/leaderboard` 只读本地 Benchmark run；`synthetic` / `unknown` 永不与 `real` 混排。缺少 dataset、harness、model 或报告路径的条目不参与真实排序。
 
-1. The benchmark suite is only run with `npm run bench:fixture` unless a real
-   endpoint and Docker image are explicitly provided.
-2. A missing reward, token count or duration is `null` plus a warning.
-3. `synthetic_fixture` reports are not comparable to `real_model` reports.
-4. This repository has not run Terminal-Bench or SWE-bench against a real
-   dataset; the adapters and fixture tests are contracts, not scores.
-5. Every exported CSV and report keeps the provenance column.
+## 不伪造清单
 
-## Report template
+1. 只有显式提供真实 endpoint、容器镜像与预算时才跑真实任务；仓库本身不启动 Docker/Harbor。
+2. 缺失的 reward、token、耗时是 `null` + warning，不是 0。
+3. `synthetic_fixture` 报告不能与 `real_model` / `harbor_job` 报告比较。
+4. 本仓库尚未对真实 Terminal-Bench 数据集跑出分数；adapter、fixture 与导入测试只是契约，不是成绩。
+5. 每个导出的 CSV 与报告都保留 provenance 列；没有 provenance 的条目按 `unknown` 处理，不参与排序。
+
+## 报告模板
 
 ```text
 Benchmark: <name>
-Provenance: synthetic_fixture | real_model
+Provenance: synthetic_fixture | harbor_job | real_model | unknown
 Model: <provider/model or scripted>
 Tasks: <passed>/<total>, Wilson 95% <lower>-<upper>
 Latency: p50 <ms>, p95 <ms>

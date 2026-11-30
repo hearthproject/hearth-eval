@@ -7,7 +7,7 @@
 先启动同一台电脑上的 Hearth OS（默认 `127.0.0.1:4317`），并在 Hearth 中配置可用的 native 聊天模型。此入口使用普通任务 API，不要求开启 `HEARTH_EVAL_MODE`。
 
 ```powershell
-cd E:\codex-eval-agent\hearth-os
+cd D:\App\hearth-os
 npm ci
 node --import tsx apps/server/src/index.ts
 ```
@@ -15,7 +15,7 @@ node --import tsx apps/server/src/index.ts
 如需处理 Hearth 审批，可另开终端启动其前端：
 
 ```powershell
-cd E:\codex-eval-agent\hearth-os
+cd D:\App\hearth-os
 npm run dev -w @hearth/web -- --port 5173 --strictPort
 ```
 
@@ -62,11 +62,22 @@ Hearth 在任务沙箱内生成声明的期望产物；可用工具为 `read_fil
 
 `GET /api/acceptance/defaults` 返回桌面目录和示例要求；`POST /api/acceptance` 接收 `requestId`（UUID）、`fileName`、`title`、`requiredText`、`maxRepairs`（0 或 1）。重复相同请求 ID 不会创建第二个任务；同一 ID 更改要求会被拒绝。
 
-`GET /api/acceptance` / `GET /api/acceptance/:id` 查看历史和证据；`POST /api/acceptance/:id/resume` / `stop` 继续或停止。接口限本机访问。
+`GET /api/acceptance` / `GET /api/acceptance/:id` 查看历史和证据；`POST /api/acceptance/:id/resume` / `stop` 继续或停止；`GET /api/acceptance/:id/events` 读取逐轮事件。接口限本机访问。
 
 `AcceptanceExecutor` 将 `create` / `inspect` / `cancel` / 可选的 `artifact` 下载与交付、文件检查分开。后续接其他 Agent 时实现适配器即可复用本闭环；直接写目标文件的执行器可以省略 `artifact`。当前版本仅提供同机 Hearth native 执行器。
 
 自动化测试使用临时目录和模拟执行器覆盖失败→修复→复测、预算、取消、重启恢复、幂等和路径保护。真实模型验收结果须另外记录，不能用这些测试代替。
+
+## 订单 CSV 交付验收
+
+除了 Markdown，交付验收也支持对 Hearth 任务产物中的订单 CSV 做独立清洗验收：
+
+1. 在页面选择任务与 CSV 产物，确认去重列、金额列；
+2. Eval 原样读取产物，按订单号去重、金额有效性、订单号完整性逐条检查；
+3. 可授权一次修复：失败项以原始要求交给新的 Hearth 任务，复测仍读取真实文件；
+4. 每行结果保留实际记录号与证据，选择“共享记忆与语义评审”时再追加模型评审。
+
+`POST /api/acceptance/hearth/tasks/:id/orders` 创建 CSV 验收任务，`POST /api/acceptance/hearth/tasks/:id/csv-labels` 可用评委辅助识别列名；`POST /api/acceptance/metrics/accuracy` 记录人工对照结果，`GET /api/acceptance/metrics/accuracy` 返回准确率汇总。验收记录写入同一 SQLite 的 `acceptance_jobs` 表，CSV 校验只保存逐行结论，不保存完整正文。
 
 ## 最小共享记忆闭环
 
