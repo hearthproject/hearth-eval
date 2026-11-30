@@ -307,6 +307,17 @@ export function runKey(run: ExperimentRunRecord): string {
   return `${run.caseKey}\u0000${run.executorId}\u0000${run.repetition}`;
 }
 
+/** Task execution window; the coarse run window also contains queueing and grading. */
+export function executionDurationMs(
+  run: Pick<ExperimentRunRecord, "startedAt" | "finishedAt" | "taskStartedAt" | "taskFinishedAt">,
+  now: Date = new Date()
+): number | null {
+  const start = run.taskStartedAt ?? run.startedAt;
+  const end = run.taskFinishedAt ?? (run.taskStartedAt ? null : run.finishedAt);
+  if (!start) return null;
+  return Math.max(0, Date.parse(end ?? now.toISOString()) - Date.parse(start));
+}
+
 export function observationForRun(
   trace: EvalTrace | null,
   run: ExperimentRunRecord,
@@ -316,11 +327,7 @@ export function observationForRun(
   // Execution latency only: startedAt/finishedAt also contain queueing and
   // grading. Prefer the task timestamps when the run recorded them; old rows
   // fall back to the coarse window so history stays comparable and labelled.
-  const start = run.taskStartedAt ?? run.startedAt;
-  const end = run.taskFinishedAt ?? (run.taskStartedAt ? null : run.finishedAt);
-  const durationMs = start
-    ? Math.max(0, Date.parse(end ?? now.toISOString()) - Date.parse(start))
-    : null;
+  const durationMs = executionDurationMs(run, now);
   const tokens = metrics ? metrics.inputTokens + metrics.outputTokens : null;
   const costUsd = metrics?.costUsd ?? null;
   if (!trace && durationMs === null && tokens === null) return null;

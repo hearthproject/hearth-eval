@@ -74,7 +74,7 @@ export class EvalRunnerError extends Error {
 
 
 import type { RunnerOptions, TaskWaitResult, GradeResult } from "./runner/types.ts";
-import { asRecord, budgetViolations, costSummaryFor, deterministicFromRecords, diagnosticGroups, gateOutcomes, isPathInside, judgeFromRecords, judgeRecord, metricsFromView, observationForRun, round, runError, runKey, runStatusFor, supportsRunMode, variantSummaryFor } from "./runner/analytics.ts";
+import { asRecord, budgetViolations, costSummaryFor, deterministicFromRecords, diagnosticGroups, executionDurationMs, gateOutcomes, isPathInside, judgeFromRecords, judgeRecord, metricsFromView, observationForRun, round, runError, runKey, runStatusFor, supportsRunMode, variantSummaryFor } from "./runner/analytics.ts";
 import { writeRunEvidence } from "./run-evidence.ts";
 import { pruneArtifactRuns } from "./artifact-path.ts";
 
@@ -273,9 +273,10 @@ export class EvalRunner {
     const needsReview = runs.filter((run) => run.reviewReasons.length > 0 && !this.store.getHumanReview(run.id)).length;
     const scored = passed + failed;
     const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
-    const durations = runs.flatMap((run) => run.startedAt && run.finishedAt
-      ? [Math.max(0, Date.parse(run.finishedAt) - Date.parse(run.startedAt))]
-      : []);
+    const durations = runs.flatMap((run) => {
+      const duration = executionDurationMs(run);
+      return duration === null ? [] : [duration];
+    });
     const runMetrics = runs.map((run) => this.store.getRunMetrics(run.id));
     return {
       experimentId,
