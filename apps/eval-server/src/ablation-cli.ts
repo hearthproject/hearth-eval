@@ -50,7 +50,8 @@ function plan() {
 }
 
 async function createExperiments() {
-  const baseUrl = process.env.HEARTH_EVAL_API ?? "http://127.0.0.1:4317";
+  // The eval control plane listens on 4318; 4317 is the Hearth OS under test.
+  const baseUrl = process.env.HEARTH_EVAL_API ?? "http://127.0.0.1:4318";
   const body = plan();
   for (const experiment of body.experiments) {
     const response = await fetch(`${baseUrl}/api/experiments`, {
