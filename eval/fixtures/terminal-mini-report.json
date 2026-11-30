@@ -1,0 +1,63 @@
+{
+  "provenance": "synthetic_fixture",
+  "model": "scripted:terminal-mini",
+  "generatedAt": "2026-11-30T05:34:59.463Z",
+  "tasks": [
+    {
+      "id": "pass",
+      "expected": "pass",
+      "agentStatus": "completed",
+      "testExitCode": 0,
+      "passed": true,
+      "durationMs": 210,
+      "failureKind": "none",
+      "matchedExpected": true
+    },
+    {
+      "id": "fail",
+      "expected": "fail",
+      "agentStatus": "completed",
+      "testExitCode": 1,
+      "passed": false,
+      "durationMs": 150,
+      "failureKind": "test_failure",
+      "matchedExpected": true,
+      "error": "sum(2,3) should be 5, got -1\n"
+    },
+    {
+      "id": "timeout",
+      "expected": "timeout",
+      "agentStatus": "completed",
+      "testExitCode": null,
+      "passed": false,
+      "durationMs": 1018,
+      "failureKind": "test_timeout",
+      "matchedExpected": true
+    }
+  ],
+  "summary": {
+    "scored": 3,
+    "passed": 1,
+    "fixturesMatched": 3,
+    "passRate": 33.33,
+    "wilson95": {
+      "lower": 0.0614903152761605,
+      "upper": 0.7923450448735121
+    },
+    "p50DurationMs": 210,
+    "p95DurationMs": 1018,
+    "costUsd": 0,
+    "failures": [
+      {
+        "id": "fail",
+        "kind": "test_failure",
+        "matchedExpected": true
+      },
+      {
+        "id": "timeout",
+        "kind": "test_timeout",
+        "matchedExpected": true
+      }
+    ]
+  }
+}
