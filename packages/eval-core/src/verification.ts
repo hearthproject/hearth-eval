@@ -4,7 +4,7 @@
 // for completion gates, while Hearth Eval compiles the same spec into its
 // per-unit scores. Units never invent evidence: when a check cannot run the
 // result is `inconclusive`, not `pass`.
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Ajv } from "ajv";
@@ -219,8 +219,22 @@ function splitCommandArgs(input: string): string[] {
   return args;
 }
 
-export function defaultCommandRunner(unit: CommandUnit, context: VerificationContext): Promise<CommandRunResult> {  const root = resolve(context.workspaceRoot);
-  const cwd = unit.cwd ? resolve(root, unit.cwd) : root;
+let networkNamespaceProbe: boolean | undefined;
+
+/**
+ * `unshare` being present is not enough: containers and CI runners often
+ * deny the syscall. Probe once so verification falls back to the env boundary
+ * instead of failing every command with "Operation not permitted".
+ */
+export function networkNamespaceAvailable(): boolean {
+  if (process.platform !== "linux") return false;
+  if (networkNamespaceProbe !== undefined) return networkNamespaceProbe;
+  if (!existsSync("/usr/bin/unshare")) return (networkNamespaceProbe = false);
+  const probe = spawnSync("/usr/bin/unshare", ["-n", "/bin/sh", "-c", "true"], { stdio: "ignore", timeout: 2_000 });
+  return (networkNamespaceProbe = probe.status === 0);
+}
+
+export function defaultCommandRunner(unit: CommandUnit, context: VerificationContext): Promise<CommandRunResult> {  const root = resolve(context.workspaceRoot);  const cwd = unit.cwd ? resolve(root, unit.cwd) : root;
   const relativeCwd = relative(root, cwd);
   if (relativeCwd.startsWith("..") || isAbsolute(relativeCwd)) {
     return Promise.resolve({
@@ -270,7 +284,7 @@ export function defaultCommandRunner(unit: CommandUnit, context: VerificationCon
       // On Linux a network namespace is the only real (non-cooperative) denial
       // we can request with standard tools. `allowNetwork` defaults to false;
       // Windows and macOS rely on the proxy/env boundary and are documented.
-      const offline = process.platform === "linux" && unit.allowNetwork !== true && existsSync("/usr/bin/unshare");
+      const offline = process.platform === "linux" && unit.allowNetwork !== true && networkNamespaceAvailable();
       executable = offline ? "/usr/bin/unshare" : shell;
       args = offline ? ["-n", shell, ...shellArgs] : shellArgs;
     }
