@@ -44,7 +44,12 @@ function arg(name: string, fallback?: string): string | undefined {
   return index >= 0 ? process.argv[index + 1] : fallback;
 }
 
-function runDurationMs(run: { taskStartedAt?: string | null; taskFinishedAt?: string | null; startedAt: string | null; finishedAt: string | null }): number | null {
+function runDurationMs(run: {
+  taskStartedAt?: string | null;
+  taskFinishedAt?: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+}): number | null {
   const start = run.taskStartedAt ?? run.startedAt;
   const end = run.taskFinishedAt ?? run.finishedAt;
   if (!start || !end) return null;
@@ -114,7 +119,9 @@ function exportPacket() {
       expectedOutputs: caseItem.manifest.expectedOutputs,
       artifactExcerpts: excerpts,
       artifactAvailability: excerpts.length > 0 ? "present" : "missing",
-      graderReasons: graderRecords.map((record) => `${record.source}: ${record.passed ? "pass" : "fail"} — ${record.reason}`).slice(0, 8),
+      graderReasons: graderRecords
+        .map((record) => `${record.source}: ${record.passed ? "pass" : "fail"} — ${record.reason}`)
+        .slice(0, 8),
       trace: {
         steps: trace?.steps ?? 0,
         toolCalls: trace?.toolCalls ?? 0,
@@ -139,11 +146,18 @@ function exportPacket() {
   store.close();
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, `${packet.map((row) => JSON.stringify(row)).join("\n")}\n`, "utf8");
-  writeFileSync(keyPath, `${JSON.stringify({ schemaVersion: 1, generatedAt: new Date().toISOString(), rows: key }, null, 2)}\n`, "utf8");
+  writeFileSync(
+    keyPath,
+    `${JSON.stringify({ schemaVersion: 1, generatedAt: new Date().toISOString(), rows: key }, null, 2)}\n`,
+    "utf8"
+  );
   console.log(`exported ${packet.length} blinded samples -> ${outPath}`);
   const present = packet.filter((row) => row.artifactAvailability === "present").length;
   console.log(`artifact availability: ${present}/${packet.length} present`);
-  if (present === 0) console.warn("WARNING: 0 samples have artifact files; this packet is NOT reviewable. Re-run real experiments before human review.");
+  if (present === 0)
+    console.warn(
+      "WARNING: 0 samples have artifact files; this packet is NOT reviewable. Re-run real experiments before human review."
+    );
   console.log(`judge key (do not give reviewers) -> ${keyPath}`);
   if (packet.length < 30) process.exit(1);
 }
@@ -168,13 +182,19 @@ function writeStatusReport(rows: PacketRow[], now: string): string {
   if (present === 0) {
     reasons.push("- No sample carries an artifact excerpt; a decision would only measure whether a file exists.");
   } else if (present < rows.length) {
-    reasons.push(`- ${rows.length - present}/${rows.length} samples lost their artifacts to the retention policy; only the ${present} present samples can be judged.`);
+    reasons.push(
+      `- ${rows.length - present}/${rows.length} samples lost their artifacts to the retention policy; only the ${present} present samples can be judged.`
+    );
   }
   if (decided.length < 30) {
-    reasons.push(`- ${decided.length}/30 required decisions recorded; κ stays uncomputed until the packet is fully reviewed.`);
+    reasons.push(
+      `- ${decided.length}/30 required decisions recorded; κ stays uncomputed until the packet is fully reviewed.`
+    );
   }
   if (decided.length > 0 && decidedWithArtifacts.length < decided.length) {
-    reasons.push(`- ${decided.length - decidedWithArtifacts.length} decisions were made on missing artifacts and are excluded from the calibration count.`);
+    reasons.push(
+      `- ${decided.length - decidedWithArtifacts.length} decisions were made on missing artifacts and are excluded from the calibration count.`
+    );
   }
   const markdown = [
     "# Human review report",
@@ -195,7 +215,12 @@ function writeStatusReport(rows: PacketRow[], now: string): string {
     ""
   ];
   if (!calibrated) {
-    markdown.push("## Why this packet is not reviewable yet", "", ...(reasons.length > 0 ? reasons : ["- No decision has been recorded yet."]), "");
+    markdown.push(
+      "## Why this packet is not reviewable yet",
+      "",
+      ...(reasons.length > 0 ? reasons : ["- No decision has been recorded yet."]),
+      ""
+    );
   }
   markdown.push(
     "## Gate",
@@ -208,23 +233,33 @@ function writeStatusReport(rows: PacketRow[], now: string): string {
   const reportPath = join(reportDir, "human-review.md");
   writeFileSync(reportPath, markdown.join("\n"), "utf8");
   console.log(`wrote ${reportPath}`);
-  console.log(`samples=${rows.length} present=${present} decided=${decided.length} decidedWithArtifacts=${decidedWithArtifacts.length}`);
+  console.log(
+    `samples=${rows.length} present=${present} decided=${decided.length} decidedWithArtifacts=${decidedWithArtifacts.length}`
+  );
   return reportPath;
 }
 
 function statusPacket() {
   const packetPath = arg("file", join(calibrationDir, "human-review-packet.jsonl"))!;
-  const rows = readFileSync(packetPath, "utf8").split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as PacketRow);
+  const rows = readFileSync(packetPath, "utf8")
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as PacketRow);
   writeStatusReport(rows, new Date().toISOString());
 }
 
 function scorePacket() {
   const packetPath = arg("file", join(calibrationDir, "human-review-packet.jsonl"))!;
   const keyPath = arg("key", join(calibrationDir, "human-review-key.json"))!;
-  const rows = readFileSync(packetPath, "utf8").split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as PacketRow);
+  const rows = readFileSync(packetPath, "utf8")
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as PacketRow);
   const key = JSON.parse(readFileSync(keyPath, "utf8")) as { rows: KeyRow[] };
   const keyById = new Map(key.rows.map((row) => [row.sampleId, row]));
-  const decided = rows.filter((row) => (row.decision === "pass" || row.decision === "fail") && row.artifactAvailability === "present");
+  const decided = rows.filter(
+    (row) => (row.decision === "pass" || row.decision === "fail") && row.artifactAvailability === "present"
+  );
   if (decided.length < 30) {
     throw new Error(`已有 ${decided.length} 条带产物的决策样本，少于 30；拒绝生成校准结论。`);
   }
@@ -256,9 +291,10 @@ function scorePacket() {
   const humanFail = pairs.length - humanPass;
   const falsePass = pairs.filter((pair) => pair.judge && !pair.human).length;
   const falseFail = pairs.filter((pair) => !pair.judge && pair.human).length;
-  const agreement = pairs.length === 0 ? null : pairs.filter((pair) => pair.judge === pair.human).length / pairs.length * 100;
-  const falsePassText = humanFail > 0 ? ` (${(falsePass / humanFail * 100).toFixed(1)}%)` : "";
-  const falseFailText = humanPass > 0 ? ` (${(falseFail / humanPass * 100).toFixed(1)}%)` : "";
+  const agreement =
+    pairs.length === 0 ? null : (pairs.filter((pair) => pair.judge === pair.human).length / pairs.length) * 100;
+  const falsePassText = humanFail > 0 ? ` (${((falsePass / humanFail) * 100).toFixed(1)}%)` : "";
+  const falseFailText = humanPass > 0 ? ` (${((falseFail / humanPass) * 100).toFixed(1)}%)` : "";
   const markdown = [
     "# Human review report",
     "",
