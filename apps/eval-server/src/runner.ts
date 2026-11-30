@@ -989,15 +989,15 @@ export class EvalRunner {
     const graderRecords: GraderResultRecord[] = [];
     const createdAt = this.now().toISOString();
     const workspaceRoot = resolveRunOutputDir(this.repoRoot, this.artifactRoot, run.outputDir);
+    // cached tokens are a subset of input, and reasoning tokens are part of
+    // completion; adding them again would inflate every token budget.
     const tokens = (wait.view?.runs ?? []).reduce(
       (sum, item) => sum
         + (item.usage?.inputTokens ?? 0)
-        + (item.usage?.outputTokens ?? 0)
-        + (item.usage?.cachedInputTokens ?? 0)
-        + (item.usage?.reasoningTokens ?? 0),
+        + (item.usage?.outputTokens ?? 0),
       0
     );
-    const durationMs = run.startedAt ? Math.max(0, Date.parse(createdAt) - Date.parse(run.startedAt)) : null;
+    const durationMs = executionDurationMs(run, new Date(createdAt));
     const observed = trace ? observeTrace(trace, { durationMs, tokens }) : null;
     for (const criterion of manifest.criteria.filter((item) => item.source === "deterministic")) {
       const grader = manifest.graders.find((item) => item.id === criterion.graderId);
