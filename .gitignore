@@ -26,3 +26,7 @@ harbor-jobs/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local agent scratch and captured logs
+.workbuddy/
+.hearth-*.log

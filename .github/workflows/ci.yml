@@ -27,5 +27,15 @@ jobs:
       - run: npm run eval:holdout:check
       - run: npm run coverage
       - run: npm run audit:artifacts
+      - name: Benchmark fixture import
+        run: |
+          npx tsx apps/eval-server/src/benchmark-import-cli.ts \
+            --hearth-report eval/fixtures/terminal-mini-report.json \
+            --db /tmp/hearth-fixture-import.db --json
+      - name: Calibration report
+        run: |
+          npm run eval:calibrate > /tmp/hearth-calibration.json
+          node -e "const r=require('/tmp/hearth-calibration.json'); if(r.summary.cohensKappa===null) process.exit(1); console.log(JSON.stringify(r.summary))"
+      - run: npm run pack:check
       - run: npm run build
       - run: npm run docs:build

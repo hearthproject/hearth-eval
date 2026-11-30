@@ -34,6 +34,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "eval:cli": "tsx packages/eval-cli/src/index.ts",
+    "pack:check": "node scripts/pack-check.mjs",
     "audit:artifacts": "node scripts/artifact-audit.mjs"
   },
   "devDependencies": {
