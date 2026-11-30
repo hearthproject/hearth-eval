@@ -43,4 +43,4 @@ npx vitest run packages/eval-core/src/memory-tool-ab.test.ts
 
 - 不声称 Hearth 在 MEM/TOOL 上达到任何通过率；
 - 不声称候选变体在真实模型上一定更好；
-- 不把 fixture 的 9/10 写成 live 跑分。真实 A/B 需要 `HEARTH_ALLOW_REAL_BENCH=1` 与真实 provider，当前未执行。
+- 不把 fixture 的 9/10 写成 live 跑分。真实 A/B 需要真实 provider、真实 MEM/TOOL 任务执行与价格快照，当前未执行。
