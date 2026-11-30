@@ -77,13 +77,13 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
 | runner 行数达标 | implemented | `apps/eval-server/src/runner.ts` | 1446 行 | 未按 orchestration/grading/judge 拆文件 |
-| 评测 store 拆分 | not_implemented | — | — | 仍为单 store |
+| 评测 store 拆分 | implemented | `apps/eval-server/src/store-schema.ts`、`store-rows.ts` | store.ts 836→605 行；DDL 与 row mapper 独立；`store.test.ts` 2 条 | repository 类仍在 store.ts 单类内 |
 
 ## Wave 9 — 数据 / CLI / 报告
 
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
-| 失败挖掘候选 | implemented | `packages/eval-core/src/failure-mining.ts` | `failure-mining.test.ts` 2 条；候选 `status: candidate`，不自动入 catalog | 无 UI 按钮；需人工迁移 |
+| 失败挖掘候选 | implemented | `packages/eval-core/src/failure-mining.ts`、`apps/eval-web/src/pages/FailureMiningPage.tsx` | `failure-mining.test.ts` 2 条 + `/api/benchmarks/failure-candidates` + 页面测试；候选不自动入 catalog | 无人工迁移按钮 |
 | hearth-eval CLI | implemented | `packages/eval-cli/src/index.ts` | `index.test.ts` 3 条；validate/run-fixture/report | `bin` 依赖 tsx；未做 npm pack 安装验收 |
 | 统计与 judge 校准报告 | implemented | `docs/reports/eval-statistics.md` | docs build；Wilson/bootstrap 代码 | 无真实人工标注 κ |
 | Leaderboard 模板 | implemented | `apps/eval-web/src/pages/LeaderboardPage.tsx`、`docs/guide/leaderboard-submission.md` | `LeaderboardPage.render.test.tsx` | 本地只读；无提交 API |

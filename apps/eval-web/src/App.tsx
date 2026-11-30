@@ -21,6 +21,7 @@ import { BenchmarksPage } from "./pages/BenchmarksPage.tsx";
 import { BenchmarkDetailPage } from "./pages/BenchmarkDetailPage.tsx";
 import { BenchmarkComparePage } from "./pages/BenchmarkComparePage.tsx";
 import { LeaderboardPage } from "./pages/LeaderboardPage.tsx";
+import { FailureMiningPage } from "./pages/FailureMiningPage.tsx";
 
 export function App() {
   return (
@@ -34,6 +35,7 @@ export function App() {
         <Route path="experiments" element={<ExperimentsPage />} />
         <Route path="benchmarks" element={<BenchmarksPage />} />
         <Route path="leaderboard" element={<LeaderboardPage />} />
+        <Route path="failure-mining" element={<FailureMiningPage />} />
         <Route path="benchmarks/compare" element={<BenchmarkComparePage />} />
         <Route path="benchmarks/:id" element={<BenchmarkDetailPage />} />
         <Route path="experiments/new" element={<NewExperimentPage />} />

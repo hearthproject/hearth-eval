@@ -33,6 +33,22 @@ import type {
   SubmitReviewRequest
 } from "@hearth/eval-core/browser";
 
+export interface FailureCandidateView {
+  id: string;
+  family: string;
+  title: string;
+  description: string;
+  sourceFailureCode: string;
+  sourceCases: string[];
+  tags: string[];
+}
+
+export interface FailureCandidatesResponse {
+  scannedRuns: number;
+  signals: number;
+  candidates: FailureCandidateView[];
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -236,6 +252,7 @@ export const api = {
   },
   caseInputUrl: (caseKey: string, path: string) => `/api/cases/${encodeURIComponent(caseKey)}/input?path=${encodeURIComponent(path)}`,
   benchmarks: () => request<BenchmarkListResponse>("/api/benchmarks"),
+  failureCandidates: () => request<FailureCandidatesResponse>("/api/benchmarks/failure-candidates"),
   benchmarkJobs: () => request<BenchmarkJobsResponse>("/api/benchmarks/jobs"),
   importBenchmark: (input: BenchmarkImportInput) => request<BenchmarkImportResult>("/api/benchmarks/import", {
     method: "POST",

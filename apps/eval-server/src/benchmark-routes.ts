@@ -10,6 +10,7 @@ import type {
 import {
   BENCHMARK_TRIAL_STATUSES,
   compareBenchmarkTrials,
+  mineCandidates,
   summarizeBenchmarkTasks,
   toBenchmarkCsv
 } from "@hearth/eval-core";
@@ -240,6 +241,27 @@ export async function registerBenchmarkRoutes(app: FastifyInstance, options: Ben
         .header("content-type", "text/csv; charset=utf-8")
         .header("content-disposition", `attachment; filename="benchmark-${params.id}.csv"`)
         .send(toBenchmarkCsv(trials));
+    });
+
+    scope.get("/failure-candidates", async () => {
+      // Candidates are proposals only: this endpoint never writes to the catalog.
+      const runs = options.store.benchmarks.listRuns(50);
+      const signals = [];
+      for (const run of runs) {
+        for (const trial of options.store.benchmarks.listTrials(run.id)) {
+          if (trial.status === "passed") continue;
+          signals.push({
+            caseKey: trial.taskKey,
+            family: run.datasetId,
+            code: trial.errorCode ?? trial.status.toUpperCase(),
+            message: trial.errorMessage ?? trial.status,
+            runId: run.id,
+            createdAt: trial.createdAt
+          });
+        }
+      }
+      const candidates = mineCandidates(signals, 2);
+      return { scannedRuns: runs.length, signals: signals.length, candidates };
     });
 
     scope.post("/:id/reimport", async (request, reply) => {
