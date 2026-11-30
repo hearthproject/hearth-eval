@@ -8,6 +8,7 @@ import type {
   NativeProviderTestResult,
   NativeProviderView
 } from "@hearth/eval-core";
+import { DEFAULT_TASK_STEPS, MAX_TASK_STEPS } from "@hearth/eval-core";
 import { createProviderAdapter, normalizeBaseUrl, ProviderError, type ChatProvider } from "./providers.ts";
 
 const DEFAULT_BASE_URL = "https://api.deepseek.com/v1";
@@ -60,7 +61,7 @@ export class ProviderStore {
       baseUrl,
       model,
       apiKey,
-      maxSteps: clampInt(input.maxSteps ?? existing?.maxSteps ?? 8, 1, 40),
+      maxSteps: clampInt(input.maxSteps ?? existing?.maxSteps ?? DEFAULT_TASK_STEPS, 1, MAX_TASK_STEPS),
       temperature: clampNumber(input.temperature ?? existing?.temperature ?? 0.2, 0, 2),
       toolArgumentFormat: input.toolArgumentFormat ?? existing?.toolArgumentFormat ?? "string",
       promptStyle: input.promptStyle ?? existing?.promptStyle ?? "chatml"
@@ -155,7 +156,7 @@ function toView(config: LLMProviderConfig): NativeProviderView {
     baseUrl: config.baseUrl,
     model: config.model,
     apiKeyHint: maskKey(config.apiKey),
-    maxSteps: config.maxSteps ?? 8,
+    maxSteps: config.maxSteps ?? DEFAULT_TASK_STEPS,
     temperature: config.temperature ?? null,
     toolArgumentFormat: config.toolArgumentFormat ?? "string",
     promptStyle: config.promptStyle ?? "chatml"

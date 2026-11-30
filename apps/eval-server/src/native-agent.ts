@@ -1,6 +1,6 @@
 import type { ChatProvider, ProviderMessage } from "./providers.ts";
 import { DirectoryTaskWorkspace, ProviderError, standinProvider } from "./providers.ts";
-import type { RawTraceEvent } from "@hearth/eval-core";
+import { MAX_TASK_STEPS, type RawTraceEvent } from "@hearth/eval-core";
 
 interface NativeTaskRequest {
   externalRef: string;
@@ -88,7 +88,7 @@ export class AgentLoop {
     this.provider = options.provider;
     this.task = options.task;
     this.now = options.now ?? (() => new Date());
-    this.maxSteps = Math.max(1, Math.min(40, options.task.task.maxSteps));
+    this.maxSteps = Math.max(1, Math.min(MAX_TASK_STEPS, options.task.task.maxSteps));
     this.fetchImpl = options.fetchImpl;
   }
 

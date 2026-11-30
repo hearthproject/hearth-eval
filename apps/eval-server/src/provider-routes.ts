@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { LLM_PROVIDER_KINDS, type NativeProviderInput } from "@hearth/eval-core";
+import { LLM_PROVIDER_KINDS, MAX_TASK_STEPS, type NativeProviderInput } from "@hearth/eval-core";
 import type { ProviderStore } from "./provider-store.ts";
 import { ProviderError } from "./providers.ts";
 
@@ -11,7 +11,7 @@ const providerInputSchema = z.object({
   baseUrl: z.string().trim().max(300).optional(),
   model: z.string().trim().max(120).default(""),
   apiKey: z.string().max(400).optional(),
-  maxSteps: z.number().int().min(1).max(40).optional(),
+  maxSteps: z.number().int().min(1).max(MAX_TASK_STEPS).optional(),
   temperature: z.number().min(0).max(2).optional(),
   clearApiKey: z.boolean().optional(),
   toolArgumentFormat: z.enum(["string", "object"]).optional(),

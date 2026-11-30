@@ -9,6 +9,14 @@
 export const LLM_PROVIDER_KINDS = ["openai-compatible"] as const;
 export type LLMProviderKind = (typeof LLM_PROVIDER_KINDS)[number];
 
+/**
+ * Hard ceiling for one native ReAct loop. The old 40-step cap silently truncated
+ * the 60-step LONG family before its trajectory grader could see the budget it
+ * was given. The default stays 8; only explicit long-horizon runs ask for more.
+ */
+export const MAX_TASK_STEPS = 120;
+export const DEFAULT_TASK_STEPS = 8;
+
 export interface LLMProviderConfig {
   id: string;
   /** Display name, also used as the evaluation executor name. */

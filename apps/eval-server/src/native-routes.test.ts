@@ -117,11 +117,12 @@ describe("native console", () => {
     const created = await app.inject({
       method: "POST",
       url: "/api/providers",
-      payload: { name: "DeepSeek", kind: "openai-compatible", model: "deepseek-chat", apiKey: "sk-secret-key-0001" }
+      payload: { name: "DeepSeek", kind: "openai-compatible", model: "deepseek-chat", apiKey: "sk-secret-key-0001", maxSteps: 60 }
     });
     expect(created.statusCode).toBe(201);
-    const provider = created.json<{ id: string; apiKeyHint: string }>();
+    const provider = created.json<{ id: string; apiKeyHint: string; maxSteps: number }>();
     expect(provider.apiKeyHint).toBe("sk-…0001");
+    expect(provider.maxSteps).toBe(60);
     expect(created.body).not.toContain("sk-secret-key-0001");
     expect(readFileSync(join(root, "providers.json"), "utf8")).toContain("sk-secret-key-0001");
     const system = (await app.inject("/api/system")).json();
