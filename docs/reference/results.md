@@ -1,44 +1,59 @@
 ---
 title: 评测结果
-description: Native 30 题离线实验的最新结果、实验 ID、未复测边界与报告入口。
+description: 当前可引用与不可引用的评测数字、Docker pilot 验收与 Harbor pilot 阻塞状态。
 outline: [2, 3]
 ---
 
 # 评测结果
 
-本页只汇总已经实际运行的实验。实验详情、逐任务结果和复测建议以主仓库 `hearth-os` 的评测报告为准。
+本页只写两种东西：已经实际发生、可回看的证据；以及明确标为“未执行”的缺口。历史 v1 的 60% 不再作为标题数字引用。
 
-## Native 30 题
+## 当前可引用的证据
 
-以下数字全部来自 v1 的 30 题子集：8 个任务族、仅 `native` 执行器、重复 1 次、自动评分与自动重试开启、并发 4。v2 的 53 题尚未做完整真实跑分，不能与 v1 数字直接比较。
+| 证据 | 结果 | 口径 |
+|---|---|---|
+| Docker 沙箱真实容器 | **2/2 通过** | `node:22-bookworm-slim`，只读 rootfs + workspace 写入 + 默认断网；见 `docs/reports/docker-pilot.md` |
+| 操作账本 | **140 settled / 5 unknown** | OS `run_operations`，unknown 保留、不自动重放 |
+| 崩溃恢复矩阵 | **8 个崩溃点 / 0 重复副作用** | `packages/agent-runtime/src/operations/runtime-operations.test.ts` |
+| 评测题量 | **63 道离线题，10 道长程题** | v2 catalog；长程题 30–60 步、600–900s |
+| 消融计划 | **4 变体 × 10 题 × 3 次 = 120 runs** | `docs/reports/ablation-plan.json`；未执行，见下 |
+
+## 外部 pilot：Terminal-Bench 子集（10 题）
+
+状态：**未执行**。原因：本机没有配置模型 API key；Harbor 数据集与容器运行时也没有在本轮接通。没有真实运行就不填分数。
 
 | 指标 | 结果 |
+|---|---|
+| 成功率 | 未执行（无 key） |
+| Wilson 95% | 未执行（无 key） |
+| P50 / P95 墙钟 | 未执行（无 key） |
+| token / 题 | 未执行（无 key） |
+| $ / solved | 未执行（无 key；价格快照已就绪） |
+| 参考基线（Codex CLI / 裸 ReAct，5 题） | 未执行（无 key） |
+
+标题只能写 “Terminal-Bench pilot subset (10 tasks)”，不能写 “TB score”。等 key 到位后按 `integrations/harbor/README.md` 的合同跑；`results.md` 只接收带实验 ID、提交、模型、超时和失败分类的结果。
+
+## 失败分类（当前 DB 的真实分布）
+
+以下来自现有 327 条历史 run 的复核原因，不是 pilot 结果，只用于说明失败面：
+
+| 类别 | 数量 |
 |---|---:|
-| 最好完整单轮 | **18/30 通过（60%）**，平均分 88.89，`EXP-20261111145332-7a95ea` |
-| 累计定向确认 | **19/30** 个 case 曾达到 100 分；不是一次连续实验 |
-| 最近完整单轮 | 12/30 通过（40%），平均分 73.33，`EXP-20261112003215-b1172b` |
-| 最终修复提交 | `eb32ad5`，尚未做不中断的完整 30 题复测 |
+| judge unavailable | 51 |
+| failed sample | 40 |
+| judge conflict | 27 |
+| sampled | 19 |
+| 其他（timeout / missing artifact / permission） | 其余 |
 
-初始基线 `EXP-20261111051349-b71b80` 为 0/30：评测桥接创建的任务带有空 `permissions.tools`，原生运行时过滤掉全部工具。修复工具白名单后，第一次完整实验达到 15/30。
+历史 run 的 `output_dir` 327/327 不存在，产物已被保留策略清理；因此不能用旧 run 做 failure taxonomy 的逐文件复核，也不能倒推 $/task。
 
-最近完整实验受到 provider 慢响应、评分 JSON 截断和任务超时影响，而且早于最后四个归一化修复，40% 不能直接归因于最终代码能力。CAL01、WEB01 等 case 还存在输入与评分 rubric 的语义歧义；T02、T11、WEB03 因 `sampled` 标记未计为正式通过。
+## 历史 v1（仅作背景，不作当前成绩）
 
-## 报告入口
-
-- [Native 30 任务最终评测报告（2026-11-12）](https://hearthproject.github.io/hearth-os/evaluation/native-30-final-report-2026-11-12.html)
-- [Native 30 任务基线评测（2026-11-11）](https://hearthproject.github.io/hearth-os/evaluation/native-30-baseline-2026-11-11.html)
-- [Hearth 评测与结果总览](https://hearthproject.github.io/hearth-os/evaluation/)
-
-## 复现前检查
-
-1. 主服务设置 `HEARTH_EVAL_INPUT_ROOT=D:\App\hearth-eval\eval`。
-2. 评测服务设置 `HEARTH_EVAL_ARTIFACT_ROOT=D:\App\hearth-os\.hearth\eval-artifacts`。
-3. 重启后通过 `GET /api/system` 确认 `artifactRoot` 和 `hearthUrl`。
-4. 在控制台选择 v2 的 53 个离线 case（注意 30 条 holdout 默认不可见）、`native`、重复 1 次、离线模式、自动评分和自动重试；先用 v1 归档做历史对照时，必须单独说明 case 集合不同。
-5. 不要在 provider 抖动或服务版本不一致时把单轮结果当作最终结论。
+v1 30 题、8 族、`native`、单次、自动评分与重试：最好一轮 18/30，累计定向确认 19/30，最近一轮 12/30。样本小、单次、自建题，且早于最后四个归一化修复；不引用为通过率。
 
 ## 口径边界
 
-- 累计 19/30 来自不同轮次和定向重跑，不能作为官方单轮成绩。
+- 没有 `human_reviews >= 30` 就不报 judge-human κ；当前是 0 条。
+- 没有 120/120 status 就不报消融收益；当前是 0 次执行。
+- 没有真实 pilot 就不报外部分数；当前 Docker 只证明 provider 可用，不证明模型能力。
 - 自动测试、场景运行和一次实验都不能替代真实账户、真实设备或长期运行验收。
-- 实验 ID、提交和运行条件必须与分数一起报告；缺一项就无法判断结果是否可比。
