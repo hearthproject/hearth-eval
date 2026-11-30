@@ -325,7 +325,7 @@ npm run dev
 
 ## 白盒场景回归
 
-`scenario-runner/` 不是黑盒 HTTP 压测：它通过 TS path 映射直接加载同级 `hearth-os` 源码，在内存 `HearthStore` + `HearthService` 上使用固定时钟、假用户/偏好/密钥执行场景，并用主服务的 `redactSecrets` 脱敏证据。
+`scenario-runner/` 不是黑盒 HTTP 压测：它通过 TS path 映射直接加载同级 `hearth-os` 源码，在内存 `HearthStore` + `HearthService` 上使用固定时钟、假用户/偏好/密钥执行场景，并用主服务的 `redactSecrets` 脱敏证据。它依赖同级 checkout，因此在没有兄弟仓的 CI 里被 `knip.json` 显式忽略（`npm run typecheck:scenarios` 仍可在本地校验）。
 
 - 25 个场景：P0 15 个、P1 10 个，覆盖 14 种机制；P0 机制必须有故障注入场景。5 个随 Hearth OS 功能下线而退役的场景记录在 `scenario-runner/retired/README.md`。
 - 主题包括审批拒绝、动作绑定篡改、delegation/handoff/sandbox/channel 边界、重复发送与 unknown effect、崩溃 checkpoint、敏感信息隔离、记忆污染/遗忘、Skill 归档恢复、提醒回环与 DST 补跑、离线一致性、提示注入与注意力预算等。

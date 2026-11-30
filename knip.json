@@ -23,6 +23,7 @@
     "eval/scenario-runs/**",
     "eval/mock/**",
     "eval/template-acceptance.ts",
+    "scenario-runner/**",
     "scripts/**"
   ],
   "ignoreDependencies": [
