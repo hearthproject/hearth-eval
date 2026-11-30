@@ -19,7 +19,7 @@
 1. 不能只信 `result.json` 里的 `testsPassed`、`success` 等自报字段。
 2. 代码题必须使用 `command` grader 真跑测试；测试命令在工作区内执行，默认无网。
 3. 需要外部副作用（邮件、日历、任务）时，使用 `state` grader 读取 mock service 的 `mock-state.json`；禁止真实外发。
-4. `command` 和 `state` 单元都是 blocker，不得设为可选。
+4. `command` 和 `state` 单元用于硬事实，建议设为 blocker；不得只信被测 Agent 的自报结果。
 
 ## 4. 评分与校准
 

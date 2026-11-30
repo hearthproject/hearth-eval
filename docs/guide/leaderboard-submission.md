@@ -5,7 +5,7 @@
 ## 原则
 
 1. 榜单只读本地 `benchmark_runs`，不接收手填数字。
-2. 每条记录必须有 `provenance`；`synthetic` / `fixture` 永远不会与 `real` 混排。
+2. 每条记录必须有 `provenance`；`synthetic` / `fixture` 用警告色徽标，不能当成 `real` 成绩。
 3. 没有原始报告路径、dataset 版本或 harness 版本的条目不能上榜。
 4. 不伪造 star、用户数、通过率。
 

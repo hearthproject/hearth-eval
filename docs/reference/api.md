@@ -88,11 +88,12 @@ description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运�
 | `POST` | `/api/diagnoses/:id/approve|resume|stop` | 授权复跑 / 从检查点继续 / 停止 |
 | `GET` | `/api/acceptance/defaults`、`/api/acceptance`、`/api/acceptance/:id`、`/api/acceptance/:id/events` | 交付验收 |
 | `POST` | `/api/acceptance`、`/api/acceptance/:id/resume|stop` | 创建 / 继续 / 停止验收 |
-| `GET/PUT` | `/api/acceptance/memory/:key` | 共享项目记忆 |
-| `POST` | `/api/acceptance/hearth/tasks/:id/orders`、`/api/acceptance/hearth/tasks/:id/csv-labels` | 订单 CSV 验收 |
+| `GET/PUT` | `/api/acceptance/memory/:key`、`PUT /api/acceptance/:id/reference` | 共享项目记忆 / 人工参考结论 |
+| `GET` | `/api/acceptance/hearth/tasks`、`/api/acceptance/hearth/tasks/:id` | Hearth 任务与产物 |
+| `POST` | `/api/acceptance/hearth/tasks/:id/orders`、`/csv-labels`、`/check` | 订单 CSV 验收、列名识别与复核 |
 | `GET/POST` | `/api/acceptance/metrics/accuracy` | 验收准确率 |
 
-所有变更接口（复核、诊断、验收、系统设置）只接受本机来源；`/api/acceptance` 还校验 `Origin` 必须是 localhost / 127.0.0.1。
+交付验收、诊断与系统设置的变更接口带本机来源 / Origin 校验；具体保护见各 `*-routes.ts`。
 
 ## Hearth 运行桥接
 

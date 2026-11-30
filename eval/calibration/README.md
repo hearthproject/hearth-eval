@@ -18,13 +18,16 @@ npm run eval:calibrate
 npm run eval:calibrate -- /absolute/path/to/human-reviewed.json
 ```
 
-命令输出 JSON；数据集格式错误退出非零。误判本身作为报告数据展示，不自动视为命令故障（旧文字基线特意保留已知误判）。网页默认读取本目录的 seed-v1.json。
+命令输出 JSON；数据集格式错误退出非零。误判本身作为报告数据展示，不自动视为命令故障（旧文字基线特意保留已知误判）。网页与命令默认读取 `author-v1-200.json`，可用参数切换到其他语料。
 
-## 种子集与人工确认
+## 语料与人工确认
 
-seed-v1.json 包含 18 条正例、反例、边界和对抗样本，是开发者编写的校准种子，**尚未经人工确认**。旧文字基线会暴露否定句误放过与同义表达误拒绝；结构化样本检查字段合同，不宣称测出 Agent 的真实成功率。不同规则集的难度和目标不同，不能把这些小样本结果当作新旧模式的公平性能比较。
+- `author-v1-200.json`：当前默认语料，200 条，4 个规则集 × 50 条，`author_audited`（reviewedBy: hearth-eval authors, 2026-11-29），157 正 / 43 负；`author-v1-200.report.json` 是复算报告。
+- `seed-v1.json`：18 条开发者校准种子，保留用于观察旧文字基线的否定句误放过与同义表达误拒绝，不再作为默认语料。
 
-人工复核时逐条检查 text、expected、rationale。建议两人独立标注并解决分歧，另留未参与调规则的留出集。完成后复制成新版本，更新 version、labelStatus 为 human_reviewed，并填写 reviewedBy。不要修改旧版标签后继续沿用旧版本号。
+`author_audited` 不等于 `human_reviewed`。人工复核时逐条检查 text、expected、rationale；建议两人独立标注并解决分歧，另留未参与调规则的留出集。完成后复制成新版本，更新 version、labelStatus 为 human_reviewed，并填写 reviewedBy。不要修改旧版标签后继续沿用旧版本号。
+
+当前 κ=1.00 证明规则型 grader 与作者标注语料完全对齐，不证明 LLM judge 与真人一致，也不代表真实模型准确率。
 
 新增样本必须指定现有 ruleSetId、唯一 id、类别、预期 pass/fail 和理由。规则 ID 唯一。规则须来源于任务验收要求，而不是为了凑高校准分。
 

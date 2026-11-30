@@ -19,7 +19,7 @@ description: Harbor job 与 Hearth 报告的导入、provenance 标签与“不�
 
 - `/benchmarks` 每条 run 显示 provenance 徽标；合成 run 用警告色。
 - `/benchmarks/:id` 展示 mean reward、pass@k、Wilson 95%、p50/p95、cost 与失败分类，全部由已存 trial 计算。
-- `/leaderboard` 只读本地 Benchmark run；`synthetic` / `unknown` 永不与 `real` 混排。缺少 dataset、harness、model 或报告路径的条目不参与真实排序。
+- `/leaderboard` 只读本地 Benchmark run，按“全部 / 真实跑分 / 合成 fixture”筛选；`synthetic` 用警告色徽标，`unknown` 单独标记，均不能当成 `real` 成绩。
 
 ## 不伪造清单
 

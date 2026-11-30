@@ -31,4 +31,4 @@ Provenance 是数据，不是装饰：UI 和导出必须先显示标签，再显
 
 ## Benchmark 排序
 
-`/leaderboard` 只读本地 `benchmark_runs`：`synthetic` / `unknown` 条目只用于回归，不进入真实榜单；缺少 dataset、harness、model 或报告路径的条目不显示为 real。
+`/leaderboard` 只读本地 `benchmark_runs`：`synthetic` 用警告色徽标，`unknown` 单独标记，只能用于链路回归；“真实跑分”筛选只显示 real 条目，缺少 dataset、harness、model 或报告路径的条目不显示为 real。

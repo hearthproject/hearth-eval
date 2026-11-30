@@ -6,12 +6,19 @@
 
 ```bash
 npm ci
+npm run lint
+npm run knip
 npm run typecheck
 npm test
 npm run test:web
-npm run lint
+npm run eval:holdout:check
+npm run eval:cli -- validate --repo . --json
+npm run pack:check
+npm run audit:artifacts
 npm run docs:build
 ```
+
+当前全量单测为 53 个测试文件 / 297 个测试；`npm run test:web` 为 3 个前端渲染测试文件 / 3 个测试。
 
 ## 新增 case
 
@@ -29,6 +36,10 @@ npm run docs:build
 - A/B 结论只在配对 bootstrap 区间不跨 0 时给 `better/worse`；
 - `synthetic` 与 `real` 必须显式标注，不能混排；
 - 没有真实跑分时写 `real_run_pending`，不要编造。
+
+## 文档更新
+
+改功能、命令、路由、环境变量或题库数量时，同步更新 README 与 `docs/` 对应页面；新增页面要加入 `docs/.vitepress/config.mts` 侧栏。文档中的数字必须有代码或运行记录支撑，不能把 fixture 写成真实跑分。
 
 ## 代码边界
 

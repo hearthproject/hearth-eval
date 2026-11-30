@@ -114,7 +114,7 @@ Windows 本地启动、端口检查和更新后的重启步骤见[启动评测�
 ### 独立运行（不需要 Hearth）
 
 安装 Node.js 22.13+ 后执行 `npm ci`、`npm run build`、`npm start`，打开 `http://127.0.0.1:4318`。
-在 `/native.html` 配置被测 LLM，在主控制台“系统 → LLM 状态与模型评委”配置独立评委的 OpenAI 兼容 API 地址、模型名和 API Key。
+在 `/native.html` 配置被测 LLM，在主控制台“系统 → LLM 状态与模型评委”配置独立评委的 OpenAI 兼容 API 地址、模型名和 API Key。详见[独立 LLM 评测](docs/guide/native-evaluation.md)。
 “确认 LLM 状态”会发送一次短请求；“已配置”仅表示填写了配置，不代表连接测试成功。评委调用失败或未配置时进入人工复核。
 原生运行和普通实验均使用这份评委配置，不读取 Hearth 的聊天模型；已有安装升级后需在系统页单独配置评委。
 
@@ -358,6 +358,8 @@ codex plugin add hearth-eval@hearth-local
 
 ### 外部 Agent 自动提交
 
+完整批次、Codex / Claude Code Hook 与通用 CLI 说明见[外部 Agent 评测](docs/guide/external-agent-evaluation.md)。
+
 在「外部 Agent 评测」填写同一份任务和文本检查项，指定两个 Agent，再点「创建自动评测批次」。复制批次 ID 和提交凭证。每个 Agent 用独立槽位提交一份 UTF-8 文本交付物。页面自动刷新等待中的批次，每收到一份交付物就显示其分数。
 
 在要执行任务的终端配置以下环境变量。每次评测为每个 Agent 选择一个新的交付物路径，并在任务指令中让 Agent 把最终交付物写到该路径。PowerShell 示例：
@@ -384,7 +386,7 @@ CLI 默认提交到本机 `http://127.0.0.1:4318`，可通过 `HEARTH_EVAL_URL` 
 
 如需附带运行数据，可通过 `--metadata-file` 或 `HEARTH_EVAL_METADATA_FILE` 指定 JSON 文件，字段为可选的 `durationMs`、`inputTokens`、`outputTokens` 和 `log`。这些字段用于查看运行记录，评分仍按批次的文本检查项计算。提交错误会显示在 CLI 或 Hook 输出里。
 
-主要接口（完整路由见 `apps/eval-server/src/app.ts` 与各 `*-routes.ts`）：
+主要接口（完整路由见 [`docs/reference/api.md`](docs/reference/api.md)、`apps/eval-server/src/app.ts` 与各 `*-routes.ts`）：
 
 | 分组 | 端点 |
 |---|---|
@@ -567,7 +569,7 @@ npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcil
 
 ```bash
 npm test                    # 53 个测试文件 / 297 个测试全部通过
-npm run test:web            # 前端渲染测试
+npm run test:web            # 3 个前端渲染测试文件 / 3 个测试全部通过
 npm run typecheck
 npm run typecheck:scenarios
 npm run build

@@ -16,8 +16,9 @@ Hearth Eval 是本地评测工具，默认只监听 `127.0.0.1`，不暴露公�
 - Eval server 不读取 OS SQLite；跨仓证据只经版本化 HTTP。
 - 真实 provider key 只从环境变量读取，不写入报告、日志或 fixture。
 - 导入的报告路径必须位于允许的 artifact 根目录；路径穿越按 400 拒绝。
-- 评测运行默认 `offline`，真实模型需显式 `HEARTH_ALLOW_REAL_BENCH=1`。
+- 评测运行默认 `offline`；真实模型 / 真实 Benchmark 需要显式配置 provider 与数据集，仓库不内置“真实跑分”开关。
 - 报告必须带 `provenance`；`unknown` 条目不参与排序。
+- 交付验收与诊断的变更接口只接受本机来源；交付验收拒绝覆盖已有文件与路径穿越。
 
 ## 已知限制
 
