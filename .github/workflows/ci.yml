@@ -34,7 +34,7 @@ jobs:
             --db /tmp/hearth-fixture-import.db --json
       - name: Calibration report
         run: |
-          npm run eval:calibrate > /tmp/hearth-calibration.json
+          npm run --silent eval:calibrate > /tmp/hearth-calibration.json
           node -e "const r=require('/tmp/hearth-calibration.json'); if(r.summary.cohensKappa===null) process.exit(1); console.log(JSON.stringify(r.summary))"
       - run: npm run pack:check
       - run: npm run build
