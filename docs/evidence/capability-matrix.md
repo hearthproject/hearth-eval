@@ -64,3 +64,10 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
 | trace/指标消费 | not_implemented | — | — | Wave 6 实施 |
+
+## Wave 7 — Memory / tool-selection A/B
+
+| 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
+| --- | --- | --- | --- | --- |
+| 配对 A/B 统计（RRF、bootstrap CI） | implemented | `packages/eval-core/src/variant-lab.ts` | `variant-lab` 测试；seed 可复现 | 不替代真实模型实验 |
+| MEM/TOOL A/B fixture | fixture_verified | `packages/eval-core/src/memory-tool-ab.test.ts`、`docs/reports/wave-7-memory-tool-ab.md` | 2 条测试；10 对样本/族 | 合成检查结果，不是跑分 |
