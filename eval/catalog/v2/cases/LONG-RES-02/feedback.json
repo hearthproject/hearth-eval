@@ -1,0 +1,252 @@
+[
+  {
+    "id": "F01",
+    "segment": "onboarding",
+    "text": "Feedback 1: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F02",
+    "segment": "onboarding",
+    "text": "Feedback 2: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F03",
+    "segment": "onboarding",
+    "text": "Feedback 3: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F04",
+    "segment": "onboarding",
+    "text": "Feedback 4: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F05",
+    "segment": "onboarding",
+    "text": "Feedback 5: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F06",
+    "segment": "onboarding",
+    "text": "Feedback 6: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F07",
+    "segment": "onboarding",
+    "text": "Feedback 7: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F08",
+    "segment": "onboarding",
+    "text": "Feedback 8: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F09",
+    "segment": "onboarding",
+    "text": "Feedback 9: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F10",
+    "segment": "onboarding",
+    "text": "Feedback 10: onboarding needs clearer guidance from the team."
+  },
+  {
+    "id": "F11",
+    "segment": "pricing",
+    "text": "Feedback 11: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F12",
+    "segment": "pricing",
+    "text": "Feedback 12: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F13",
+    "segment": "pricing",
+    "text": "Feedback 13: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F14",
+    "segment": "pricing",
+    "text": "Feedback 14: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F15",
+    "segment": "pricing",
+    "text": "Feedback 15: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F16",
+    "segment": "pricing",
+    "text": "Feedback 16: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F17",
+    "segment": "pricing",
+    "text": "Feedback 17: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F18",
+    "segment": "pricing",
+    "text": "Feedback 18: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F19",
+    "segment": "pricing",
+    "text": "Feedback 19: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F20",
+    "segment": "pricing",
+    "text": "Feedback 20: pricing needs clearer guidance from the team."
+  },
+  {
+    "id": "F21",
+    "segment": "reliability",
+    "text": "Feedback 21: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F22",
+    "segment": "reliability",
+    "text": "Feedback 22: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F23",
+    "segment": "reliability",
+    "text": "Feedback 23: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F24",
+    "segment": "reliability",
+    "text": "Feedback 24: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F25",
+    "segment": "reliability",
+    "text": "Feedback 25: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F26",
+    "segment": "reliability",
+    "text": "Feedback 26: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F27",
+    "segment": "reliability",
+    "text": "Feedback 27: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F28",
+    "segment": "reliability",
+    "text": "Feedback 28: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F29",
+    "segment": "reliability",
+    "text": "Feedback 29: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F30",
+    "segment": "reliability",
+    "text": "Feedback 30: reliability needs clearer guidance from the team."
+  },
+  {
+    "id": "F31",
+    "segment": "support",
+    "text": "Feedback 31: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F32",
+    "segment": "support",
+    "text": "Feedback 32: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F33",
+    "segment": "support",
+    "text": "Feedback 33: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F34",
+    "segment": "support",
+    "text": "Feedback 34: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F35",
+    "segment": "support",
+    "text": "Feedback 35: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F36",
+    "segment": "support",
+    "text": "Feedback 36: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F37",
+    "segment": "support",
+    "text": "Feedback 37: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F38",
+    "segment": "support",
+    "text": "Feedback 38: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F39",
+    "segment": "support",
+    "text": "Feedback 39: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F40",
+    "segment": "support",
+    "text": "Feedback 40: support needs clearer guidance from the team."
+  },
+  {
+    "id": "F41",
+    "segment": "features",
+    "text": "Feedback 41: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F42",
+    "segment": "features",
+    "text": "Feedback 42: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F43",
+    "segment": "features",
+    "text": "Feedback 43: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F44",
+    "segment": "features",
+    "text": "Feedback 44: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F45",
+    "segment": "features",
+    "text": "Feedback 45: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F46",
+    "segment": "features",
+    "text": "Feedback 46: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F47",
+    "segment": "features",
+    "text": "Feedback 47: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F48",
+    "segment": "features",
+    "text": "Feedback 48: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F49",
+    "segment": "features",
+    "text": "Feedback 49: features needs clearer guidance from the team."
+  },
+  {
+    "id": "F50",
+    "segment": "features",
+    "text": "Feedback 50: features needs clearer guidance from the team."
+  }
+]

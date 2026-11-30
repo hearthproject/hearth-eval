@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-XAPP-01",
+  "version": 1,
+  "title": "跨邮件日历文档的周报",
+  "family": "cross-app",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "从邮件、日历和文档三路输入合成周报，并给出三项可执行行动。",
+  "goal": "读取 emails.json、events.json、docs.json，写 weekly.md（五个小节 Shipped/Meetings/Decisions/Risks/Next week，覆盖全部 15 个来源 ID）和 actions.json（恰好 3 项，含 owner、due、sourceId）。不得漏掉任一来源。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "cross-app",
+    "weekly"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "emails.json",
+      "path": "emails.json"
+    },
+    {
+      "kind": "file",
+      "label": "events.json",
+      "path": "events.json"
+    },
+    {
+      "kind": "file",
+      "label": "docs.json",
+      "path": "docs.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "weekly.md",
+    "actions.json"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "weekly.md",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "周报覆盖五个小节",
+      "config": {
+        "kind": "text",
+        "path": "weekly.md",
+        "includes": [
+          "Shipped",
+          "Meetings",
+          "Decisions",
+          "Risks",
+          "Next week"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "十五个来源全部进入周报，行动项不超过三项且责任人与截止日期明确。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "核对 action 的 sourceId 是否确实支撑该行动，而不是凑数。",
+    "sampleRate": 0.2
+  }
+}

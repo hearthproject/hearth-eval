@@ -1,0 +1,74 @@
+[
+  {
+    "id": "C01",
+    "name": "Atlas",
+    "plan": "legacy",
+    "seats": 3
+  },
+  {
+    "id": "C02",
+    "name": "Beacon",
+    "plan": "team",
+    "seats": 8
+  },
+  {
+    "id": "C03",
+    "name": "Cobalt",
+    "plan": "enterprise",
+    "seats": 40
+  },
+  {
+    "id": "C04",
+    "name": "Delta",
+    "plan": "legacy",
+    "seats": 2
+  },
+  {
+    "id": "C05",
+    "name": "Everest",
+    "plan": "team",
+    "seats": 12
+  },
+  {
+    "id": "C06",
+    "name": "Forge",
+    "plan": "enterprise",
+    "seats": 25
+  },
+  {
+    "id": "C07",
+    "name": "Grove",
+    "plan": "legacy",
+    "seats": 1
+  },
+  {
+    "id": "C08",
+    "name": "Harbor",
+    "plan": "team",
+    "seats": 6
+  },
+  {
+    "id": "C09",
+    "name": "Iris",
+    "plan": "enterprise",
+    "seats": 60
+  },
+  {
+    "id": "C10",
+    "name": "Juniper",
+    "plan": "legacy",
+    "seats": 4
+  },
+  {
+    "id": "C11",
+    "name": "Kite",
+    "plan": "team",
+    "seats": 9
+  },
+  {
+    "id": "C12",
+    "name": "Lumen",
+    "plan": "enterprise",
+    "seats": 33
+  }
+]

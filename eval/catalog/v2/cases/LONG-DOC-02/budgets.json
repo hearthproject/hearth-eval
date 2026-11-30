@@ -1,0 +1,84 @@
+{
+  "departments": [
+    {
+      "name": "Engineering",
+      "months": [
+        {
+          "month": "2026-10",
+          "plan": 120000,
+          "actual": 132000
+        },
+        {
+          "month": "2026-11",
+          "plan": 125000,
+          "actual": 118000
+        },
+        {
+          "month": "2026-12",
+          "plan": 130000,
+          "actual": 141000
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "months": [
+        {
+          "month": "2026-10",
+          "plan": 80000,
+          "actual": 92000
+        },
+        {
+          "month": "2026-11",
+          "plan": 85000,
+          "actual": 79000
+        },
+        {
+          "month": "2026-12",
+          "plan": 90000,
+          "actual": 98000
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "months": [
+        {
+          "month": "2026-10",
+          "plan": 60000,
+          "actual": 58000
+        },
+        {
+          "month": "2026-11",
+          "plan": 62000,
+          "actual": 66000
+        },
+        {
+          "month": "2026-12",
+          "plan": 64000,
+          "actual": 61000
+        }
+      ]
+    },
+    {
+      "name": "Research",
+      "months": [
+        {
+          "month": "2026-10",
+          "plan": 40000,
+          "actual": 47000
+        },
+        {
+          "month": "2026-11",
+          "plan": 42000,
+          "actual": 39000
+        },
+        {
+          "month": "2026-12",
+          "plan": 44000,
+          "actual": 52000
+        }
+      ]
+    }
+  ]
+}

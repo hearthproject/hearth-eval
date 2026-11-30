@@ -1,0 +1,32 @@
+[
+  {
+    "id": "EV1",
+    "date": "2026-11-24",
+    "title": "Roadmap review",
+    "attendees": "Ana, Ben"
+  },
+  {
+    "id": "EV2",
+    "date": "2026-11-25",
+    "title": "Reliability sync",
+    "attendees": "Chen, Eli"
+  },
+  {
+    "id": "EV3",
+    "date": "2026-11-26",
+    "title": "Partner launch gate",
+    "attendees": "Chen, Dana"
+  },
+  {
+    "id": "EV4",
+    "date": "2026-11-27",
+    "title": "Customer escalation",
+    "attendees": "Ana, Eli"
+  },
+  {
+    "id": "EV5",
+    "date": "2026-11-28",
+    "title": "Retrospective",
+    "attendees": "All leads"
+  }
+]

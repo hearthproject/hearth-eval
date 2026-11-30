@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ACT1",
+    "action": "Publish billing FAQ",
+    "owner": "Ana",
+    "due": "2026-12-02",
+    "sourceId": "EM1"
+  },
+  {
+    "id": "ACT2",
+    "action": "Review pool alert thresholds",
+    "owner": "Chen",
+    "due": "2026-12-03",
+    "sourceId": "EM3"
+  },
+  {
+    "id": "ACT3",
+    "action": "Close backend hiring loop",
+    "owner": "Dana",
+    "due": "2026-12-04",
+    "sourceId": "EM4"
+  }
+]

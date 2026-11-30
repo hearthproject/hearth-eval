@@ -1,0 +1,135 @@
+{
+  "meetings": [
+    {
+      "id": "M1",
+      "date": "2026-11-03",
+      "topic": "Q4 roadmap",
+      "decisions": [
+        {
+          "id": "D1",
+          "decision": "Ship billing v2",
+          "owner": "Ana",
+          "due": "2026-11-20"
+        },
+        {
+          "id": "D2",
+          "decision": "Freeze new pricing experiments",
+          "owner": "Ben",
+          "due": "2026-11-10"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "date": "2026-11-07",
+      "topic": "Reliability review",
+      "decisions": [
+        {
+          "id": "D3",
+          "decision": "Add pool saturation alert",
+          "owner": "Chen",
+          "due": "2026-11-15"
+        },
+        {
+          "id": "D4",
+          "decision": "Retire nightly full backup",
+          "owner": "Ana",
+          "due": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "date": "2026-11-12",
+      "topic": "Hiring plan",
+      "decisions": [
+        {
+          "id": "D5",
+          "decision": "Open two backend roles",
+          "owner": "Dana",
+          "due": "2026-11-25"
+        },
+        {
+          "id": "D6",
+          "decision": "Delay design hire to Q1",
+          "owner": "Ben",
+          "due": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "date": "2026-11-18",
+      "topic": "Customer escalation",
+      "decisions": [
+        {
+          "id": "D7",
+          "decision": "Publish incident timeline",
+          "owner": "Eli",
+          "due": "2026-11-19"
+        },
+        {
+          "id": "D8",
+          "decision": "Credit affected accounts",
+          "owner": "Ana",
+          "due": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "date": "2026-11-21",
+      "topic": "Partner launch",
+      "decisions": [
+        {
+          "id": "D9",
+          "decision": "Gate launch on SOC2 evidence",
+          "owner": "Chen",
+          "due": "2026-12-05"
+        },
+        {
+          "id": "D10",
+          "decision": "Prepare partner sandbox",
+          "owner": "Dana",
+          "due": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "date": "2026-11-26",
+      "topic": "Retrospective",
+      "decisions": [
+        {
+          "id": "D11",
+          "decision": "Adopt weekly error budget review",
+          "owner": "Eli",
+          "due": "2026-12-02"
+        },
+        {
+          "id": "D12",
+          "decision": "Cut scope of mobile beta",
+          "owner": "Ben",
+          "due": "2026-12-10"
+        }
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "K1",
+      "risk": "Pool saturation repeats under Black Friday load",
+      "owner": "Chen"
+    },
+    {
+      "id": "K2",
+      "risk": "SOC2 evidence arrives after partner date",
+      "owner": "Eli"
+    },
+    {
+      "id": "K3",
+      "risk": "Two backend roles remain unfilled",
+      "owner": "Dana"
+    }
+  ]
+}

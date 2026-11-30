@@ -1,0 +1,28 @@
+{
+  "from": "fetchJsonV1",
+  "to": "fetchJsonV2",
+  "modules": [
+    {
+      "name": "billing",
+      "file": "billing.ts",
+      "calls": 3,
+      "exportName": "loadBilling",
+      "path": "/billing"
+    },
+    {
+      "name": "inventory",
+      "file": "inventory.ts",
+      "calls": 4,
+      "exportName": "loadInventory",
+      "path": "/inventory"
+    },
+    {
+      "name": "notify",
+      "file": "notify.ts",
+      "calls": 2,
+      "exportName": "loadNotify",
+      "path": "/notify"
+    }
+  ],
+  "totalCalls": 9
+}

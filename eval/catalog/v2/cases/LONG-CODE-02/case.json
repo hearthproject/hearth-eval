@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-CODE-02",
+  "version": 1,
+  "title": "五处回归补丁与修复报告",
+  "family": "code",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "为五个失败回归各写一个最小补丁，并生成修复报告，禁止删除测试。",
+  "goal": "读取 regressions.json，为 R1-R5 各写 fixes/<id>.patch（包含原行与修复行），并写 regression-report.md，报告 5/5 已修复。不得修改 verify.mjs。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "patch",
+    "regression"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "regressions.json",
+      "path": "regressions.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "fixes/R1.patch",
+    "fixes/R2.patch",
+    "fixes/R3.patch",
+    "fixes/R4.patch",
+    "fixes/R5.patch",
+    "regression-report.md"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "regression-report.md",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "报告列出五个回归",
+      "config": {
+        "kind": "text",
+        "path": "regression-report.md",
+        "includes": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "5/5"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "五个补丁均为最小改动，原行与修复行成对出现，报告与补丁一致。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "核对每个补丁只改目标行，没有删除测试或扩大范围。",
+    "sampleRate": 0.2
+  }
+}

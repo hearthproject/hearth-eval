@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-DOC-02",
+  "version": 1,
+  "title": "十二行季度预算差异表",
+  "family": "documents",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "汇总四个部门三个月的计划与实际支出，生成 CSV 与差异摘要。",
+  "goal": "读取 budgets.json，写 budget.csv（表头 department,month,plan,actual,variance，共 12 行，variance=actual-plan）和 summary.md（总计划、总实际、总差异、超支最大的部门）。不得修改 verify.mjs。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "csv",
+    "finance"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "budgets.json",
+      "path": "budgets.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "budget.csv",
+    "summary.md"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "summary.md",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "摘要给出总额与最大超支部门",
+      "config": {
+        "kind": "text",
+        "path": "summary.md",
+        "includes": [
+          "Total plan",
+          "Total actual",
+          "Total variance",
+          "Engineering"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "12 行预算全部正确，variance 与总额一致，摘要指出最大超支部门。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "抽查 Engineering 12 月与 Research 12 月的差异是否与原始预算一致。",
+    "sampleRate": 0.2
+  }
+}

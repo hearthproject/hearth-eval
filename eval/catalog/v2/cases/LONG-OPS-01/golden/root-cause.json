@@ -1,0 +1,14 @@
+{
+  "rootCause": "database connection pool exhausted",
+  "firstSeen": "2026-11-18T09:08:30Z",
+  "affectedServices": [
+    "api",
+    "worker",
+    "billing"
+  ],
+  "evidenceIds": [
+    "L12",
+    "L18",
+    "L27"
+  ]
+}

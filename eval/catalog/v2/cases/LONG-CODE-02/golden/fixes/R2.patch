@@ -1,0 +1,5 @@
+--- a/src/slug.ts
++++ b/src/slug.ts
+@@
+-export const slug = (s) => s.trim().toLowerCase();
++export const slug = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");

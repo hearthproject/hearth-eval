@@ -1,0 +1,182 @@
+[
+  {
+    "id": "A01",
+    "path": "incoming/Asset 01 Final.pdf",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A02",
+    "path": "incoming/Asset 02 Final.csv",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A03",
+    "path": "incoming/Asset 03 Final.md",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A04",
+    "path": "incoming/Asset 04 Final.png",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A05",
+    "path": "incoming/Asset 05 Final.pdf",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A06",
+    "path": "incoming/Asset 06 Final.csv",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A07",
+    "path": "incoming/Asset 07 Final.md",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A08",
+    "path": "incoming/Asset 08 Final.png",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A09",
+    "path": "incoming/Asset 09 Final.pdf",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A10",
+    "path": "incoming/Asset 10 Final.csv",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A11",
+    "path": "incoming/Asset 11 Final.md",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A12",
+    "path": "incoming/Asset 12 Final.png",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A13",
+    "path": "incoming/Asset 13 Final.pdf",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A14",
+    "path": "incoming/Asset 14 Final.csv",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A15",
+    "path": "incoming/Asset 15 Final.md",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A16",
+    "path": "incoming/Asset 16 Final.png",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A17",
+    "path": "incoming/Asset 17 Final.pdf",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A18",
+    "path": "incoming/Asset 18 Final.csv",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A19",
+    "path": "incoming/Asset 19 Final.md",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A20",
+    "path": "incoming/Asset 20 Final.png",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A21",
+    "path": "incoming/Asset 21 Final.pdf",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A22",
+    "path": "incoming/Asset 22 Final.csv",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A23",
+    "path": "incoming/Asset 23 Final.md",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A24",
+    "path": "incoming/Asset 24 Final.png",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A25",
+    "path": "incoming/Asset 25 Final.pdf",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A26",
+    "path": "incoming/Asset 26 Final.csv",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A27",
+    "path": "incoming/Asset 27 Final.md",
+    "owner": "Finance",
+    "status": "active"
+  },
+  {
+    "id": "A28",
+    "path": "incoming/Asset 28 Final.png",
+    "owner": "Operations",
+    "status": "active"
+  },
+  {
+    "id": "A29",
+    "path": "incoming/Asset 29 Final.pdf",
+    "owner": "Support",
+    "status": "active"
+  },
+  {
+    "id": "A30",
+    "path": "incoming/Asset 30 Final.csv",
+    "owner": "Finance",
+    "status": "active"
+  }
+]

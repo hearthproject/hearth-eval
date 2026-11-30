@@ -1,0 +1,74 @@
+[
+  {
+    "id": "S1",
+    "title": "Pricing page",
+    "claim": "Hearth Cloud starts at $29 per seat",
+    "stance": "support"
+  },
+  {
+    "id": "S2",
+    "title": "Launch note",
+    "claim": "The product launched in March 2026",
+    "stance": "support"
+  },
+  {
+    "id": "S3",
+    "title": "Status report",
+    "claim": "Weekly uptime averaged 99.95% in Q3",
+    "stance": "support"
+  },
+  {
+    "id": "S4",
+    "title": "Partner memo",
+    "claim": "Three design partners renewed",
+    "stance": "support"
+  },
+  {
+    "id": "S5",
+    "title": "Analyst thread",
+    "claim": "The entry price is $19 per seat",
+    "stance": "conflict"
+  },
+  {
+    "id": "S6",
+    "title": "Release log",
+    "claim": "SSO shipped in August 2026",
+    "stance": "support"
+  },
+  {
+    "id": "S7",
+    "title": "Support dashboard",
+    "claim": "Median first response is 4 hours",
+    "stance": "support"
+  },
+  {
+    "id": "S8",
+    "title": "Roadmap",
+    "claim": "Audit exports are planned for Q1 2027",
+    "stance": "support"
+  },
+  {
+    "id": "S9",
+    "title": "Competitor deck",
+    "claim": "Hearth Cloud has no audit exports",
+    "stance": "conflict"
+  },
+  {
+    "id": "S10",
+    "title": "Customer call",
+    "claim": "Onboarding takes about two weeks",
+    "stance": "support"
+  },
+  {
+    "id": "S11",
+    "title": "Forum post",
+    "claim": "Onboarding takes two days",
+    "stance": "conflict"
+  },
+  {
+    "id": "S12",
+    "title": "Security page",
+    "claim": "SOC2 Type II is in progress",
+    "stance": "support"
+  }
+]

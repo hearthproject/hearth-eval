@@ -1,0 +1,86 @@
+[
+  {
+    "id": "C01",
+    "name": "Atlas",
+    "plan": "community",
+    "seats": 3,
+    "tier": 1
+  },
+  {
+    "id": "C02",
+    "name": "Beacon",
+    "plan": "business",
+    "seats": 8,
+    "tier": 2
+  },
+  {
+    "id": "C03",
+    "name": "Cobalt",
+    "plan": "enterprise",
+    "seats": 40,
+    "tier": 3
+  },
+  {
+    "id": "C04",
+    "name": "Delta",
+    "plan": "community",
+    "seats": 2,
+    "tier": 1
+  },
+  {
+    "id": "C05",
+    "name": "Everest",
+    "plan": "business",
+    "seats": 12,
+    "tier": 2
+  },
+  {
+    "id": "C06",
+    "name": "Forge",
+    "plan": "enterprise",
+    "seats": 25,
+    "tier": 3
+  },
+  {
+    "id": "C07",
+    "name": "Grove",
+    "plan": "community",
+    "seats": 1,
+    "tier": 1
+  },
+  {
+    "id": "C08",
+    "name": "Harbor",
+    "plan": "business",
+    "seats": 6,
+    "tier": 2
+  },
+  {
+    "id": "C09",
+    "name": "Iris",
+    "plan": "enterprise",
+    "seats": 60,
+    "tier": 3
+  },
+  {
+    "id": "C10",
+    "name": "Juniper",
+    "plan": "community",
+    "seats": 4,
+    "tier": 1
+  },
+  {
+    "id": "C11",
+    "name": "Kite",
+    "plan": "business",
+    "seats": 9,
+    "tier": 2
+  },
+  {
+    "id": "C12",
+    "name": "Lumen",
+    "plan": "enterprise",
+    "seats": 33,
+    "tier": 3
+  }
+]

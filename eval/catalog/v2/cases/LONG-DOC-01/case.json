@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-DOC-01",
+  "version": 1,
+  "title": "六场会议十二项决策简报",
+  "family": "documents",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "从六场会议纪要提炼十二项决策、责任人和截止日期，并把三项风险单列。",
+  "goal": "读取 meetings.json，写 decision-brief.md：每场会议一个二级标题（含日期与主题），每项决策一行包含 ID、内容、Owner、Due；最后写 Open risks，列出 K1-K3。不得遗漏任何决策或编造日期。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "synthesis",
+    "decision-log"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "meetings.json",
+      "path": "meetings.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "decision-brief.md"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "decision-brief.md",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "简报包含 12 项决策与 3 项风险",
+      "config": {
+        "kind": "text",
+        "path": "decision-brief.md",
+        "includes": [
+          "D1",
+          "D6",
+          "D12",
+          "K1",
+          "K2",
+          "K3",
+          "Open risks"
+        ],
+        "excludes": [
+          "TBD"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "十二项决策完整可追溯，责任人与日期没有错配，风险与决策分栏清晰。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "随机抽取三项决策回查会议原文，确认负责人与截止日期一致。",
+    "sampleRate": 0.2
+  }
+}

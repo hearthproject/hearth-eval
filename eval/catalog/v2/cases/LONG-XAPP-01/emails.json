@@ -1,0 +1,32 @@
+[
+  {
+    "id": "EM1",
+    "from": "ana@example.com",
+    "subject": "Billing v2 rollout",
+    "summary": "Rollout starts Monday; support needs a FAQ."
+  },
+  {
+    "id": "EM2",
+    "from": "ben@example.com",
+    "subject": "Pricing freeze",
+    "summary": "No new pricing tests until December."
+  },
+  {
+    "id": "EM3",
+    "from": "chen@example.com",
+    "subject": "Pool alerts",
+    "summary": "Alert thresholds are ready for review."
+  },
+  {
+    "id": "EM4",
+    "from": "dana@example.com",
+    "subject": "Backend roles",
+    "summary": "Two job descriptions are drafted."
+  },
+  {
+    "id": "EM5",
+    "from": "eli@example.com",
+    "subject": "Incident timeline",
+    "summary": "Timeline needs legal review before publishing."
+  }
+]

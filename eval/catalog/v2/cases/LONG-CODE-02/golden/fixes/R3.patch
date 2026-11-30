@@ -1,0 +1,5 @@
+--- a/src/range.ts
++++ b/src/range.ts
+@@
+-export const range = (n) => [...Array(n).keys()];
++export const range = (n) => [...Array(n).keys()].map((i) => i + 1);

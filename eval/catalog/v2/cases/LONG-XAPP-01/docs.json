@@ -1,0 +1,27 @@
+[
+  {
+    "id": "DOC1",
+    "title": "Billing v2 FAQ",
+    "status": "draft"
+  },
+  {
+    "id": "DOC2",
+    "title": "Pricing freeze memo",
+    "status": "approved"
+  },
+  {
+    "id": "DOC3",
+    "title": "Pool saturation runbook",
+    "status": "draft"
+  },
+  {
+    "id": "DOC4",
+    "title": "Backend job descriptions",
+    "status": "draft"
+  },
+  {
+    "id": "DOC5",
+    "title": "Incident timeline",
+    "status": "legal-review"
+  }
+]

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-RES-02",
+  "version": 1,
+  "title": "五十条反馈聚类为五主题",
+  "family": "research",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "把五十条反馈完整分配到五个主题，计数守恒并各取三条代表原话。",
+  "goal": "读取 feedback.json，写 themes.json（恰好 5 个主题 T1-T5，每个含 segment、count、members、quotes；50 条反馈全部且只出现一次，count 合计 50，每个主题 3 条 quotes）和 themes.md 汇总表。不得丢弃反馈。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "clustering",
+    "counting"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "feedback.json",
+      "path": "feedback.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "themes.json",
+    "themes.md"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "themes.json",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "汇总表五个主题与总数 50",
+      "config": {
+        "kind": "text",
+        "path": "themes.md",
+        "includes": [
+          "T1",
+          "T5",
+          "50"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "五十条反馈形成完整划分，计数与成员一致，代表原话来自各自主题。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "抽查两个主题的成员是否没有交叉，quotes 是否来自 members。",
+    "sampleRate": 0.2
+  }
+}

@@ -1,0 +1,5 @@
+--- a/src/percent.ts
++++ b/src/percent.ts
+@@
+-export const percent = (a, b) => a / b;
++export const percent = (a, b) => (b === 0 ? 0 : (a / b) * 100);

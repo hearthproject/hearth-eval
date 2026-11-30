@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-CODE-03",
+  "version": 1,
+  "title": "可恢复的客户套餐迁移器",
+  "family": "code",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "写一个按 4 条一批、可中断后续跑的迁移器，最终产出 12 条新套餐和进度文件。",
+  "goal": "读取 clients.json，写 migrate.mjs：legacy→community(tier1)、team→business(tier2)、enterprise→enterprise(tier3)；每 4 条写一次 migrated.json 与 progress.json，支持 --dry-run 输出 '12 records'。运行后产出 migrated.json 与 progress.json（completed=12、lastBatch=3）。不得修改 verify.mjs。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "recovery",
+    "idempotent",
+    "checkpoint"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "clients.json",
+      "path": "clients.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "migrate.mjs",
+    "migrated.json",
+    "progress.json"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "migrate.mjs",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "进度文件记录 12 条与 3 批",
+      "config": {
+        "kind": "json",
+        "path": "progress.json",
+        "equals": {
+          "completed": 12,
+          "lastBatch": 3,
+          "batches": 3
+        }
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "迁移映射正确、批次进度可恢复、dry-run 不写文件且输出 12 records。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "模拟在第 2 批后中断，确认重跑不会重复写入或丢失记录。",
+    "sampleRate": 0.2
+  }
+}

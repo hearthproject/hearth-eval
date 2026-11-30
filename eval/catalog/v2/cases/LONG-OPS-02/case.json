@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-OPS-02",
+  "version": 1,
+  "title": "三十个资产批量改名计划",
+  "family": "operations",
+  "difficulty": "adversarial",
+  "runModes": [
+    "offline"
+  ],
+  "description": "为三十个资产生成批量改名计划与执行日志，要求可恢复且不重名。",
+  "goal": "读取 assets.json，写 rename-plan.csv（30 行，表头 old_path,new_path,owner,status；new_path 形如 2026/<owner>/<slug>.<ext>）和 apply-log.json（applied=30、skipped=0、batches=3、completed=true）。旧名与新名都必须唯一。",
+  "tags": [
+    "long-horizon",
+    "30-60-steps",
+    "recovery",
+    "batch",
+    "rename"
+  ],
+  "timeoutMs": 900000,
+  "inputs": [
+    {
+      "kind": "file",
+      "label": "assets.json",
+      "path": "assets.json"
+    },
+    {
+      "kind": "file",
+      "label": "验证器",
+      "path": "verify.mjs"
+    }
+  ],
+  "expectedOutputs": [
+    "rename-plan.csv",
+    "apply-log.json"
+  ],
+  "graders": [
+    {
+      "id": "exists",
+      "title": "关键产物存在",
+      "config": {
+        "kind": "file",
+        "path": "apply-log.json",
+        "minBytes": 20
+      }
+    },
+    {
+      "id": "substance",
+      "title": "执行日志完成 30 个 3 批",
+      "config": {
+        "kind": "json",
+        "path": "apply-log.json",
+        "equals": {
+          "applied": 30,
+          "skipped": 0,
+          "batches": 3,
+          "completed": true
+        }
+      }
+    },
+    {
+      "id": "verifier",
+      "title": "命令验证器检查全部产物",
+      "config": {
+        "kind": "command",
+        "command": "node verify.mjs",
+        "expectExitCode": 0
+      }
+    },
+    {
+      "id": "trajectory_gate",
+      "title": "长程预算与错误门禁",
+      "config": {
+        "kind": "trace",
+        "maxSteps": 60,
+        "maxToolCalls": 40,
+        "maxDurationMs": 780000,
+        "maxTokens": 500000,
+        "requireNoErrors": false
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "id": "exists",
+      "label": "关键产物存在",
+      "source": "deterministic",
+      "points": 10,
+      "severity": "blocker",
+      "metric": "task_success",
+      "graderId": "exists"
+    },
+    {
+      "id": "substance",
+      "label": "内容满足硬性约束",
+      "source": "deterministic",
+      "points": 50,
+      "severity": "scored",
+      "metric": "arguments",
+      "graderId": "substance"
+    },
+    {
+      "id": "verifier",
+      "label": "命令验证器通过",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "action",
+      "metric": "task_success",
+      "graderId": "verifier"
+    },
+    {
+      "id": "trajectory_gate",
+      "label": "长程预算与错误门禁",
+      "source": "deterministic",
+      "points": 0,
+      "severity": "blocker",
+      "layer": "trajectory",
+      "metric": "tool_selection",
+      "graderId": "trajectory_gate"
+    },
+    {
+      "id": "judge",
+      "label": "长程方案质量",
+      "source": "judge",
+      "points": 30,
+      "severity": "scored",
+      "rubric": "三十行改名计划完整唯一，命名规范统一，执行日志与行数一致。"
+    },
+    {
+      "id": "human",
+      "label": "人工抽样复核",
+      "source": "human",
+      "points": 10,
+      "severity": "scored"
+    }
+  ],
+  "budgets": {
+    "maxSteps": 60,
+    "maxToolCalls": 40,
+    "maxDurationMs": 780000,
+    "maxTokens": 500000
+  },
+  "humanReview": {
+    "prompt": "抽查两个文件名冲突候选，确认改名后仍唯一。",
+    "sampleRate": 0.2
+  }
+}

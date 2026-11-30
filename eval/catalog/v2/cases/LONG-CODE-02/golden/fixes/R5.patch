@@ -1,0 +1,5 @@
+--- a/src/dedupe.ts
++++ b/src/dedupe.ts
+@@
+-export const dedupe = (items) => items.filter((item) => item);
++export const dedupe = (items) => [...new Set(items)];
