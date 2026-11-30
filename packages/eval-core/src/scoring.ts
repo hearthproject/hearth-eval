@@ -220,6 +220,9 @@ export function familySummary(
     needsReview,
     scored,
     passRate: scored === 0 ? null : round(passed / scored * 100),
+    passRateResolved: scored === 0 ? null : round(passed / scored * 100),
+    passRateAll: selected.length === 0 ? null : round(passed / selected.length * 100),
+    unresolvedCount: selected.length - scored,
     avgScore: scores.length === 0 ? null : round(scores.reduce((sum, score) => sum + score, 0) / scores.length)
   };
 }
@@ -234,6 +237,9 @@ export function emptyFamilySummaries(): FamilySummary[] {
     needsReview: 0,
     scored: 0,
     passRate: null,
+    passRateResolved: null,
+    passRateAll: null,
+    unresolvedCount: 0,
     avgScore: null
   }));
 }

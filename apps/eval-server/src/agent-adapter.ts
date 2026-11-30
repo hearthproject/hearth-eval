@@ -15,7 +15,13 @@ export interface AgentTask {
   runs?: Array<{
     attempt: number;
     status: string;
-    usage?: { inputTokens?: number; outputTokens?: number } | null;
+    usage?: {
+      inputTokens?: number;
+      outputTokens?: number;
+      cachedInputTokens?: number;
+      cacheWriteInputTokens?: number;
+      reasoningTokens?: number;
+    } | null;
   }>;
   approvals?: unknown[];
   [key: string]: unknown;
@@ -32,7 +38,13 @@ export interface AgentTaskView {
   runs?: Array<{
     attempt: number;
     status: string;
-    usage?: { inputTokens?: number; outputTokens?: number } | null;
+    usage?: {
+      inputTokens?: number;
+      outputTokens?: number;
+      cachedInputTokens?: number;
+      cacheWriteInputTokens?: number;
+      reasoningTokens?: number;
+    } | null;
   }>;
   approvals?: unknown[];
   events?: unknown[];

@@ -5,7 +5,7 @@
 // latency deltas with bootstrap confidence intervals. The bootstrap RNG is
 // seeded so a report can be reproduced exactly.
 import { wilsonInterval } from "./benchmark.ts";
-import type { VariantExperimentSummary } from "./types.ts";
+import type { ExperimentRunStatus, VariantExperimentSummary } from "./types.ts";
 
 export interface PairedRun {
   caseKey: string;
@@ -14,6 +14,8 @@ export interface PairedRun {
   score: number | null;
   costUsd: number | null;
   durationMs: number | null;
+  /** Full run status when available; lets blocked/needs_review stay out of the denominator. */
+  status?: ExperimentRunStatus;
 }
 
 export interface BootstrapInterval {
@@ -75,9 +77,16 @@ export function bootstrapMean(
   };
 }
 
+function isResolved(run: PairedRun): boolean {
+  if (run.status) return run.status === "passed" || run.status === "failed" || run.status === "error";
+  return true;
+}
+
 function summaryOf(runs: PairedRun[], variantId: string): VariantExperimentSummary {
   const total = runs.length;
-  const passed = runs.filter((run) => run.passed).length;
+  const resolved = runs.filter(isResolved);
+  const passed = resolved.filter((run) => run.status ? run.status === "passed" : run.passed).length;
+  const scored = resolved.length;
   const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
   const durations = runs.flatMap((run) => run.durationMs === null ? [] : [run.durationMs]);
   const priced = runs.filter((run) => run.costUsd !== null);
@@ -85,12 +94,15 @@ function summaryOf(runs: PairedRun[], variantId: string): VariantExperimentSumma
     harnessVariantId: variantId,
     totalRuns: total,
     passed,
-    scored: total,
-    passRate: total === 0 ? null : passed / total * 100,
+    scored,
+    passRate: scored === 0 ? null : passed / scored * 100,
+    passRateResolved: scored === 0 ? null : passed / scored * 100,
+    passRateAll: total === 0 ? null : passed / total * 100,
+    unresolvedCount: total - scored,
     avgScore: scores.length === 0 ? null : scores.reduce((sum, value) => sum + value, 0) / scores.length,
     totalUsd: priced.reduce((sum, run) => sum + (run.costUsd ?? 0), 0),
     avgDurationMs: durations.length === 0 ? null : durations.reduce((sum, value) => sum + value, 0) / durations.length,
-    wilson95: wilsonInterval(passed, total)
+    wilson95: wilsonInterval(passed, scored)
   };
 }
 

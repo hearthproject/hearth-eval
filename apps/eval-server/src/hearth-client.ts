@@ -67,8 +67,7 @@ export class HearthClient implements AgentAdapter {
     return this.request(`/api/tasks/${encodeURIComponent(taskId)}`);
   }
 
-  async getTrace(taskId: string): Promise<EvalTrace> {
-    const events: RawTraceEvent[] = [];
+  async getTrace(taskId: string): Promise<EvalTrace> {    const events: RawTraceEvent[] = [];
     let afterSeq = 0;
     let truncated = false;
     for (let page = 0; page < 12; page += 1) {
@@ -83,6 +82,53 @@ export class HearthClient implements AgentAdapter {
       if (page === 11) truncated = true;
     }
     return buildEvalTrace(taskId, events, { truncated });
+  }
+
+  /**
+   * Real USD from the OS cost ledger. The adapter returns an explicit null when
+   * the ledger has entries but none carry a price, so Eval never treats missing
+   * pricing as zero cost.
+   */
+  async getCost(taskId: string): Promise<{ usd: number | null; pricingSnapshotId: string | null; breakdown: Record<string, unknown> | null }> {
+    const payload = await this.request<{
+      entries?: Array<{
+        usd?: number | null;
+        pricingSnapshotId?: string | null;
+        model?: string | null;
+        provider?: string | null;
+        inputTokens?: number | null;
+        cachedInputTokens?: number | null;
+        outputTokens?: number | null;
+        reasoningOutputTokens?: number | null;
+      }>;
+    }>(`/api/cost/tasks/${encodeURIComponent(taskId)}`);
+    const entries = payload.entries ?? [];
+    const priced = entries.filter((entry) => typeof entry.usd === "number" && Number.isFinite(entry.usd));
+    const total = priced.reduce((sum, entry) => sum + (entry.usd ?? 0), 0);
+    const snapshot = [...entries].reverse().find((entry) => typeof entry.pricingSnapshotId === "string" && entry.pricingSnapshotId.length > 0);
+    return {
+      usd: priced.length === 0 ? null : total,
+      pricingSnapshotId: snapshot?.pricingSnapshotId ?? null,
+      breakdown: {
+        source: "os-cost-ledger",
+        currency: "USD",
+        entries: entries.length,
+        pricedEntries: priced.length,
+        inputTokens: entries.reduce((sum, entry) => sum + Number(entry.inputTokens ?? 0), 0),
+        cachedInputTokens: entries.reduce((sum, entry) => sum + Number(entry.cachedInputTokens ?? 0), 0),
+        outputTokens: entries.reduce((sum, entry) => sum + Number(entry.outputTokens ?? 0), 0),
+        reasoningOutputTokens: entries.reduce((sum, entry) => sum + Number(entry.reasoningOutputTokens ?? 0), 0),
+        byModel: Object.fromEntries(
+          [...new Set(entries.map((entry) => `${entry.provider ?? "unknown"}/${entry.model ?? "unknown"}`))].map((key) => {
+            const matched = entries.filter((entry) => `${entry.provider ?? "unknown"}/${entry.model ?? "unknown"}` === key);
+            return [key, {
+              runs: matched.length,
+              usd: matched.reduce((sum, entry) => sum + Number(entry.usd ?? 0), 0)
+            }];
+          })
+        )
+      }
+    };
   }
 
   //按照规则取出作业

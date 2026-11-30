@@ -74,6 +74,8 @@ export class EvalRunnerError extends Error {
 
 import type { RunnerOptions, TaskWaitResult, GradeResult } from "./runner/types.ts";
 import { asRecord, budgetViolations, costSummaryFor, deterministicFromRecords, diagnosticGroups, gateOutcomes, isPathInside, judgeFromRecords, judgeRecord, metricsFromView, observationForRun, round, runError, runKey, runStatusFor, supportsRunMode, variantSummaryFor } from "./runner/analytics.ts";
+import { writeRunEvidence } from "./run-evidence.ts";
+import { pruneArtifactRuns } from "./artifact-path.ts";
 
 export class EvalRunner {
   private readonly store: EvalStore;
@@ -87,6 +89,7 @@ export class EvalRunner {
   private readonly pollIntervalMs: number;
   private readonly recoveryStaleMs: number;
   private readonly artifactRoot: string;
+  private readonly artifactRetention: number;
   private readonly active = new Set<string>();
 
   constructor(options: RunnerOptions) {
@@ -101,6 +104,7 @@ export class EvalRunner {
     this.pollIntervalMs = options.pollIntervalMs ?? 1_000;
     this.recoveryStaleMs = options.recoveryStaleMs ?? 30 * 60_000;
     this.artifactRoot = options.artifactRoot ?? resolve(options.repoRoot, ".hearth", "eval-artifacts");
+    this.artifactRetention = options.artifactRetention ?? 200;
   }
 
   async collectEnvironment(judgeModel: string | null): Promise<ExperimentEnvironment> {
@@ -281,11 +285,16 @@ export class EvalRunner {
       needsReview,
       scored,
       passRate: scored === 0 ? null : round(passed / scored * 100),
+      passRateResolved: scored === 0 ? null : round(passed / scored * 100),
+      passRateAll: runs.length === 0 ? null : round(passed / runs.length * 100),
+      unresolvedCount: runs.length - scored,
       wilson95: wilsonInterval(passed, scored),
       avgScore: scores.length === 0 ? null : round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
       avgDurationMs: durations.length === 0 ? null : Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length),
       inputTokens: runMetrics.reduce((sum, metric) => sum + (metric?.inputTokens ?? 0), 0),
       outputTokens: runMetrics.reduce((sum, metric) => sum + (metric?.outputTokens ?? 0), 0),
+      cachedInputTokens: runMetrics.reduce((sum, metric) => sum + (metric?.cachedInputTokens ?? 0), 0),
+      reasoningTokens: runMetrics.reduce((sum, metric) => sum + (metric?.reasoningTokens ?? 0), 0),
       retries: runMetrics.reduce((sum, metric) => sum + (metric?.retryCount ?? 0), 0),
       approvals: runMetrics.reduce((sum, metric) => sum + (metric?.approvalCount ?? 0), 0),
       families: families.length > 0 ? families : emptyFamilySummaries(),
@@ -508,7 +517,7 @@ export class EvalRunner {
         continue;
       }
       try {
-        deterministic[criterion.id] = runGrader(grader, artifacts);
+        deterministic[criterion.id] = runGrader(grader, artifacts, resolveRunOutputDir(this.repoRoot, this.artifactRoot, run.outputDir));
       } catch (error) {
         deterministic[criterion.id] = { passed: false, reason: error instanceof Error ? error.message : String(error), evidence: [] };
       }
@@ -644,11 +653,23 @@ export class EvalRunner {
           ? "failed"
           : "completed"
       : "running";
-    return this.store.updateExperiment(experimentId, {
+    const updated = this.store.updateExperiment(experimentId, {
       status,
       summary,
       ...(terminal ? { finishedAt: experiment.finishedAt ?? this.now().toISOString() } : {})
     });
+    if (terminal && !experiment.finishedAt) {
+      try {
+        const removed = pruneArtifactRuns(this.artifactRoot, this.artifactRetention, experimentId);
+        if (removed > 0) this.store.appendEvent("experiment.artifacts-pruned", { experimentId, payload: { removed, keep: this.artifactRetention } });
+      } catch (error) {
+        this.store.appendEvent("experiment.artifacts-prune-error", {
+          experimentId,
+          payload: { error: error instanceof Error ? error.message : String(error) }
+        });
+      }
+    }
+    return updated;
   }
 
   async resumeInterruptedRuns(): Promise<RecoverySummary> {
@@ -774,7 +795,13 @@ export class EvalRunner {
       });
       const created = await this.client.createTask(this.buildTaskRequest(run, loaded));
       run.hearthTaskId = created.task.id;
-      this.store.updateRun(run.id, { status: "running", hearthTaskId: created.task.id, updatedAt: this.now().toISOString() });
+      const taskStartedAt = this.now().toISOString();
+      this.store.updateRun(run.id, {
+        status: "running",
+        hearthTaskId: created.task.id,
+        taskStartedAt: run.taskStartedAt ?? taskStartedAt,
+        updatedAt: taskStartedAt
+      });
       this.store.appendEvent("run.task-created", {
         experimentId: run.experimentId,
         runId: run.id,
@@ -788,6 +815,8 @@ export class EvalRunner {
 
   private async finishTask(run: ExperimentRunRecord, manifest: CaseManifest, taskId: string): Promise<void> {
     const wait = await this.waitForTask({ ...run, hearthTaskId: taskId }, manifest);
+    const taskFinishedAt = this.now().toISOString();
+    this.store.updateRun(run.id, { taskFinishedAt, updatedAt: taskFinishedAt });
     const trace = await this.captureTrace(run, taskId, wait).catch(() => null);
     this.store.updateRun(run.id, { status: "grading", updatedAt: this.now().toISOString() });
     this.store.appendEvent("run.grading", {
@@ -806,6 +835,7 @@ export class EvalRunner {
       }
     }
     this.store.setRunMetrics(run.id, metricsFromView(wait.view, cost));
+    const metrics = this.store.getRunMetrics(run.id) ?? { inputTokens: 0, outputTokens: 0, retryCount: 0, approvalCount: 0 };
     const finishedAt = this.now().toISOString();
     const runFailed = wait.status !== "completed";
     const status = runStatusFor(wait, graded, runFailed);
@@ -816,8 +846,37 @@ export class EvalRunner {
       reviewReasons: graded.outcome.reviewReasons,
       error: runError(wait, graded),
       finishedAt,
+      gradedAt: finishedAt,
       updatedAt: finishedAt
     });
+    try {
+      const evidence = writeRunEvidence({
+        repoRoot: this.repoRoot,
+        artifactRoot: this.artifactRoot,
+        experiment: this.store.getExperiment(run.experimentId),
+        run: this.store.getRun(run.id) ?? run,
+        manifest,
+        artifacts,
+        trace,
+        wait,
+        graderRecords: graded.graderRecords,
+        outcome: graded.outcome,
+        metrics,
+        cost,
+        generatedAt: finishedAt
+      });
+      this.store.appendEvent("run.evidence", {
+        experimentId: run.experimentId,
+        runId: run.id,
+        payload: { directory: evidence.directory, files: evidence.files }
+      });
+    } catch (error) {
+      this.store.appendEvent("run.evidence-error", {
+        experimentId: run.experimentId,
+        runId: run.id,
+        payload: { error: error instanceof Error ? error.message : String(error) }
+      });
+    }
     this.store.appendEvent("run.finished", {
       experimentId: run.experimentId,
       runId: run.id,
@@ -927,8 +986,13 @@ export class EvalRunner {
     const deterministic: Record<string, GraderOutcome> = {};
     const graderRecords: GraderResultRecord[] = [];
     const createdAt = this.now().toISOString();
+    const workspaceRoot = resolveRunOutputDir(this.repoRoot, this.artifactRoot, run.outputDir);
     const tokens = (wait.view?.runs ?? []).reduce(
-      (sum, item) => sum + (item.usage?.inputTokens ?? 0) + (item.usage?.outputTokens ?? 0),
+      (sum, item) => sum
+        + (item.usage?.inputTokens ?? 0)
+        + (item.usage?.outputTokens ?? 0)
+        + (item.usage?.cachedInputTokens ?? 0)
+        + (item.usage?.reasoningTokens ?? 0),
       0
     );
     const durationMs = run.startedAt ? Math.max(0, Date.parse(createdAt) - Date.parse(run.startedAt)) : null;
@@ -959,7 +1023,7 @@ export class EvalRunner {
         result = runTraceGrader(grader, trace, observed);
       } else {
         try {
-          result = runGrader(grader, artifacts);
+          result = runGrader(grader, artifacts, workspaceRoot);
         } catch (error) {
           result = { passed: false, reason: error instanceof Error ? error.message : String(error), evidence: [] };
         }

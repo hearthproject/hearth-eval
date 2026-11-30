@@ -310,6 +310,14 @@ export interface ExperimentRunRecord {
   reviewReasons: ReviewTriggerKind[];
   createdAt: string;
   updatedAt: string;
+  /** When the run entered the experiment queue. */
+  queuedAt?: string | null;
+  /** When the Hearth task was created/accepted by the executor. */
+  taskStartedAt?: string | null;
+  /** When the Hearth task reached a terminal state. */
+  taskFinishedAt?: string | null;
+  /** When deterministic/judge grading finished. */
+  gradedAt?: string | null;
 }
 
 export interface GraderResultRecord {
@@ -348,6 +356,9 @@ export interface FamilySummary {
   /** passed + failed; needs_review and blocked are excluded from the denominator. */
   scored: number;
   passRate: number | null;
+  passRateResolved: number | null;
+  passRateAll: number | null;
+  unresolvedCount: number;
   avgScore: number | null;
 }
 
@@ -361,12 +372,17 @@ export interface ExperimentSummary {
   /** passed + failed; the only valid denominator for passRate. */
   scored: number;
   passRate: number | null;
+  passRateResolved: number | null;
+  passRateAll: number | null;
+  unresolvedCount: number;
   /** Wilson 95% interval over scored runs. */
   wilson95: { lower: number; upper: number } | null;
   avgScore: number | null;
   avgDurationMs: number | null;
   inputTokens: number;
   outputTokens: number;
+  cachedInputTokens?: number;
+  reasoningTokens?: number;
   retries: number;
   approvals: number;
   families: FamilySummary[];
@@ -397,6 +413,9 @@ export interface VariantExperimentSummary {
   passed: number;
   scored: number;
   passRate: number | null;
+  passRateResolved: number | null;
+  passRateAll: number | null;
+  unresolvedCount: number;
   avgScore: number | null;
   totalUsd: number;
   avgDurationMs: number | null;

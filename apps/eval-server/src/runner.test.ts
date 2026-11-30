@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Fastify from "fastify";
@@ -9,6 +9,7 @@ import { HearthClient } from "./hearth-client.ts";
 import { HearthJudgeAdapter, type JudgeAdapter } from "./judge-adapter.ts";
 import { EvalRunner } from "./runner.ts";
 import { EvalStore } from "./store.ts";
+import { resolveRunOutputDir } from "./artifact-path.ts";
 
 const cleanup: Array<() => Promise<void> | void> = [];
 
@@ -58,8 +59,12 @@ describe("EvalRunner", () => {
     const run = store.listRuns(experiment.id)[0];
     expect(run?.status).toBe("passed");
     expect(run?.score).toBe(100);
+    expect(run?.queuedAt).toBeTruthy();
+    expect(run?.taskStartedAt).toBeTruthy();
+    expect(run?.taskFinishedAt).toBeTruthy();
+    expect(run?.gradedAt).toBeTruthy();
     if (adapter === "custom") {
-      expect(existsSync(join(root, ".hearth", "eval-artifacts"))).toBe(false);
+      expect(existsSync(join(root, ".hearth", "eval-artifacts"))).toBe(true);
       expect(client.getArtifacts).toHaveBeenCalledExactlyOnceWith({ taskId: "custom-task", outputDir: run?.outputDir });
       expect(judge.judge).toHaveBeenCalledExactlyOnceWith({
         taskId: "custom-task",
@@ -69,7 +74,15 @@ describe("EvalRunner", () => {
       });
     }
     expect(store.listGraderResults(run?.id ?? "").map((item) => item.source)).toEqual(["deterministic", "deterministic", "judge"]);
-    expect(store.getRunMetrics(run?.id ?? "")).toEqual({ inputTokens: 42, outputTokens: 7, retryCount: 0, approvalCount: 1 });
+    expect(store.getRunMetrics(run?.id ?? "")).toMatchObject({ inputTokens: 42, outputTokens: 7, retryCount: 0, approvalCount: 1 });
+    const evidenceDir = resolveRunOutputDir(root, join(root, ".hearth", "eval-artifacts"), run?.outputDir ?? "");
+    for (const file of ["manifest.json", "trace.json", "graders.json", "stdout.log", "stderr.log"]) {
+      expect(existsSync(join(evidenceDir, file))).toBe(true);
+    }
+    const manifest = JSON.parse(readFileSync(join(evidenceDir, "manifest.json"), "utf8")) as Record<string, unknown>;
+    expect((manifest.timings as Record<string, unknown>).taskStartedAt).toBeTruthy();
+    expect((manifest.timings as Record<string, unknown>).gradedAt).toBeTruthy();
+    expect(manifest.usage).toMatchObject({ inputTokens: 42, outputTokens: 7, cachedInputTokens: 0, reasoningTokens: 0 });
     expect(store.getExperiment(experiment.id)?.summary).toMatchObject({ totalRuns: 1, passed: 1, passRate: 100, avgScore: 100 });
     expect(store.getExperiment(experiment.id)?.summary?.metrics.find((metric) => metric.key === "task_success")).toMatchObject({ score: 100, sampleSize: 1 });
     expect(runner.metricsForRun(run?.id ?? "").find((metric) => metric.key === "arguments")?.score).toBe(100);

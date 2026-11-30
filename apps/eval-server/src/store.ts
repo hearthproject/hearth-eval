@@ -12,6 +12,9 @@ export interface StoredCase {
 export interface RunMetrics {
   inputTokens: number;
   outputTokens: number;
+  cachedInputTokens?: number;
+  cacheWriteInputTokens?: number;
+  reasoningTokens?: number;
   retryCount: number;
   approvalCount: number;
   /** Real USD from the OS pricing snapshot; null when unpriced. */

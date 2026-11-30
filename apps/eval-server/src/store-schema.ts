@@ -87,7 +87,11 @@ CREATE TABLE IF NOT EXISTS experiment_runs (
   retry_count INTEGER NOT NULL DEFAULT 0,
   approval_count INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  queued_at TEXT,
+  task_started_at TEXT,
+  task_finished_at TEXT,
+  graded_at TEXT
 );
 CREATE TABLE IF NOT EXISTS grader_results (
   id TEXT PRIMARY KEY,

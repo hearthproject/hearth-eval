@@ -32,6 +32,9 @@ export interface StoredCase {
 export interface RunMetrics {
   inputTokens: number;
   outputTokens: number;
+  cachedInputTokens?: number;
+  cacheWriteInputTokens?: number;
+  reasoningTokens?: number;
   retryCount: number;
   approvalCount: number;
   /** Real USD from the OS pricing snapshot; null when unpriced. */
@@ -64,6 +67,11 @@ export class EvalStoreBase {
     const columns = this.db.prepare("PRAGMA table_info(experiment_runs)").all() as DbRow[];
     if (!columns.some((column) => column.name === "primary_cause")) {
       this.db.exec("ALTER TABLE experiment_runs ADD COLUMN primary_cause TEXT");
+    }
+    for (const column of ["queued_at", "task_started_at", "task_finished_at", "graded_at"]) {
+      if (!columns.some((item) => item.name === column)) {
+        this.db.exec(`ALTER TABLE experiment_runs ADD COLUMN ${column} TEXT`);
+      }
     }
   }
 

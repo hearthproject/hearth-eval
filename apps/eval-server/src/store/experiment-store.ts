@@ -88,8 +88,8 @@ export class ExperimentStore extends ImportedStore {
 
   createRuns(runs: ExperimentRunRecord[]): void {
     const statement = this.db.prepare(
-      `INSERT INTO experiment_runs (id, experiment_id, case_key, case_version, case_content_hash, executor_id, repetition, status, hearth_task_id, output_dir, external_ref, attempt, started_at, finished_at, score, error, primary_cause, review_reasons_json, usage_json, retry_count, approval_count, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO experiment_runs (id, experiment_id, case_key, case_version, case_content_hash, executor_id, repetition, status, hearth_task_id, output_dir, external_ref, attempt, started_at, finished_at, score, error, primary_cause, review_reasons_json, usage_json, retry_count, approval_count, created_at, updated_at, queued_at, task_started_at, task_finished_at, graded_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     this.transaction(() => {
       for (const run of runs) {
@@ -97,7 +97,8 @@ export class ExperimentStore extends ImportedStore {
           run.id, run.experimentId, run.caseKey, run.caseVersion, run.caseContentHash,
           run.executorId, run.repetition, run.status, run.hearthTaskId, run.outputDir,
           run.externalRef, run.attempt, run.startedAt, run.finishedAt, run.score, run.error, run.primaryCause ?? null,
-          JSON.stringify(run.reviewReasons), null, 0, 0, run.createdAt, run.updatedAt
+          JSON.stringify(run.reviewReasons), null, 0, 0, run.createdAt, run.updatedAt,
+          run.queuedAt ?? run.createdAt, run.taskStartedAt ?? null, run.taskFinishedAt ?? null, run.gradedAt ?? null
         );
       }
     });
@@ -113,7 +114,11 @@ export class ExperimentStore extends ImportedStore {
       score: "score",
       error: "error",
       primaryCause: "primary_cause",
-      updatedAt: "updated_at"
+      updatedAt: "updated_at",
+      queuedAt: "queued_at",
+      taskStartedAt: "task_started_at",
+      taskFinishedAt: "task_finished_at",
+      gradedAt: "graded_at"
     };
     for (const [key, column] of Object.entries(columns)) {
       if (!(key in patch)) continue;
@@ -132,6 +137,9 @@ export class ExperimentStore extends ImportedStore {
       inputTokens: metrics.inputTokens,
       outputTokens: metrics.outputTokens
     };
+    if (metrics.cachedInputTokens !== undefined) usage.cachedInputTokens = metrics.cachedInputTokens;
+    if (metrics.cacheWriteInputTokens !== undefined) usage.cacheWriteInputTokens = metrics.cacheWriteInputTokens;
+    if (metrics.reasoningTokens !== undefined) usage.reasoningTokens = metrics.reasoningTokens;
     if (metrics.costUsd !== undefined && metrics.costUsd !== null) usage.costUsd = metrics.costUsd;
     if (metrics.pricingSnapshotId !== undefined && metrics.pricingSnapshotId !== null) usage.pricingSnapshotId = metrics.pricingSnapshotId;
     if (metrics.costBreakdown !== undefined && metrics.costBreakdown !== null) usage.costBreakdown = metrics.costBreakdown;
@@ -159,6 +167,9 @@ export class ExperimentStore extends ImportedStore {
     const usage = row.usage_json == null ? {} : JSON.parse(String(row.usage_json)) as {
       inputTokens?: number;
       outputTokens?: number;
+      cachedInputTokens?: number;
+      cacheWriteInputTokens?: number;
+      reasoningTokens?: number;
       costUsd?: number | null;
       pricingSnapshotId?: string | null;
       costBreakdown?: Record<string, unknown> | null;
@@ -166,6 +177,9 @@ export class ExperimentStore extends ImportedStore {
     const result: RunMetrics = {
       inputTokens: Number(usage.inputTokens ?? 0),
       outputTokens: Number(usage.outputTokens ?? 0),
+      cachedInputTokens: Number(usage.cachedInputTokens ?? 0),
+      cacheWriteInputTokens: Number(usage.cacheWriteInputTokens ?? 0),
+      reasoningTokens: Number(usage.reasoningTokens ?? 0),
       retryCount: Number(row.retry_count ?? 0),
       approvalCount: Number(row.approval_count ?? 0)
     };

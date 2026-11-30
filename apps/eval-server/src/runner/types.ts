@@ -16,6 +16,8 @@ export interface RunnerOptions {
   pollIntervalMs?: number;
   recoveryStaleMs?: number;
   artifactRoot?: string;
+  /** Number of run evidence directories kept after an experiment finishes. */
+  artifactRetention?: number;
 }
 
 export interface TaskWaitResult {

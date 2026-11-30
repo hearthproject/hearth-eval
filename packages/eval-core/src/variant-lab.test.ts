@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { compareVariants, type PairedRun } from "./variant-lab.ts";
+
+function run(status: NonNullable<PairedRun["status"]>, pass: boolean, index: number): PairedRun {
+  return {
+    caseKey: `case-${index}`,
+    repetition: 0,
+    passed: pass,
+    score: pass ? 100 : 0,
+    costUsd: 0.1,
+    durationMs: 1000,
+    status
+  };
+}
+
+describe("variant lab pass rate", () => {
+  it("keeps blocked and needs_review out of the resolved denominator", () => {
+    const runs: PairedRun[] = [
+      run("passed", true, 1),
+      run("passed", true, 2),
+      run("passed", true, 3),
+      run("failed", false, 4),
+      run("error", false, 5),
+      run("blocked", false, 6),
+      run("blocked", false, 7),
+      run("blocked", false, 8),
+      run("needs_review", false, 9),
+      run("waiting", false, 10)
+    ];
+    const comparison = compareVariants({
+      leftVariantId: "ledger-off",
+      rightVariantId: "baseline",
+      leftRuns: runs,
+      rightRuns: runs
+    });
+    expect(comparison.left.scored).toBe(5);
+    expect(comparison.left.passed).toBe(3);
+    expect(comparison.left.passRate).toBe(60);
+    expect(comparison.left.passRateResolved).toBe(60);
+    expect(comparison.left.passRateAll).toBe(30);
+    expect(comparison.left.unresolvedCount).toBe(5);
+    expect(comparison.left.wilson95).not.toBeNull();
+  });
+
+  it("treats runs without a status as resolved, preserving legacy callers", () => {
+    const runs: PairedRun[] = [
+      { caseKey: "a", repetition: 0, passed: true, score: 100, costUsd: null, durationMs: null },
+      { caseKey: "b", repetition: 0, passed: false, score: 0, costUsd: null, durationMs: null }
+    ];
+    const comparison = compareVariants({ leftVariantId: "a", rightVariantId: "b", leftRuns: runs, rightRuns: runs });
+    expect(comparison.left.passRate).toBe(50);
+    expect(comparison.left.unresolvedCount).toBe(0);
+  });
+});

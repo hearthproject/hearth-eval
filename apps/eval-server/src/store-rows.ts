@@ -56,7 +56,11 @@ export function rowToRun(row: DbRow): ExperimentRunRecord {
     primaryCause: row.primary_cause == null ? null : String(row.primary_cause) as NonNullable<ExperimentRunRecord["primaryCause"]>,
     reviewReasons: JSON.parse(String(row.review_reasons_json)) as ExperimentRunRecord["reviewReasons"],
     createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at)
+    updatedAt: String(row.updated_at),
+    queuedAt: row.queued_at == null ? null : String(row.queued_at),
+    taskStartedAt: row.task_started_at == null ? null : String(row.task_started_at),
+    taskFinishedAt: row.task_finished_at == null ? null : String(row.task_finished_at),
+    gradedAt: row.graded_at == null ? null : String(row.graded_at)
   };
 }
 
