@@ -23,6 +23,9 @@ jobs:
       - run: npm test
       - run: npm run test:web
       - run: npm run typecheck
+      - run: npx tsx packages/eval-cli/src/index.ts validate --repo . --json
       - run: npm run eval:holdout:check
+      - run: npm run coverage
+      - run: npm run audit:artifacts
       - run: npm run build
       - run: npm run docs:build

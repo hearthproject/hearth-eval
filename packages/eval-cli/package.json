@@ -1,0 +1,16 @@
+{
+  "name": "@hearth/eval-cli",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Hearth Eval CLI: validate catalog, run fixture, summarize reports.",
+  "bin": {
+    "hearth-eval": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@hearth/eval-core": "0.1.0"
+  }
+}

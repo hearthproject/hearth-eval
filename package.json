@@ -32,7 +32,9 @@
     "check": "npm run lint && npm run knip && npm run typecheck && npm run eval:holdout:check && npm test && npm run test:web && npm run build",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "eval:cli": "tsx packages/eval-cli/src/index.ts",
+    "audit:artifacts": "node scripts/artifact-audit.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
