@@ -32,7 +32,7 @@
 - `npm run pack:check` 校验 CLI tarball/bin/src；`npm run audit:artifacts` 检查必需文档、页面与脚本。
 - CI 覆盖 lint、knip、单测、前端测试、类型检查、catalog 校验、holdout 检查、覆盖率、fixture 导入、校准报告、打包、构建与文档站。
 - `SECURITY.md`、`CONTRIBUTING.md` 与 leaderboard submission schema。
-- 全量单测 55 个测试文件 / 303 个测试通过；前端渲染测试单独运行。
+- 全量单测 55 个测试文件 / 304 个测试通过；前端渲染测试单独运行。
 
 
 

@@ -92,6 +92,69 @@ describe("EvalRunner", () => {
     expect(store.listEvents({ experimentId: experiment.id }).map((event) => event.type)).toContain("run.finished");
   });
 
+  it("retains ten consecutive evidence directories with timings and token fields", async () => {
+    const root = mkdtempSync(join(tmpdir(), "hearth-eval-evidence10-"));
+    const client = fakeAgent(root);
+    const judge = fakeJudge();
+    const store = new EvalStore(":memory:");
+    cleanup.push(() => store.close());
+    const loaded = loadCaseCatalog(root, "eval/cases");
+    expect(loaded.issues).toEqual([]);
+    const catalog = new Map(loaded.cases.map((item) => [item.manifest.id, item]));
+    store.syncCases(loaded.cases);
+    const runner = new EvalRunner({
+      store,
+      client,
+      judge,
+      repoRoot: root,
+      catalog,
+      evalVersion: "test",
+      pollIntervalMs: 5
+    });
+    const environment = await runner.collectEnvironment("judge-model");
+    const experimentIds: string[] = [];
+    for (let batch = 0; batch < 2; batch += 1) {
+      const experiment = runner.createExperiment({
+        name: `evidence-10-${batch + 1}`,
+        caseIds: ["TEST01"],
+        executorIds: ["codex"],
+        repetitions: 5,
+        runMode: "offline",
+        autoJudge: true,
+        autoRetry: true,
+        maxConcurrency: 1
+      }, environment);
+      runner.start(experiment.id);
+      const finished = await waitFor(() => store.getExperiment(experiment.id)?.status === "completed", 60_000);
+      expect(finished).toBe(true);
+      experimentIds.push(experiment.id);
+    }
+    const runs = experimentIds.flatMap((id) => store.listRuns(id));
+    expect(runs).toHaveLength(10);
+    const artifactRoot = join(root, ".hearth", "eval-artifacts");
+    for (const run of runs) {
+      expect(run.outputDir).toBeTruthy();
+      expect(run.queuedAt).toBeTruthy();
+      expect(run.taskStartedAt).toBeTruthy();
+      expect(run.taskFinishedAt).toBeTruthy();
+      expect(run.gradedAt).toBeTruthy();
+      const evidenceDir = resolveRunOutputDir(root, artifactRoot, run.outputDir ?? "");
+      for (const file of ["manifest.json", "trace.json", "graders.json", "stdout.log", "stderr.log"]) {
+        expect(existsSync(join(evidenceDir, file)), `${run.id}/${file}`).toBe(true);
+      }
+      const manifest = JSON.parse(readFileSync(join(evidenceDir, "manifest.json"), "utf8")) as {
+        usage: Record<string, number>;
+        timings: Record<string, unknown>;
+        cost: { usd: number | null };
+      };
+      expect(manifest.usage).toMatchObject({ inputTokens: 42, outputTokens: 7, cachedInputTokens: 0, reasoningTokens: 0 });
+      expect(manifest.timings.taskStartedAt).toBeTruthy();
+      expect(manifest.timings.taskFinishedAt).toBeTruthy();
+      expect(manifest.timings.gradedAt).toBeTruthy();
+      expect(manifest.cost).toHaveProperty("usd");
+    }
+  }, 90_000);
+
   it("keeps sampled runs in the human review queue", async () => {
     const root = mkdtempSync(join(tmpdir(), "hearth-eval-review-"));
     const workspace = await fixture(root, { sampleRate: 1 });

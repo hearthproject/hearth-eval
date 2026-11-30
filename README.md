@@ -568,7 +568,7 @@ npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcil
 在当前分支执行（`Node >= 22.13`）：
 
 ```bash
-npm test                    # 55 个测试文件 / 303 个测试全部通过
+npm test                    # 55 个测试文件 / 304 个测试全部通过
 npm run test:web            # 3 个前端渲染测试文件 / 3 个测试全部通过
 npm run typecheck
 npm run typecheck:scenarios

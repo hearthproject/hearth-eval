@@ -18,7 +18,7 @@ npm run audit:artifacts
 npm run docs:build
 ```
 
-当前全量单测为 55 个测试文件 / 303 个测试；`npm run test:web` 为 3 个前端渲染测试文件 / 3 个测试。
+当前全量单测为 55 个测试文件 / 304 个测试；`npm run test:web` 为 3 个前端渲染测试文件 / 3 个测试。
 
 ## 新增 case
 
