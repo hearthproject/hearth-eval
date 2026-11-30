@@ -14,6 +14,7 @@ import {
   Menu,
   Settings2,
   TestTube2,
+  Trophy,
   X
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { to: "/imported-evaluations", label: "外部 Agent 评测", icon: GitCompareArrows },
   { to: "/experiments", label: "实验", icon: FlaskConical },
   { to: "/benchmarks", label: "Benchmark", icon: BarChart3 },
+  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
   { to: "/scenarios", label: "场景测试", icon: TestTube2 },
   { to: "/diagnosis", label: "诊断 Agent", icon: Activity },
   { to: "/acceptance", label: "交付验收", icon: Handshake },
@@ -45,6 +47,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/experiments\/[^/]+$/, "实验详情"],
   [/^\/experiments$/, "实验"],
   [/^\/benchmarks$/, "公开 Benchmark"],
+  [/^\/leaderboard$/, "Leaderboard"],
   [/^\/benchmarks\/compare$/, "Benchmark 对比"],
   [/^\/benchmarks\/[^/]+$/, "Benchmark 详情"],
   [/^\/scenarios$/, "场景测试"],
