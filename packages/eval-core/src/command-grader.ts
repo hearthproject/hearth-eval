@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { isAbsolute, resolve } from "node:path";
+import { realpathSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { CommandExecutor, GraderOutcome } from "./graders.ts";
 
 /**
@@ -7,13 +8,14 @@ import type { CommandExecutor, GraderOutcome } from "./graders.ts";
  * browser bundle never pulls `node:child_process` or `node:path`.
  */
 export const executeCommandGrader: CommandExecutor = (config, workspaceRoot) => {
-  const cwd = config.cwd ? resolve(workspaceRoot, config.cwd) : resolve(workspaceRoot);
-  const relative = cwd.slice(resolve(workspaceRoot).length);
-  if (relative.startsWith("..") || isAbsolute(relative)) {
+  const root = canonical(resolve(workspaceRoot));
+  const target = config.cwd ? resolve(root, config.cwd) : root;
+  const relativePath = relative(root, canonical(target));
+  if (relativePath === ".." || relativePath.startsWith(`..${sep}`) || isAbsolute(relativePath)) {
     return fail(`command grader cwd 越界：${config.cwd}`);
   }
   const result = spawnSync(config.command, {
-    cwd,
+    cwd: target,
     shell: true,
     encoding: "utf8",
     timeout: 120_000,
@@ -40,6 +42,15 @@ export const executeCommandGrader: CommandExecutor = (config, workspaceRoot) => 
 };
 
 export type { CommandExecutor };
+
+function canonical(path: string): string {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    // Non-existent working directories fail at spawn with a clearer message.
+    return path;
+  }
+}
 
 function pass(reason: string, evidence: string[]): GraderOutcome {
   return { passed: true, reason, evidence };
