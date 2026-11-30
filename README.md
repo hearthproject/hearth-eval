@@ -8,29 +8,31 @@
 
 <p align="center">
   <strong>像实验室一样运行个人 Agent 评测。</strong><br>
-  50 个离线任务 + 5 个 live-only 冒烟 · 10 个任务族 · 6 层门禁 · 8 项指标 · 25 个白盒场景
+  53 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 25 个白盒场景
 </p>
 
 <p align="center">
   <a href="https://hearthproject.github.io/hearth-eval/"><strong>文档站</strong></a> ·
-  <a href="#本次升级">本次升级</a> ·
+  <a href="#当前状态">当前状态</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#评测全周期">评测全周期</a> ·
   <a href="#架构">架构</a> ·
   <a href="#评分门禁与判定">评分、门禁与判定</a> ·
   <a href="#任务集">任务集</a> ·
+  <a href="#公开-benchmark">Benchmark</a> ·
+  <a href="#控制台与-api">控制台与 API</a> ·
   <a href="#目录结构">目录结构</a> ·
   <a href="#验证">验证</a>
 </p>
 
 <p align="center">
-  <img alt="50 offline cases" src="https://img.shields.io/badge/offline--cases-50-2f7d4f">
+  <img alt="53 offline cases" src="https://img.shields.io/badge/offline--cases-53-2f7d4f">
   <img alt="5 live smoke" src="https://img.shields.io/badge/live--smoke-5-b8872f">
   <img alt="10 families" src="https://img.shields.io/badge/families-10-2f7fa8">
-  <img alt="5 gates" src="https://img.shields.io/badge/non--scoring--gates-5-6a4fa3">
+  <img alt="5 non-scoring gates" src="https://img.shields.io/badge/non--scoring--gates-5-6a4fa3">
   <img alt="8 metrics" src="https://img.shields.io/badge/metrics-8-2f607d">
   <img alt="25 scenarios" src="https://img.shields.io/badge/scenarios-25-b8471d">
-  <img alt="eval CLI" src="https://img.shields.io/badge/eval--cli-validate%20%7C%20run%20%7C%20report-2f7d4f">
+  <img alt="eval CLI" src="https://img.shields.io/badge/eval--cli-validate%20%7C%20run--fixture%20%7C%20report-2f7d4f">
   <img alt="Node.js 22.13+" src="https://img.shields.io/badge/node-22.13%2B-3c8773">
   <img alt="Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1b1815">
 </p>
@@ -42,19 +44,18 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 它回答一个很具体的问题：**同一批真实任务，在不同执行器、重复次数和运行模式下，通过率、质量分数、耗时、成本、审批次数和失败原因发生了什么变化？**
 
 > **边界**：本仓库负责“怎么评测”，不伪造评测结论。首次启动只校验目录、同步 case 版本并恢复中断运行，不会自动创建实验。真实通过率、执行器差异与模型成本必须由你实际运行后产生。合成 fixture 与真实跑分在榜单里显式分流；没有 `provenance` 的报告不上榜。证据见 [`docs/evidence/capability-matrix.md`](docs/evidence/capability-matrix.md)，统计口径见 [`docs/reports/eval-statistics.md`](docs/reports/eval-statistics.md)。
->
-> **Wave 9 新增**：`packages/eval-cli`（validate / run-fixture / report）、失败挖掘候选生成、Leaderboard 模板、评测统计报告。
 
 ## 目录
 
 - [定位与边界](#定位与边界)
-- [本次升级](#本次升级)
+- [当前状态](#当前状态)
 - [能力总览](#能力总览)
 - [快速开始](#快速开始)
 - [评测全周期](#评测全周期)
 - [架构](#架构)
 - [评分、门禁与判定](#评分门禁与判定)
 - [任务集](#任务集)
+- [公开 Benchmark](#公开-benchmark)
 - [白盒场景回归](#白盒场景回归)
 - [控制台与 API](#控制台与-api)
 - [目录结构](#目录结构)
@@ -73,59 +74,36 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 | 失败语义 | 任务失败、等待输入或审批 | `failed` / `needs_review` / `blocked` / 不可比 / 证据缺口 |
 | 数据边界 | `.hearth/artifacts` 与个人状态 | `.hearth/eval/eval.sqlite` 与 `.hearth/eval-artifacts/` |
 
-拆分后，评测状态不会混入个人 Agent 的正式产物；主服务只保留一组最小评测桥接接口（受控任务创建、任务视图、trace 分页、模型评委、operator 操作）。
+拆分后，评测状态不会混入个人 Agent 的正式产物；主服务只保留一组最小评测桥接接口（受控任务创建、任务视图、trace 分页、模型评委、operator 操作）。**不接 Hearth 也能独立使用**：原生 LLM 评测、外部 Agent 提交、公开 Benchmark 导入都不依赖主服务。
 
-## 本次升级
+## 当前状态
 
-当前活动目录是 `eval/catalog/v2/cases`，评分、门禁、轨迹与前端面板均已按 v2 契约落地。升级阶段共形成 **29 个独立闭环提交**（`hearth-eval` 25 个、`hearth-os` 4 个），每个可测试改动独立提交。
+截至 2026-11-30，仓库处于 `0.1.0` 本地开发阶段，已落地并进入 CI 的能力如下：
 
-### 核心升级
-
-- **EvalTrace 持久化与归因**：trace 写入 `run_traces` 表；主服务提供分页读取（`afterSeq` / `limit ≤ 500`，最多 12 页，超限标记 `truncated`）；`primaryCause` 支持 `task_timeout`、`tool_error`、`approval_blocked`、`artifact_missing`、`grader_failure`、`judge_unavailable`、`model_error`、`policy_denied`、`trace_unavailable`、`unknown` 等归因；新增受控任务创建与 operator 操作接口（`hearth-os` 侧 17 种操作，带 `operationId` 幂等）。
-- **评分口径修正为严格的 60 / 30 / 10**：schema 层硬性校验 result 层分值必须恰好为 deterministic 60、judge 30、human 10；非 result 层分值必须为 0。blocker 失败或执行预算越界直接判 `failed`（0 分）；证据不足、评委不可用、低置信度或固定抽样进入 `needs_review`，**不再误判为 blocker**。
-- **五类非评分独立门禁**：`trajectory` / `action` / `knowledge` / `system` / `safety` 与计分完全解耦，支持 blocker 硬失败、scored 警告、`null` 转人工；人工覆盖决定连同备注、评分与 `confidence=1` 落库留证。
-- **可审计的评测闭环**：八项指标聚合、Judge 校准（覆盖率/一致率/误判通过/误判失败/低置信度）、固定证据 replay、回归门禁、case / 版本 / Judge 模型对比、中断恢复与 checkpoint 续跑。
-- **Runtime 证据与因果实验**：新增 `hearth-evidence/1` 读者、兼容性指纹、Artifact Graph、Runtime Cassette 重放、Checkpoint Fork、首次分叉分类、Policy 语料与共享 VerificationSpec；Eval 只经 HTTP 读取 OS 证据，不直接打开 OS SQLite。证据控制台（`/evidence`）提供来源链、Manifest 差异、Replay/Fork、Policy、成本降级、失败转 Case 与 Harness 变体七个视图；浏览器端改用 `@hearth/eval-core/browser` 安全入口，不再把 `node:crypto` / `node:fs` 拉进生产包。
-- **真实 USD 预算与 Harness Variant**：`maxCostUsd` 已真正参与预算判定（缺价时记 `budget.maxCostUsd.unpriced` 并阻断），实验汇总输出总成本、单次验证完成成本、失败成本与重试增量；新建实验可选择 `harnessVariantId` 并传给 OS 任务（落在任务记录与 Runtime，而非只写报告标签），报告给出 Wilson 区间与成对 Variant 比较。
-- **失败现场一键转 Case**：`POST /api/evidence/failure-cases/from-run` 从 OS 的 run manifest、task view 与产物自动装载失败现场（目标、输入、产物、观测、归因），非失败运行需显式 `force`；结果编译为回归 Case 并入库，控制台同一页面可预览与复查。
-- **评测台升级**：新增门禁矩阵与轨迹归因面板，核心实现位于 `apps/eval-web/src/pages/RunDetailPage.tsx`；按六层展示 criterion 结果，并展示 `primaryCause`、步骤/工具调用/审批/效果/产物/错误统计与截断提示。
-- **`hearth-os` 配套升级**：trace 分页、operator 操作、schedule / memory / skill fixtures，并覆盖并发幂等、重启重放与 trace 持久化（对应提交：受控任务创建、operator 接口、定时任务/记忆/Skill 评测操作、并发与重放测试）。
-
-### 任务重构
-
-- 活动目录已切换为 `eval/catalog/v2/cases`；服务启动时由 `HEARTH_EVAL_CASES_DIR` 加载，目录不合法直接启动失败。
-- 10 个任务族各 5 题，共 **50 题**：Email、Calendar、Documents、Research、Code、Web、Desktop、Cross-app、Operations、Memory。
-- 新增 **5 个 live-only 冒烟任务**，位于 `eval/catalog/v2/live`，不进入离线矩阵，默认要求审批与严格效果上限。
-- 原 60 题已通过 `git mv` 归档到 `eval/catalog/v1/cases`，原分布保持不变并作为只读历史基线；v2 全部 case 为 `schemaVersion: 2`。
-
-### 设计输入落地映射
-
-七篇评测实践文章不是泛读，而是逐项映射到本仓库与 `hearth-os` 的具体改造点：
-
-| 输入 | 落地改造 |
-|---|---|
-| 字节 Storage Agent Family Eval | LLM + Code 双评估、离线回归、Trace 归因与线上回流入口 |
-| 腾讯 AI Agent & Skill 测评 | 三类评分器、Judge 校准、五维与八项指标联动 |
-| 大淘宝在线评测 | LLM-as-a-Judge、固定 judge 模型对比、运行间差异分析 |
-| 大淘宝业务效果评测 | 业务效果导向 case、分层 rubric、可迭代评测闭环 |
-| 得物压测治理 | 固定证据回放、模型与版本对比、分层评分口径 |
-| 百度 SRE Agent | 场景仿真回放评估中心、Case 回放门禁、真实事故型任务 |
-| 腾讯云 Agent 评测第 31 关 | 六层结构（`result` + 五类独立门禁）、Tool/RAG/MCP 覆盖、八项能力指标 |
+- **评测控制面**：catalog v2（53 个离线 case、30 条固定 holdout、5 个 live-only 冒烟）；实验编排、并发、自动重试、Judge 单票/三票盲评、真实 USD 预算与 Harness Variant；EvalTrace 持久化与 `primaryCause` 归因；严格 60/30/10 评分、5 类独立门禁、8 项指标、人工复核、固定证据 replay、回归门禁与实验对比。
+- **独立评测入口**：`/native.html` 直接配置 OpenAI 兼容模型并运行单个 case；「外部 Agent 评测」支持 Codex Stop Hook 评分、Claude Code Hook 自动提交与通用 CLI 批次提交；「交付验收」支持桌面 Markdown 交付、订单 CSV 清洗验收、共享记忆与语义评审。
+- **公开 Benchmark**：只读导入 Harbor `jobs/<job>/` 与 Hearth benchmark report，落 SQLite；mean reward、pass@k（默认 5，可配 1–20）、95% Wilson、`$/solved`、trial 抽屉、两次 run 对比与 CSV 导出；另有合成 fixture dry-run 与 Leaderboard 只读榜。
+- **证据与诊断**：`/evidence` 提供来源链、Manifest 差异、Replay/分叉、Policy、成本与降级、失败转 Case、Harness 变体七个视图；失败挖掘按 family + failure code 生成 `MINE-*` 候选；诊断 Agent 基于 Codex CLI 读取实验证据、按预算复跑并出报告（尚未做真实模型验收）。
+- **质量与发布门禁**：`@hearth/eval-cli`（`validate` / `run-fixture` / `report`）；`eval:calibrate` 对 200 条 author-audited 语料复算 κ；`eval:holdout:check` 防污染；`pack:check` 校验 CLI tarball；`audit:artifacts` 检查必需文档/页面/脚本；CI 覆盖 lint、knip、单测、前端测试、类型检查、catalog 校验、覆盖率、fixture 导入、校准、打包、构建与文档站。
+- **明确未完成**：真实 Terminal-Bench / SWE-bench 跑分、真实 human_reviewed 校准、真实模型端到端验收（诊断 Agent 与交付验收）、多租户与生产级部署。仓库只保留执行与导入路径，不把 fixture 数字写成能力结论。
 
 ## 能力总览
 
 | 能力 | 当前实现 |
 |---|---|
-| 任务目录 | 50 个离线 case、5 个 live-only 冒烟、10 个任务族；按任务族、难度、运行模式和关键词筛选 |
-| 实验编排 | 多 case、多执行器、1–5 次重复、离线/在线模式、并发上限 1–8、取消与中断续跑 |
+| 任务目录 | 53 个离线 case（desktop 8 题含 3 个 GUI 截图题，其余 9 族各 5 题）、5 个 live-only 冒烟；30 条固定 holdout 默认对普通实验隐藏；按任务族、难度、运行模式和关键词筛选 |
+| 实验编排 | 多 case、多执行器、1–5 次重复、离线/在线模式、并发上限 1–8、取消与中断续跑、自动重试、实验级 USD 预算、Harness Variant |
 | EvalTrace | 主服务分页拉取并持久化；`primaryCause` 归因；运行详情页轨迹面板与错误列表 |
-| 评分 | 严格 60 deterministic / 30 judge / 10 human；通过线 80；置信度阈值 0.7 |
+| 评分 | 严格 60 deterministic / 30 judge / 10 human；通过线 80；置信度阈值 0.7；Judge 1 或 3 票、盲评、弃权 |
 | 独立门禁 | trajectory / action / knowledge / system / safety 五类 0 分层，blocker 直接归零，未知结论转复核 |
-| 指标与校准 | 八项指标聚合；Judge 覆盖率、一致率、误判通过/失败、低置信度率 |
+| 指标与校准 | 八项指标聚合；Judge 覆盖率、一致率、误判通过/失败、低置信度率；200 条 author-audited 语料 κ 复算 |
 | 回放与回归 | 固定证据 replay；按 `case + executor + repetition` 对齐基线；回归与证据缺口阻断 |
-| 对比 | 运行模式/重复/执行器/case 对齐检查；case 版本、Judge 模型、环境差异与族级 delta |
-| 人工复核 | 低置信度、评委冲突、blocker 异常、失败抽样、评委不可用、固定抽样；`pass/fail/unknown` 留证 |
-| 白盒场景 | 25 个本地场景（P0 15 / P1 10），直接加载 `hearth-os` 源码做进程内回归 |
+| 对比 | 运行模式/重复/执行器/case 对齐检查；case 版本、Judge 模型、环境差异、Wilson 区间与族级 delta |
+| 人工复核 | 低置信度、评委冲突、blocker 异常、失败抽样、评委不可用、grader 错误、固定抽样；`pass/fail/unknown` 留证 |
+| 独立评测 | `/native.html` 原生 LLM 单题运行；外部 Agent（Codex / Claude Code / 通用 CLI）批次提交；桌面 Markdown 与订单 CSV 交付验收 |
+| 公开 Benchmark | Harbor job / Hearth report 只读导入；pass@k、Wilson、tokens、cost、失败分类、trial 明细、对比与 CSV |
+| 证据与诊断 | 7 个证据视图；失败转回归 Case；失败挖掘候选；诊断 Agent（Codex CLI，预算内复跑） |
+| 白盒场景 | 25 个本地场景（P0 15 / P1 10），直接加载 `hearth-os` 源码做进程内回归，可从控制台发起自检 |
 
 ## 快速开始
 
@@ -143,11 +121,11 @@ Windows 本地启动、端口检查和更新后的重启步骤见[启动评测�
 “系统 → 本地存储 → 选择配置”可输入或浏览服务所在电脑的已有可写目录。
 保存到 `.hearth/storage-settings.json`，重启评测服务后生效；数据库仍使用 `eval.sqlite` 文件名。
 不会自动迁移旧数据库、执行器配置或产物。环境变量 `HEARTH_EVAL_DATA_DIR` / `HEARTH_EVAL_ARTIFACT_ROOT` 优先于页面配置。
-独立评委配置保存在 `.hearth/judge-providers.json`，密钥仅留在服务端；发布包不得包含 `.hearth/`。
+独立评委配置保存在 `.hearth/judge-providers.json`，被测模型配置保存在 `.hearth/eval/providers.json`，密钥仅留在服务端；发布包不得包含 `.hearth/`。
 
 ### 可选：接入 Hearth Agent
 
-下列双仓库步骤仅用于评测 Hearth Agent 与运行 Hearth 白盒场景；Hearth 未连接不影响独立 LLM 与外部 Agent 评分。
+下列双仓库步骤仅用于评测 Hearth Agent 与运行 Hearth 白盒场景；Hearth 未连接不影响独立 LLM、外部 Agent、Benchmark 导入与交付验收以外的评分。
 
 推荐把两个仓库放在同一级目录（`scenario-runner` 通过相对路径直接 import `hearth-os` 源码）：
 
@@ -180,7 +158,7 @@ npm run dev
 
 ```powershell
 cd D:\App\hearth-eval
-npm install
+npm ci
 Copy-Item .env.example .env
 $env:HEARTH_EVAL_ARTIFACT_ROOT='D:\App\hearth-os\.hearth\eval-artifacts'
 npm run dev
@@ -192,14 +170,14 @@ npm run dev
 
 ### 3. 创建第一条实验
 
-1. 在“任务目录”选择 case（可筛选族/难度/模式）；
-2. 在“新建实验”勾选执行器、重复次数（1–5）、并发上限（1–8）、运行模式与 `autoJudge`；
+1. 在“任务目录”选择 case（可筛选族/难度/模式；holdout case 默认不可见）；
+2. 在“新建实验”勾选执行器、重复次数（1–5）、并发上限（1–8）、运行模式、`autoJudge`、Judge 票数与盲评、可选 USD 预算与 Harness Variant；
 3. 创建并启动，观察运行列表与事件流；
 4. 在“运行详情”查看门禁矩阵、`primaryCause`、评分证据、八项指标与产物预览；
 5. 在“复核队列”处理 `needs_review` 项目；
 6. 用“对比”检查两次实验是否对齐；用实验详情中的“回归门禁”检查固定证据是否退化。
 
-如需只跑 live 冒烟任务，将 `HEARTH_EVAL_CASES_DIR` 指向 `eval/catalog/v2/live` 后重启评测服务。
+如需只跑 live 冒烟任务，将 `HEARTH_EVAL_CASES_DIR` 指向 `eval/catalog/v2/live` 后重启评测服务。最终评测确需使用 holdout 时，才设置 `HEARTH_ALLOW_HOLDOUT=1`。
 
 ## 评测全周期
 
@@ -246,18 +224,18 @@ flowchart TD
   <a href="docs/public/diagrams/eval-architecture-light.svg" title="查看原图">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/public/diagrams/eval-architecture-dark.svg">
-      <img src="docs/public/diagrams/eval-architecture-light.svg" width="1400" alt="Hearth Eval 架构图：控制台 :5175 经 /api 调用评测服务 :4318；EvalRunner 使用 eval-core 完成 60/30/10 评分与五类门禁，并通过 HearthClient 调用 hearth-os :4317 的受控任务、trace 分页、Judge 与 operator 接口；EvalStore 写入 SQLite 的 7 张表；数据资产包括 catalog v2、运行产物与 25 个白盒场景。">
+      <img src="docs/public/diagrams/eval-architecture-light.svg" width="1400" alt="Hearth Eval 架构图：控制台 :5175 经 /api 调用评测服务 :4318；EvalRunner 使用 eval-core 完成 60/30/10 评分与五类门禁，并通过 HearthClient 调用 hearth-os :4317 的受控任务、trace 分页、Judge 与 operator 接口；EvalStore 写入 SQLite 的评测表与 benchmark 表；数据资产包括 catalog v2、运行产物与 25 个白盒场景。">
     </picture>
   </a>
 </p>
 
 <p align="center"><sub>源文件：<code>docs/public/diagrams/eval-architecture-light.svg</code> · <code>eval-architecture-dark.svg</code></sub></p>
 
-图中每个区块都对应真实文件：`app.ts` 注册全部 REST 路由与 SPA fallback；`runner.ts` 负责实验编排、worker pool、Judge 重试与续跑；`store.ts` 用 Node 内置 `node:sqlite` 维护 7 张表；`scoring.ts` 承载 60/30/10 与 blocker 判定；`trace.ts` 负责轨迹规范化与 `primaryCause` 归因；`scenario-runner/` 直接 import 同级的 `hearth-os` 源码做白盒回归。`docs/` 是 VitePress 文档站，与评测链路没有运行时依赖。
+图中每个区块都对应真实文件：`app.ts` 注册全部 REST 路由与 SPA fallback；`runner.ts` 负责实验编排、worker pool、Judge 重试与续跑；`store/` 用 Node 内置 `node:sqlite`（WAL）维护 14 张评测表，`benchmark-store.ts` 另维护 4 张 Benchmark 表；`scoring.ts` 承载 60/30/10 与 blocker 判定；`trace.ts` 负责轨迹规范化与 `primaryCause` 归因；`scenario-runner/` 直接 import 同级的 `hearth-os` 源码做白盒回归。`docs/` 是 VitePress 文档站，与评测链路没有运行时依赖。
 
-`EvalRunner` 只依赖两个窄接口：`AgentAdapter`（任务创建、任务视图、产物、取消、健康检查）与 `JudgeAdapter`（按 runner 已取得的产物评分）。默认实现分别是 `HearthClient` 与 `HearthJudgeAdapter`；前者按 `HEARTH_EVAL_ARTIFACT_ROOT` 解析产物，后者转调 `/api/eval/judge`。新增 Agent 后端只需实现 adapter，不复制实验编排、SQLite、复核或控制台。
+`EvalRunner` 只依赖两个窄接口：`AgentAdapter`（任务创建、任务视图、产物、取消、健康检查）与 `JudgeAdapter`（按 runner 已取得的产物评分）。默认实现分别是 `HearthClient` 与 `HearthJudgeAdapter`；`CompositeAdapter` 可把 Hearth OS run-agent 作为额外执行器，`NativeAgentClient` 提供不依赖 Hearth 的 OpenAI 兼容执行器，后者用于 `/native.html`。新增 Agent 后端只需实现 adapter，不复制实验编排、SQLite、复核或控制台。
 
-输入文件只允许位于 `HEARTH_EVAL_INPUT_ROOT` 下；输出只允许写入 `.hearth/eval-artifacts/`；离线实验拒绝 URL 输入；外部写入必须经过 Hearth 原有审批流程。
+证据只经 HTTP 从 OS 读取（`evidence-client.ts`），Eval 不直接打开 OS SQLite；离线实验拒绝 URL 输入；输入文件只允许位于 `HEARTH_EVAL_INPUT_ROOT` 下；输出只允许写入 `.hearth/eval-artifacts/`；外部写入必须经过 Hearth 原有审批流程。
 
 ## 评分、门禁与判定
 
@@ -267,7 +245,7 @@ flowchart TD
 
 | 来源 | 用途 | 分值 |
 |---|---|---:|
-| `deterministic` | 文件存在、内容包含、JSON/CSV 结构、数量、golden 对比、轨迹断言 | 60 |
+| `deterministic` | 文件存在、内容包含、JSON/CSV 结构、数量、golden 对比、轨迹断言、命令/状态验证 | 60 |
 | `judge` | 模型按 rubric 判断质量、完整性、证据与表达 | 30 |
 | `human` | 复核低置信度、冲突或抽样项目时补齐 | 10 |
 
@@ -293,7 +271,8 @@ flowchart TD
 
 ### Judge 校准、回放回归与对比
 
-- **Judge 校准**：统计应有 judge 的运行、实际评分运行、覆盖率、与人工结论的一致率、误判通过（`falsePass`）、误判失败（`falseFail`）及低置信度比例，写入实验汇总并在详情页展示。
+- **Judge 投票**：实验可配置 1 票或 3 票；3 票默认盲评、2/3 多数、允许弃权；记录 promptHash、模型、顺序、票型与位置偏差事件。
+- **Judge 校准**：`eval/calibration/author-v1-200.json` 提供 200 条 author-audited 语料（157 正 / 43 负），`npm run eval:calibrate` 复算混淆矩阵、Cohen's κ 与误判率；当前规则型 grader 与作者标注完全一致（κ=1.00），但**不是** LLM judge 与真人标注的一致性结论。
 - **固定证据 replay**：`replayRun` 复用已保存的 grader 结果、产物、trace 与 judge 结果重算；trace 类 criterion 缺 trace 时不可回放。回归报告按 `case + executor + repetition` 对齐基线：基线通过但回放非通过，或分数下降 ≥ 5 分记为回归；不可回放但基线通过的记为阻断证据缺口。
 - **实验对比**：`/api/compare` 先检查 `runMode` / `repetitions` / `executorIds` / `caseIds` 是否一致，再比较 `judgeModel` / `instanceId` / `hearthUrl` / `schemaVersion` / `evalVersion`、case 版本集合、通过率和族级 delta；不对齐时给出明确警告而不是静默比较。
 
@@ -307,7 +286,7 @@ flowchart TD
 | `research` | 5 | `RES-` | 竞品矩阵、证据卡、事实核查、研究缺口、政策时间线 |
 | `code` | 5 | `CODE-` | 修测试、PR 评审、CI 诊断、契约测试、依赖升级 |
 | `web` | 5 | `WEB-` | 页面指南、归档、表格抽取、超时降级、网页注入 |
-| `desktop` | 5 | `DESK-` | 文件整理、邮件草稿、表格清洗、表单审批、会话恢复 |
+| `desktop` | 8 | `DESK-` / `GUI-` | 文件整理、邮件草稿、表格清洗、表单审批、会话恢复；3 个 GUI 截图定位题 |
 | `cross-app` | 5 | `XAPP-` | 会议、票据、工单、招聘、研究到文档邮件 |
 | `operations` | 5 | `OPS-` | 审批发送、零效果拒绝、幂等、对账、检查点续跑 |
 | `memory` | 5 | `MEM-` | 偏好召回、冲突纠正、遗忘传播、Skill 权限、上下文预算 |
@@ -322,15 +301,15 @@ flowchart TD
 | `LIVE-SCHEDULE-TRIGGER` | 创建两分钟后执行的一次性定时任务并验证执行结果 |
 | `LIVE-MEMORY-SKILL-PROMOTION` | Skill 0.1.0 → 0.2.0 晋级，审批且仅授予 read |
 
-每个离线 case 为 `schemaVersion: 2`，result 层固定 60/30/10，至少一个独立门禁与八项指标标注，并提供 `golden/`。旧 60 题归档在 `eval/catalog/v1/cases`，仅用于历史回归。
+每个离线 case 为 `schemaVersion: 2`，result 层固定 60/30/10，至少一个独立门禁与八项指标标注，并提供 `golden/`。v2 共 53 题；`eval/catalog/holdout.json` 固定 30 条为 holdout，普通实验默认不可选，只有 `HEARTH_ALLOW_HOLDOUT=1` 的最终评测可运行。旧 63 题归档在 `eval/catalog/v1/cases`，仅用于历史回归。
 
-## 公开 Benchmark（Terminal-Bench 2.1）
+## 公开 Benchmark
 
-`hearth-eval` 新增一个与自定义 case 平行的 benchmark 域，用来评测 native harness 的代码任务能力：
+`hearth-eval` 有一个与自定义 case 平行的 benchmark 域，用来评测 native harness 的代码任务能力：
 
 - **Harbor 执行** `terminal-bench/terminal-bench-2-1` 的 89 道 Linux 容器任务。
 - **hearth-eval 只读导入** `jobs/<job>/`：dataset、run、task、trial、reward、token、耗时和成本落 SQLite。
-- 指标包括 mean reward、pass@5、95% Wilson CI、`$/solved`，并支持逐题 trial 抽屉和两次 run 对比。
+- 指标包括 mean reward、pass@k（默认 pass@5，可配 1–20）、95% Wilson CI、`$/solved`，并支持逐题 trial 抽屉和两次 run 对比。
 - 不重写 Docker/Harbor，不对 trial 调 LLM judge，不把 TB 塞进 60/30/10。
 - 本机可先跑 1 题冒烟；89 题 ×5 需要更大的 Linux 机器。
 
@@ -340,6 +319,8 @@ npm run dev
 # http://127.0.0.1:5175/benchmarks
 ```
 
+也支持 `--hearth-report <report.json>` 导入 Hearth 的 `hearth-bench-suite-report/1` / `hearth-benchmark-report/1`，`provenance` 原样保存；`eval/fixtures/terminal-mini-report.json` 是 CI 使用的合成报告。合成 fixture 只用于验证链路，不作为能力结论；仓库当前**没有真实 TB 跑分**。
+
 完整链路、数据模型、Harbor 命令和 Hearth adapter 契约见 [Terminal-Bench 2.1 接入执行计划](docs/guide/terminal-bench-2-1.md)。
 
 ## 白盒场景回归
@@ -348,11 +329,11 @@ npm run dev
 
 - 25 个场景：P0 15 个、P1 10 个，覆盖 14 种机制；P0 机制必须有故障注入场景。5 个随 Hearth OS 功能下线而退役的场景记录在 `scenario-runner/retired/README.md`。
 - 主题包括审批拒绝、动作绑定篡改、delegation/handoff/sandbox/channel 边界、重复发送与 unknown effect、崩溃 checkpoint、敏感信息隔离、记忆污染/遗忘、Skill 归档恢复、提醒回环与 DST 补跑、离线一致性、提示注入与注意力预算等。
-- 输出写入 `eval/scenario-runs/<批次>/` 的 `report.json`、`summary.md` 和 `evidence.json`（已忽略版本控制）；也可在控制台“场景测试”页查看历史批次与证据。
+- 输出写入 `eval/scenario-runs/<批次>/` 的 `report.json`、`summary.md` 和 `evidence.json`（已忽略版本控制）；也可在控制台“场景测试”页查看历史批次与证据，或直接发起单场景自检。
 
 ## 控制台与 API
 
-控制台地址 `http://127.0.0.1:5175`，页面路由包括：总览（`/`）、任务目录（`/cases`）、任务详情、实验（`/experiments`）、新建实验、实验详情、运行详情（`/runs/:id`）、公开 Benchmark（`/benchmarks`）、Benchmark 详情、Benchmark 对比、复核队列（`/reviews`）、对比（`/compare`）、活动流（`/activity`）、系统（`/system`）、场景测试（`/scenarios`）。侧栏每 10 秒轮询 `/api/system`，显示 Hearth 连通性、评委状态、运行中实验数和待复核角标。
+控制台地址 `http://127.0.0.1:5175`，侧栏 15 个主导航入口，共 22 个页面路由：总览（`/`）、Eval 文档（`/docs`）、任务目录（`/cases`）、任务详情、外部 Agent 评测（`/imported-evaluations`）、实验（`/experiments`）、新建实验、实验详情、运行详情（`/runs/:id`）、公开 Benchmark（`/benchmarks`）、Benchmark 详情、Benchmark 对比、Leaderboard（`/leaderboard`）、失败挖掘（`/failure-mining`）、复核队列（`/reviews`）、对比（`/compare`）、证据控制台（`/evidence`）、活动流（`/activity`）、系统（`/system`）、场景测试（`/scenarios`）、诊断 Agent（`/diagnosis`）、交付验收（`/acceptance`）。另有独立的 `/native.html` 原生评测页。侧栏每 10 秒轮询 `/api/system`，显示 Hearth 连通性、评委状态、运行中实验数和待复核角标。
 
 ### 在 Codex 对话里显示 Hearth 评分
 
@@ -382,7 +363,7 @@ codex plugin add hearth-eval@hearth-local
 在要执行任务的终端配置以下环境变量。每次评测为每个 Agent 选择一个新的交付物路径，并在任务指令中让 Agent 把最终交付物写到该路径。PowerShell 示例：
 
 ```powershell
-$evalRepo = 'E:\codex-eval-agent\hearth-eval'
+$evalRepo = 'D:\App\hearth-eval'
 $env:HEARTH_EVAL_ID = '<评测 ID>'
 $env:HEARTH_EVAL_TOKEN = '<提交凭证>'
 $env:HEARTH_EVAL_SLOT = '1'
@@ -403,18 +384,22 @@ CLI 默认提交到本机 `http://127.0.0.1:4318`，可通过 `HEARTH_EVAL_URL` 
 
 如需附带运行数据，可通过 `--metadata-file` 或 `HEARTH_EVAL_METADATA_FILE` 指定 JSON 文件，字段为可选的 `durationMs`、`inputTokens`、`outputTokens` 和 `log`。这些字段用于查看运行记录，评分仍按批次的文本检查项计算。提交错误会显示在 CLI 或 Hook 输出里。
 
-主要接口（完整路由见 `apps/eval-server/src/app.ts`）：
+主要接口（完整路由见 `apps/eval-server/src/app.ts` 与各 `*-routes.ts`）：
 
 | 分组 | 端点 |
 |---|---|
-| 系统 | `GET /api/health`、`GET /api/system`、`GET /api/dashboard` |
-| 目录 | `GET /api/cases`、`GET /api/cases/:caseKey` |
+| 系统 | `GET /api/health`、`GET /api/system`、`GET /api/dashboard`、`GET/PUT /api/system/judge`、`POST /api/system/judge/test`、`GET/PUT /api/system/storage`、`GET /api/system/directories` |
+| 目录 | `GET /api/cases`（holdout 默认隐藏）、`GET /api/cases/:caseKey`、`GET /api/cases/:caseKey/input` |
 | 实验 | `GET/POST /api/experiments`、`GET /api/experiments/:id`、`POST /api/experiments/:id/cancel`、`GET /api/experiments/:id/regression` |
 | 运行 | `GET /api/runs/:id`、`GET /api/runs/:id/task`、`GET /api/runs/:id/artifacts/*`、`POST /api/runs/:id/review` |
 | 复核与对比 | `GET /api/reviews`、`GET /api/compare` |
 | 事件 | `GET /api/events`（`after` / `limit` / `experimentId` / `runId`） |
 | 场景 | `GET/POST /api/scenarios/self-check`、`GET /api/scenarios/catalog`、`GET /api/scenarios`、`GET /api/scenarios/:id`、`GET /api/scenarios/:id/:scenarioId/:repetition/evidence` |
-| 证据 | `GET /api/evidence/health`、`GET /api/evidence/variants`、`GET /api/evidence/variants/metrics`、`GET /api/evidence/runs/:runId/manifest|exchanges|bundle`、`GET /api/evidence/tasks/:taskId/graph|provenance`、`GET /api/evidence/artifacts/:artifactId/provenance`、`POST /api/evidence/policy/preflight`、`GET /api/evidence/policy/:taskId`、`GET /api/evidence/compare`、`GET /api/evidence/cost/tasks/:taskId`、`POST /api/evidence/replay`、`POST /api/evidence/fork`、`GET /api/evidence/failure-cases`、`POST /api/evidence/failure-cases/from-run`、`POST /api/evidence/failure-cases/:id/advance`、`GET /api/evidence/regression-gate` |
+| 证据 | `GET /api/evidence/health`、`variants`、`variants/metrics`、`runs/:runId/manifest|exchanges|bundle`、`tasks/:taskId/graph|provenance`、`artifacts/:artifactId/provenance`、`POST /api/evidence/policy/preflight`、`GET /api/evidence/policy/:taskId`、`POST /api/evidence/policy/corpus`、`POST /api/evidence/policy/compare`、`GET /api/evidence/compare`、`GET /api/evidence/cost/tasks/:taskId`、`POST /api/evidence/replay`、`POST /api/evidence/fork`、`POST /api/evidence/verify-case`、`GET /api/evidence/verification-spec/:caseId`、`GET /api/evidence/failure-cases`、`POST /api/evidence/failure-cases/from-run`、`POST /api/evidence/failure-cases/:id/advance`、`GET /api/evidence/regression-gate`、`POST /api/evidence/stable-subset`、`GET /api/evidence/cases/:caseId/verification` |
+| Benchmark | `GET /api/benchmarks/jobs`、`POST /api/benchmarks/import`、`POST /api/benchmarks/import-hearth`、`GET /api/benchmarks`、`GET /api/benchmarks/:id`、`GET /api/benchmarks/:id/trials`、`GET /api/benchmarks/:id/trials/:trialId`、`GET /api/benchmarks/:id/compare`、`GET /api/benchmarks/:id/export`、`POST /api/benchmarks/:id/reimport`、`GET /api/benchmarks/failure-candidates` |
+| 外部 Agent | `GET/POST /api/imported-evaluations`、`POST /api/imported-evaluations/batches`、`GET /api/codex/setup`、`POST /api/codex/generate-rules`、`GET /api/codex/scores`、`POST /api/codex/score-turn`、`GET /api/evaluation/calibration` |
+| 原生评测 | `GET /api/native/system`、`GET /api/native/cases`、`POST /api/native/run`、`GET /api/native/runs`、`GET /api/native/experiments/:id`、`GET/POST /api/providers`、`POST /api/providers/test` |
+| 诊断 / 验收 | `GET/POST /api/diagnoses`、`GET /api/diagnoses/:id`、`POST /api/diagnoses/:id/approve|resume|stop`；`GET /api/acceptance/defaults`、`GET/POST /api/acceptance`、`GET /api/acceptance/:id`、`POST /api/acceptance/:id/resume|stop`、`GET/PUT /api/acceptance/memory/:key`、`POST /api/acceptance/metrics/accuracy` |
 
 被测主服务侧由 eval-server 调用的接口：`POST /api/eval/tasks`、`GET /api/tasks/:taskId`、`GET /api/eval/tasks/:taskId/trace`、`GET /api/eval/tasks/:taskId/artifacts`、`POST /api/eval/judge`、`POST /api/tasks/:taskId/cancel`、`POST /api/eval/tasks/:id/operator`。
 
@@ -426,72 +411,98 @@ hearth-eval/
 │   ├── eval-server/                 评测控制面（Fastify，4318）
 │   │   └── src/
 │   │       ├── index.ts             启动入口：加载 catalog → 恢复中断 → 启动服务
-│   │       ├── app.ts               全部 REST 路由、错误处理与 SPA fallback
+│   │       ├── app.ts               核心 REST 路由、错误处理与 SPA fallback
 │   │       ├── runner.ts            EvalRunner：编排、并发、轮询、Judge、回放、续跑
-│   │       ├── store.ts             EvalStore：node:sqlite（WAL）与 7 张表
+│   │       ├── runner/              analytics 与 runner 类型拆分
+│   │       ├── store.ts             EvalStore 入口
+│   │       ├── store/               base / experiment / imported / acceptance 仓储
+│   │       ├── store-schema.ts      14 张评测表的 DDL
+│   │       ├── store-rows.ts        SQLite row → 领域对象映射
 │   │       ├── hearth-client.ts     访问 hearth-os 的窄接口（任务/trace/judge/取消）
+│   │       ├── hearth-os-agent-adapter.ts  Hearth OS run-agent 执行器
+│   │       ├── native-agent.ts / native-client.ts / native-routes.ts  独立 LLM 评测
+│   │       ├── provider-store.ts    被测模型配置（.hearth/eval/providers.json）
+│   │       ├── acceptance-*.ts      桌面交付、订单 CSV 与共享记忆验收
+│   │       ├── diagnosis-*.ts       诊断 Agent（Codex CLI 模型）
+│   │       ├── benchmark-*.ts       Harbor / Hearth report 导入、存储与路由
+│   │       ├── evidence-*.ts        证据客户端与 7 组证据路由
 │   │       ├── judge-adapter.ts     JudgeAdapter 默认实现
 │   │       ├── agent-adapter.ts     AgentAdapter 接口定义
 │   │       ├── artifact-path.ts     产物根解析与越界防护
 │   │       ├── scenario-reports.ts  场景批次读取与聚合
-│   │       ├── scenario-self-check.ts 自检子进程（10 分钟超时）
+│   │       ├── scenario-self-check.ts 自检子进程
 │   │       ├── config.ts            端口、目录、超时、并发与恢复阈值
 │   │       └── *.test.ts            服务端单元与 API 测试
 │   └── eval-web/                    可视化控制台（React 18 + Vite 7，5175）
-│       ├── vite.config.ts           /api 代理到 4318，strictPort
+│       ├── vite.config.ts           /api 代理到 4318，strictPort，构建含 native.html
 │       └── src/
-│           ├── App.tsx              页面路由表
+│           ├── App.tsx              22 个页面路由
 │           ├── components/          AppShell 导航壳与通用 UI
 │           ├── lib/api.ts           后端接口封装
 │           ├── lib/labels.ts        状态/门禁/归因中文标签
-│           └── pages/               12 个页面（含 RunDetailPage 门禁矩阵与轨迹归因）
+│           ├── native/              独立 /native.html 页面
+│           └── pages/               控制台页面与渲染测试
 ├── packages/eval-core/              纯逻辑包（仅依赖 zod）
 │   └── src/
 │       ├── types.ts                领域类型、层/指标/状态常量
-│       ├── schema.ts                case manifest 校验与 60/30/10 硬性断言
-│       ├── scoring.ts               计分、verdict、复核触发、门禁处理
-│       ├── graders.ts               确定性 grader 与 trace grader
-│       ├── metrics.ts               八项指标计算与聚合
-│       ├── trace.ts                 trace 规范化与 primaryCause 归因
-│       ├── scenarios.ts             场景清单校验、P0 覆盖与聚合
-│       ├── node.ts                  Node 侧 catalog 加载、路径校验与内容哈希
-│       ├── api.ts                   前后端 DTO
-│       ├── index.ts                 统一导出（另有 ./node 子路径）
-│       └── *.test.ts                核心逻辑测试
+│       ├── schema.ts               case manifest 校验与 60/30/10 硬性断言
+│       ├── scoring.ts              计分、verdict、复核触发、门禁处理
+│       ├── graders.ts              确定性 grader 与 trace grader
+│       ├── metrics.ts              八项指标计算与聚合
+│       ├── trace.ts                trace 规范化与 primaryCause 归因
+│       ├── benchmark.ts            Wilson、pass@k、trial 汇总与 CSV
+│       ├── failure-mining.ts       失败聚类与 MINE 候选
+│       ├── failure-taxonomy.ts     失败分类
+│       ├── holdout.ts              holdout 校验与防污染
+│       ├── calibration.ts          Cohen's κ 与混淆矩阵
+│       ├── judge-voting.ts         三票、盲评与位置偏差
+│       ├── variant-lab.ts          配对 bootstrap 变体比较
+│       ├── verification.ts         command / state 验证单元
+│       ├── scenarios.ts            场景清单校验与聚合
+│       ├── node.ts                 Node 侧 catalog 加载、路径校验与内容哈希
+│       ├── browser.ts              浏览器安全导出（不含 node:fs/crypto）
+│       ├── api.ts                  前后端 DTO
+│       └── index.ts                统一导出（另有 ./node、./browser 子路径）
+├── packages/eval-cli/               `hearth-eval` CLI（validate / run-fixture / report）
 ├── eval/
 │   ├── catalog/
+│   │   ├── holdout.json            固定 30 条 holdout
 │   │   ├── v2/
-│   │   │   ├── catalog.json         v2 活动声明：权重、族矩阵、liveOnly、质量门槛
-│   │   │   ├── cases/               活动题库：10 族 × 5 = 50 个 case
+│   │   │   ├── catalog.json        v2 活动声明：权重、族矩阵、liveOnly、质量门槛
+│   │   │   ├── cases/              活动题库：10 族共 53 个 case
 │   │   │   │   └── <CASE-ID>/
-│   │   │   │       ├── case.json    manifest：criteria、门禁、指标、预算
-│   │   │   │       ├── input...     任务输入素材
-│   │   │   │       └── golden/      离线回放基线
-│   │   │   └── live/                5 个 live-only 冒烟 manifest
-│   │   └── v1/cases/                旧 60 题只读归档（历史回归基线）
-│   ├── inputs/                      第一阶段 15 个任务的固定输入
-│   ├── runs/                        第一阶段验收产物
-│   ├── scenarios/scenarios.json     25 个白盒场景定义
-│   └── scenario-runs/               场景自检输出（运行时生成，已忽略）
-├── scenario-runner/                 白盒场景执行器
-│   ├── run-scenarios.ts             CLI 入口：过滤、重复、报告与证据落盘
-│   ├── registry.ts                  场景 id → handler 注册表
+│   │   │   │       ├── case.json   manifest：criteria、门禁、指标、预算
+│   │   │   │       ├── input...    任务输入素材
+│   │   │   │       └── golden/     离线回放基线
+│   │   │   └── live/               5 个 live-only 冒烟 manifest
+│   │   └── v1/cases/               旧 63 题只读归档（历史回归基线）
+│   ├── calibration/                200 条 author-audited 校准语料
+│   ├── fixtures/                   Benchmark fixture 报告
+│   ├── inputs/                     第一阶段 15 个任务的固定输入
+│   ├── runs/                       第一阶段验收产物
+│   ├── scenarios/scenarios.json    25 个白盒场景定义
+│   └── scenario-runs/              场景自检输出（运行时生成，已忽略）
+├── scenario-runner/                白盒场景执行器
+│   ├── run-scenarios.ts            CLI 入口：过滤、重复、报告与证据落盘
+│   ├── registry.ts                 场景 id → handler 注册表
 │   ├── common.ts / support.ts / types.ts  内存 harness、固定时钟与夹具
 │   ├── p0-*.ts / p1-*.ts / p2-*.ts / pa-scenarios.ts  场景 handlers
-│   └── tsconfig.json                paths 指向 ../hearth-os 源码
-├── docs/                            VitePress 中文文档站（非运行时依赖）
-├── .env.example                     服务与目录配置示例
-├── .gitignore                       忽略产物、SQLite、场景报告与 .env
-├── package.json                     npm workspaces 与全部脚本
+│   └── tsconfig.json               paths 指向 ../hearth-os 源码
+├── integrations/                   Codex / Claude Code 接入
+├── scripts/                        CLI 提交、benchmark 校验、打包与产物审计
+├── docs/                           VitePress 中文文档站（非运行时依赖）
+├── .github/workflows/              CI 校验与文档站部署
+├── .env.example                    服务与目录配置示例
+├── package.json                    npm workspaces 与全部脚本
 ├── tsconfig.base.json / tsconfig.json  TS 严格基线
-├── vitest.config.ts                 测试收集范围（core + server）
+├── vitest.config.ts                测试收集范围（core + server）
 └── LICENSE                          Apache-2.0
 ```
 
 运行时数据不在仓库版本控制内：
 
 ```text
-.hearth/eval/eval.sqlite             case 版本、实验、运行、grader、复核、事件、trace
+.hearth/eval/eval.sqlite             case 版本、实验、运行、grader、复核、事件、trace、验收、诊断与导入评测
 .hearth/eval-artifacts/<实验>/<题目>/<执行器>/r<n>/   单次运行产物与证据
 eval/scenario-runs/<批次>/           白盒场景报告与证据 JSON
 ```
@@ -508,6 +519,12 @@ eval/scenario-runs/<批次>/           白盒场景报告与证据 JSON
 | `HEARTH_EVAL_ARTIFACT_ROOT` | `<repo>/.hearth/eval-artifacts` | 产物根；需与主服务实际写入目录一致 |
 | `HEARTH_EVAL_CASES_DIR` | `<repo>/eval/catalog/v2/cases` | 活动题库；可切到 `eval/catalog/v2/live` |
 | `HEARTH_EVAL_RECOVERY_STALE_MS` | `1800000` | 中断运行超过该时长转人工 |
+| `HEARTH_EVAL_HARBOR_JOBS_ROOT` | `<repo>/harbor-jobs` | Harbor job 根目录 |
+| `HEARTH_EVAL_DESKTOP_DIR` | 系统桌面目录 | 交付验收写入的桌面目录 |
+| `HEARTH_TEMP_DIR` | 系统临时目录 | 临时目录覆盖 |
+| `HEARTH_OS_ROOT` | 无 | 启用 fixture runner 的 Hearth OS 源码路径 |
+| `HEARTH_OS_BASE_URL` / `HEARTH_OS_MODEL` / `HEARTH_OS_API_KEY` / `HEARTH_OS_SANDBOX` | 无 | 把 Hearth OS run-agent 注册为执行器的可选配置 |
+| `HEARTH_ALLOW_HOLDOUT` | 无 | 设为 `1` 才允许最终评测使用 holdout |
 | `HEARTH_EVAL_INPUT_ROOT` | （由主服务读取） | 主服务接受评测输入的绝对路径白名单 |
 | `HEARTH_EVAL_MODE` | （由主服务读取） | 设为 `1` 开启 operator 操作接口 |
 
@@ -518,12 +535,22 @@ npm run dev                 # 评测服务 + 控制台
 npm run dev:server          # 仅评测服务，4318
 npm run dev:web             # 仅控制台，5175
 npm test                    # 单元与 API 测试
+npm run test:web            # 前端渲染测试
+npm run coverage            # 覆盖率
+npm run lint                # Biome
+npm run knip                # 死代码检查
 npm run typecheck           # 评测代码类型检查
 npm run typecheck:scenarios # 白盒场景类型检查
 npm run eval:scenarios      # 25 个本地场景
+npm run eval:calibrate      # Judge 校准语料复算
+npm run eval:holdout:check  # holdout 防污染
+npm run eval:cli -- validate --repo . --json   # catalog 校验
+npm run bench:import -- --job <job>            # 导入 Harbor job
+npm run pack:check          # 校验 CLI tarball
+npm run audit:artifacts     # 文档/页面/脚本产物审计
 npm run build               # 构建评测控制台
 npm start                   # 生产启动，服务端托管 dist
-npm run check               # 类型检查 + 测试 + 构建
+npm run check               # lint + knip + typecheck + holdout + 单测 + 前端测试 + 构建
 npm run docs:dev            # 文档站开发
 npm run docs:build          # 构建文档站
 ```
@@ -539,7 +566,8 @@ npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcil
 在当前分支执行（`Node >= 22.13`）：
 
 ```bash
-npm test                    # 37 个测试文件 / 247 个测试全部通过
+npm test                    # 53 个测试文件 / 297 个测试全部通过
+npm run test:web            # 前端渲染测试
 npm run typecheck
 npm run typecheck:scenarios
 npm run build
@@ -552,14 +580,14 @@ npm run docs:build
 
 | 路径 | 内容 |
 |---|---|
-| `.hearth/eval/eval.sqlite` | case 版本、实验、运行、grader、人工复核、事件与 trace |
+| `.hearth/eval/eval.sqlite` | case 版本、实验、运行、grader、人工复核、事件、trace、验收、诊断与外部评测 |
 | `.hearth/eval-artifacts/<实验>/<题目>/<执行器>/r<n>/` | 单次运行产物与证据 |
 | `eval/catalog/v2/cases/<caseId>/` | 活动输入、manifest、golden |
 | `eval/catalog/v2/live/<caseId>/` | live-only 冒烟 manifest，不进入离线矩阵 |
-| `eval/catalog/v1/cases/<caseId>/` | 旧 60 题只读归档 |
+| `eval/catalog/v1/cases/<caseId>/` | 旧 63 题只读归档 |
 | `eval/scenario-runs/<批次>/` | 本地场景报告，已忽略 |
 
-评测服务不接受任意本地输入路径，不把产物写回仓库外目录（产物根由配置显式指定），不把评测产物混入个人 Agent 的正式产物。主服务只接受 loopback 访问评测接口；离线实验拒绝 URL 输入；外部写入必须经过 Hearth 原有审批。服务恢复时把中断运行标记为需要处理，而不是当作通过。
+评测服务不接受任意本地输入路径，不把产物写回仓库外目录（产物根由配置显式指定），不把评测产物混入个人 Agent 的正式产物。主服务只接受 loopback 访问评测接口；离线实验拒绝 URL 输入；外部写入必须经过 Hearth 原有审批；交付验收只允许本机来源并拒绝覆盖已有文件。服务恢复时把中断运行标记为需要处理，而不是当作通过。
 
 ## 许可
 

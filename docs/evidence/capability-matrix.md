@@ -96,3 +96,9 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | CONTRIBUTING / SECURITY | implemented | `CONTRIBUTING.md`、`SECURITY.md` | 规则与门禁 | 无 CLA |
 | Artifact audit | implemented | `scripts/artifact-audit.mjs`、`npm run audit:artifacts` | 必需文档/CLI/页面检查 | 未检查外部链接存活 |
 | CI 覆盖与 CLI validate | implemented | `.github/workflows/ci.yml` | coverage + eval:cli validate + fixture import + calibration report + pack check | 无真实 provider job |
+| 独立 LLM 评测（`/native.html`） | real_run_pending | `native-agent.ts`、`native-routes.ts`、`native-home.tsx` | `native-agent.test.ts`、`native-routes.test.ts` | 真实 OpenAI 兼容模型未验收 |
+| 桌面 / CSV 交付验收 | real_run_pending | `acceptance-*.ts`、`AcceptancePage.tsx` | `acceptance-agent.test.ts`、`app.test.ts` | 真实 Hearth 模型验收未记录 |
+| 诊断 Agent | real_run_pending | `diagnosis-*.ts`、`DiagnosisPage.tsx` | `diagnosis-agent.test.ts` | 默认 Codex CLI；真实模型诊断未验收 |
+| 证据控制台 | implemented | `evidence-routes.ts`、`EvidencePage.tsx` | `evidence-routes.test.ts` | 需要 OS 证据服务在线 |
+| 失败挖掘 / Leaderboard | implemented | `failure-mining.ts`、`FailureMiningPage.tsx`、`LeaderboardPage.tsx` | `failure-mining.test.ts`、页面测试 | 候选不自动入 catalog；榜单只读本地 benchmark |
+| 全仓测试基线（2026-11-30） | implemented | `npm test` | 53 个测试文件 / 297 个测试通过；前端测试单独运行 | 不代表真实模型能力 |

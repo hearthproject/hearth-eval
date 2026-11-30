@@ -45,7 +45,7 @@ Judge 不是地面真值，必须和人工抽样对齐。当前校准流程：
 4. 输出混淆矩阵（judge × human）：真阳、假阳、真阴、假阴；
 5. κ < 0.6 时，judge 分数只作参考，不进入 blocker；κ ≥ 0.8 才允许作为独立门禁。
 
-`docs/guide/statistics.md` 记录了字段口径；`CalibrationPanel` 展示校准状态。当前仓库没有真实人工标注集，κ 与混淆矩阵留空，不用 fixture 填充。
+`docs/guide/statistics.md` 记录了字段口径；`CalibrationPanel` 展示校准状态。当前仓库有 200 条 `author-v1-200` 作者标注语料（157 正 / 43 负），`npm run eval:calibrate` 复算得到 κ=1.00、accuracy=100%。这证明的是**规则型 grader 与作者标注语料一致**，不是 LLM judge 与独立人工标注一致；仓库仍没有 `human_reviewed` 语料，不能写成“人工校准完成”。
 
 ## Provenance 规则
 
@@ -61,4 +61,4 @@ cd D:/App/hearth-eval
 npx vitest run packages/eval-core/src/metrics.test.ts packages/eval-core/src/scoring.test.ts packages/eval-core/src/variant-lab.test.ts
 ```
 
-真实跑分仍需 `HEARTH_ALLOW_REAL_BENCH=1` 和真实 provider；本报告不声称已执行。
+真实跑分需要真实 provider 与真实数据集；仓库没有提供“一键打开真实跑分”的开关，也不声称已执行。
