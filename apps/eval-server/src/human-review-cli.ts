@@ -103,6 +103,7 @@ function exportPacket() {
     const graderRecords = store.listGraderResults(run.id);
     const judgePassed = judgeRecords.length === 0 ? null : judgeRecords.every((record) => record.passed);
     const excerpts = collectArtifacts(directory, caseItem.manifest.expectedOutputs);
+    const trace = store.getTrace(run.id);
     packet.push({
       sampleId,
       caseKey: run.caseKey,
@@ -114,7 +115,12 @@ function exportPacket() {
       artifactExcerpts: excerpts,
       artifactAvailability: excerpts.length > 0 ? "present" : "missing",
       graderReasons: graderRecords.map((record) => `${record.source}: ${record.passed ? "pass" : "fail"} — ${record.reason}`).slice(0, 8),
-      trace: { steps: 0, toolCalls: 0, errors: 0, durationMs: runDurationMs(run) },
+      trace: {
+        steps: trace?.steps ?? 0,
+        toolCalls: trace?.toolCalls ?? 0,
+        errors: trace?.errors.length ?? 0,
+        durationMs: runDurationMs(run)
+      },
       reviewPrompt: caseItem.manifest.humanReview.prompt,
       decision: null,
       reviewer: null,
@@ -155,7 +161,21 @@ function cohensKappa(pairs: Array<{ judge: boolean; human: boolean }>): number |
 
 function writeStatusReport(rows: PacketRow[], now: string): string {
   const decided = rows.filter((row) => row.decision === "pass" || row.decision === "fail");
+  const decidedWithArtifacts = decided.filter((row) => row.artifactAvailability === "present");
   const present = rows.filter((row) => row.artifactAvailability === "present").length;
+  const calibrated = decidedWithArtifacts.length >= 30;
+  const reasons: string[] = [];
+  if (present === 0) {
+    reasons.push("- No sample carries an artifact excerpt; a decision would only measure whether a file exists.");
+  } else if (present < rows.length) {
+    reasons.push(`- ${rows.length - present}/${rows.length} samples lost their artifacts to the retention policy; only the ${present} present samples can be judged.`);
+  }
+  if (decided.length < 30) {
+    reasons.push(`- ${decided.length}/30 required decisions recorded; κ stays uncomputed until the packet is fully reviewed.`);
+  }
+  if (decided.length > 0 && decidedWithArtifacts.length < decided.length) {
+    reasons.push(`- ${decided.length - decidedWithArtifacts.length} decisions were made on missing artifacts and are excluded from the calibration count.`);
+  }
   const markdown = [
     "# Human review report",
     "",
@@ -166,29 +186,29 @@ function writeStatusReport(rows: PacketRow[], now: string): string {
     `- packet samples: ${rows.length}`,
     `- artifacts present: ${present}/${rows.length}`,
     `- decided: ${decided.length}`,
+    `- decided with artifacts: ${decidedWithArtifacts.length}`,
     `- reviewers: ${[...new Set(decided.map((row) => row.reviewer ?? "unassigned"))].join(", ") || "—"}`,
     "",
-    present === 0 || decided.length < 30
-      ? "**Not calibrated.** The export is a candidate queue, not a human-review result. Do not report κ, false pass or false fail from this packet."
-      : "Calibration data is available; run `npm run eval:human:score` to write the agreement table.",
-    "",
-    "## Why this packet is not reviewable",
-    "",
-    "- Historical run artifacts were pruned by the 200-run retention policy; this packet has no artifact excerpts.",
-    "- The grader reasons are recorded, but judging a missing deliverable as pass/fail would only measure file absence.",
-    "- Re-export after a real benchmark run with configured model keys.",
-    "",
+    calibrated
+      ? "**Calibrated.** At least 30 artifact-backed decisions are recorded; run `npm run eval:human:score` to write the agreement table."
+      : "**Not calibrated.** The export is a candidate queue, not a human-review result. Do not report κ, false pass or false fail from this packet.",
+    ""
+  ];
+  if (!calibrated) {
+    markdown.push("## Why this packet is not reviewable yet", "", ...(reasons.length > 0 ? reasons : ["- No decision has been recorded yet."]), "");
+  }
+  markdown.push(
     "## Gate",
     "",
     "- Required: at least 30 decided samples with artifact excerpts.",
-    "- On this snapshot: 0 decisions, κ not computed, false pass/fail not computed.",
+    `- On this packet: ${decidedWithArtifacts.length} artifact-backed decisions, κ ${calibrated ? "ready to score" : "not computed"}.`,
     ""
-  ].join("\n");
+  );
   mkdirSync(reportDir, { recursive: true });
   const reportPath = join(reportDir, "human-review.md");
-  writeFileSync(reportPath, markdown, "utf8");
+  writeFileSync(reportPath, markdown.join("\n"), "utf8");
   console.log(`wrote ${reportPath}`);
-  console.log(`samples=${rows.length} present=${present} decided=${decided.length}`);
+  console.log(`samples=${rows.length} present=${present} decided=${decided.length} decidedWithArtifacts=${decidedWithArtifacts.length}`);
   return reportPath;
 }
 
@@ -204,9 +224,9 @@ function scorePacket() {
   const rows = readFileSync(packetPath, "utf8").split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as PacketRow);
   const key = JSON.parse(readFileSync(keyPath, "utf8")) as { rows: KeyRow[] };
   const keyById = new Map(key.rows.map((row) => [row.sampleId, row]));
-  const decided = rows.filter((row) => row.decision === "pass" || row.decision === "fail");
+  const decided = rows.filter((row) => (row.decision === "pass" || row.decision === "fail") && row.artifactAvailability === "present");
   if (decided.length < 30) {
-    throw new Error(`已决策样本只有 ${decided.length} 条，少于 30；拒绝生成校准结论。`);
+    throw new Error(`已有 ${decided.length} 条带产物的决策样本，少于 30；拒绝生成校准结论。`);
   }
   const store = new EvalStore(evalDb);
   const now = new Date().toISOString();
