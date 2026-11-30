@@ -22,4 +22,5 @@ export * from "./holdout.ts";
 export * from "./failure-case.ts";
 export * from "./regression-budget.ts";
 export * from "./variant-lab.ts";
+export * from "./stats.ts";
 export * from "./failure-mining.ts";

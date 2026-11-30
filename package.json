@@ -10,6 +10,9 @@
   ],
   "scripts": {
     "eval:calibrate": "tsx apps/eval-server/src/calibration-cli.ts",
+    "eval:human:export": "tsx apps/eval-server/src/human-review-cli.ts export",
+    "eval:human:status": "tsx apps/eval-server/src/human-review-cli.ts status",
+    "eval:human:score": "tsx apps/eval-server/src/human-review-cli.ts score",
     "eval:holdout:check": "node scripts/check-holdout.mjs",
     "bench:import": "tsx apps/eval-server/src/benchmark-import-cli.ts",
     "dev": "concurrently -k -n eval-server,eval-web -c magenta,cyan \"npm run dev -w @hearth/eval-server\" \"npm run dev -w @hearth/eval-web\"",
@@ -34,6 +37,9 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "eval:cli": "tsx packages/eval-cli/src/index.ts",
+    "ablation:plan": "tsx apps/eval-server/src/ablation-cli.ts plan",
+    "ablation:create": "tsx apps/eval-server/src/ablation-cli.ts create",
+    "ablation:report": "tsx apps/eval-server/src/ablation-cli.ts report",
     "pack:check": "node scripts/pack-check.mjs",
     "audit:artifacts": "node scripts/artifact-audit.mjs"
   },
