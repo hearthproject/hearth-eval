@@ -2,7 +2,7 @@ import type { ChatProvider, ProviderMessage } from "./providers.ts";
 import { DirectoryTaskWorkspace, ProviderError, standinProvider } from "./providers.ts";
 import type { RawTraceEvent } from "@hearth/eval-core";
 
-export interface NativeTaskRequest {
+interface NativeTaskRequest {
   externalRef: string;
   title: string;
   goal: string;
@@ -15,7 +15,7 @@ export interface NativeTaskRequest {
   model: string;
 }
 
-export type NativeTaskStatus = "queued" | "running" | "completed" | "failed";
+type NativeTaskStatus = "queued" | "running" | "completed" | "failed";
 
 export interface NativeTask {
   id: string;
@@ -34,7 +34,7 @@ export interface NativeTask {
   seq: number;
 }
 
-export interface ToolDefinition {
+interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
@@ -211,7 +211,7 @@ export class AgentLoop {
   }
 }
 
-export function renderPrompt(request: NativeTaskRequest): string {
+function renderPrompt(request: NativeTaskRequest): string {
   const lines = [
     "你是一个在受控工作目录里完成文档/资料加工任务的助手。",
     "你可以使用 list_files、read_file、write_file 三个工具；只能访问工作目录内的文件。",
@@ -237,7 +237,7 @@ export function normalizeRelative(path: string): string {
   return path.replace(/\\/g, "/").replace(/^\.\//, "").trim();
 }
 
-export function safeParse(raw: string): Record<string, unknown> {
+function safeParse(raw: string): Record<string, unknown> {
   try {
     const parsed = JSON.parse(raw) as unknown;
     return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)

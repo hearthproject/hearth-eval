@@ -652,7 +652,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, options: Omit<Evide
   });
 }
 
-export interface EvidenceRouteDeps {
+interface EvidenceRouteDeps {
   store: EvalStore;
   catalog: Map<string, LoadedCase>;
   repoRoot: string;

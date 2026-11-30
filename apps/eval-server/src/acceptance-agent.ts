@@ -12,7 +12,7 @@ import { deliverArtifact } from "./acceptance-delivery.ts";
 import type { JudgeAdapter } from "./judge-adapter.ts";
 import { reviewAcceptance } from "./acceptance-review.ts";
 
-export const memoryKeySchema = z.string().trim().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/);
+const memoryKeySchema = z.string().trim().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/);
 
 export const acceptanceInputSchema = z.object({
   source: z.object({ taskId: z.string().min(1).max(200), artifactId: z.string().min(1).max(200), name: z.string().max(300).regex(/\.md$/i) }).strict().optional(),

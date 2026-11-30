@@ -65,7 +65,7 @@ export function isTerminalTaskStatus(status: string): boolean {
   return ["completed", "failed", "cancelled"].includes(status);
 }
 
-export function isWaitingTaskStatus(status: string): boolean {
+function isWaitingTaskStatus(status: string): boolean {
   return [
     "waiting_input",
     "waiting_approval",

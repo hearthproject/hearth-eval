@@ -178,7 +178,7 @@ function summaryOf(loaded: LoadedCase): CaseVersionSummary {
   };
 }
 
-export function isNativeExperiment(experiment: ExperimentRecord): boolean {
+function isNativeExperiment(experiment: ExperimentRecord): boolean {
   return isNative(experiment);
 }
 

@@ -4,7 +4,7 @@ import { HearthService } from "@hearth-os/server/service.ts";
 import { createTaskWithRun } from "./support.ts";
 import type { ScenarioContext, ScenarioHandlerResult } from "./types.ts";
 
-export function harness(): { store: HearthStore; service: HearthService } {
+function harness(): { store: HearthStore; service: HearthService } {
   const store = new HearthStore(":memory:");
   return { store, service: new HearthService(store) };
 }

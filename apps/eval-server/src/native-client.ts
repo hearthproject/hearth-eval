@@ -211,7 +211,7 @@ export class NativeAgentClient implements AgentAdapter {
   }
 }
 
-export function caseIdFromExternalRef(externalRef: string): string | null {
+function caseIdFromExternalRef(externalRef: string): string | null {
   // eval:<experimentId>:<caseId>:<executorId>:r<n>
   const parts = externalRef.split(":");
   return parts.length >= 5 && parts[0] === "eval" ? parts[2] ?? null : null;

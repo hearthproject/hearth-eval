@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-export type FixtureRunStatus = "queued" | "running" | "completed" | "failed";
+type FixtureRunStatus = "queued" | "running" | "completed" | "failed";
 
 export interface FixtureRunRecord {
   id: string;

@@ -18,9 +18,9 @@ import type {
 
 export type HearthTask = AgentTask;
 export type HearthTaskView = AgentTaskView;
-export { isTerminalTaskStatus, isWaitingTaskStatus } from "./agent-adapter.ts";
+;
 
-export class HearthClientError extends Error {
+class HearthClientError extends Error {
   readonly code: string;
   readonly status: number | null;
   readonly diagnostics: Record<string, unknown> | null;

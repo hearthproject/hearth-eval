@@ -33,7 +33,7 @@ import type {
   SubmitReviewRequest
 } from "@hearth/eval-core/browser";
 
-export interface FailureCandidateView {
+interface FailureCandidateView {
   id: string;
   family: string;
   title: string;
@@ -49,7 +49,7 @@ export interface FailureCandidatesResponse {
   candidates: FailureCandidateView[];
 }
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: unknown;
@@ -289,11 +289,11 @@ export const api = {
   }
 };
 
-export function latestEventSeq(events: EvalEventRecord[]): number {
+function latestEventSeq(events: EvalEventRecord[]): number {
   return events.reduce((max, event) => Math.max(max, event.seq), 0);
 }
 
-export function reviewItemRunId(item: ReviewQueueItem): string {
+function reviewItemRunId(item: ReviewQueueItem): string {
   return item.run.id;
 }
 

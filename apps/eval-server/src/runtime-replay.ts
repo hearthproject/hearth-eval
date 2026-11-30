@@ -30,7 +30,7 @@ export interface ReplayOptions {
   timeoutMs?: number;
 }
 
-export function cassetteIdForRun(runId: string): string {
+function cassetteIdForRun(runId: string): string {
   return runId.startsWith("cassette:") ? runId : `cassette:${runId}`;
 }
 

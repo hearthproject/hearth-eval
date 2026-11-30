@@ -72,7 +72,7 @@ export async function runNativeCase(input: NativeRunInput): Promise<NativeRunOut
   };
 }
 
-export function markNative(environment: ExperimentEnvironment): ExperimentEnvironment {
+function markNative(environment: ExperimentEnvironment): ExperimentEnvironment {
   return { ...environment, nativeEngine: "native" } as ExperimentEnvironment;
 }
 

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-export const HEARTH_AGENT_RESULT_SCHEMA = "hearth-bench-agent-result/1";
+const HEARTH_AGENT_RESULT_SCHEMA = "hearth-bench-agent-result/1";
 
 export interface HearthOsAdapterOptions {
   hearthRoot: string;

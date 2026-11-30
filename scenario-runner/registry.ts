@@ -7,7 +7,7 @@ import { p1ScheduleScenarios } from "./p1-schedule.ts";
 import { paScenarios } from "./pa-scenarios.ts";
 import type { ScenarioHandler } from "./types.ts";
 
-export const scenarioHandlers: Record<string, ScenarioHandler> = {
+const scenarioHandlers: Record<string, ScenarioHandler> = {
   ...p0ActionScenarios,
   ...p0BoundaryScenarios,
   ...p0EffectScenarios,

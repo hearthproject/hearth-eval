@@ -10,7 +10,7 @@ import type {
 } from "@hearth/eval-core";
 import { createProviderAdapter, normalizeBaseUrl, ProviderError, type ChatProvider } from "./providers.ts";
 
-export const DEFAULT_BASE_URL = "https://api.deepseek.com/v1";
+const DEFAULT_BASE_URL = "https://api.deepseek.com/v1";
 
 interface StoredProviders {
   version: 1;
@@ -147,7 +147,7 @@ export function maskKey(apiKey: string | null | undefined): string | null {
   return `${apiKey.slice(0, 3)}…${apiKey.slice(-4)}`;
 }
 
-export function toView(config: LLMProviderConfig): NativeProviderView {
+function toView(config: LLMProviderConfig): NativeProviderView {
   return {
     id: config.id,
     name: config.name,

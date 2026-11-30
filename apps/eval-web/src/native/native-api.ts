@@ -2,7 +2,7 @@ import type { ExperimentsResponse, NativeProviderView, RunDetailResponse } from 
 
 /** Same-origin JSON client for the native console (`apps/eval-web/native.html`). */
 
-export class NativeApiError extends Error {
+class NativeApiError extends Error {
   readonly status: number;
   readonly code: string;
 

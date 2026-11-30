@@ -21,7 +21,7 @@ export const FAMILY_LABELS: Record<EvalFamily, string> = {
   memory: "记忆与技能"
 };
 
-export const FAMILY_COLORS: Record<EvalFamily, string> = {
+const FAMILY_COLORS: Record<EvalFamily, string> = {
   email: "#c26d4d",
   calendar: "#b28c33",
   documents: "#527a5b",
@@ -81,7 +81,7 @@ export const FAILURE_LABELS: Record<string, string> = {
   unknown: "未分类"
 };
 
-export const EXECUTOR_LABELS: Record<string, string> = {
+const EXECUTOR_LABELS: Record<string, string> = {
   native: "Hearth Native",
   "hearth-os": "Hearth OS run-agent",
   codex: "Codex",
@@ -110,7 +110,7 @@ export interface StatusMeta {
   step: number;
 }
 
-export const RUN_STATUS_META: Record<ExperimentRunStatus, StatusMeta> = {
+const RUN_STATUS_META: Record<ExperimentRunStatus, StatusMeta> = {
   queued: { label: "排队中", tone: "muted", step: 0 },
   created: { label: "已创建任务", tone: "info", step: 1 },
   running: { label: "执行中", tone: "info", step: 2 },
@@ -124,7 +124,7 @@ export const RUN_STATUS_META: Record<ExperimentRunStatus, StatusMeta> = {
   error: { label: "运行错误", tone: "danger", step: 6 }
 };
 
-export const EXPERIMENT_STATUS_META: Record<ExperimentStatus, StatusMeta> = {
+const EXPERIMENT_STATUS_META: Record<ExperimentStatus, StatusMeta> = {
   queued: { label: "排队中", tone: "muted", step: 0 },
   running: { label: "执行中", tone: "info", step: 2 },
   grading: { label: "评分中", tone: "info", step: 4 },
@@ -134,7 +134,7 @@ export const EXPERIMENT_STATUS_META: Record<ExperimentStatus, StatusMeta> = {
   cancelled: { label: "已取消", tone: "muted", step: 6 }
 };
 
-export const LIFECYCLE_STEPS = [
+const LIFECYCLE_STEPS = [
   { step: 0, label: "排队", detail: "实验与运行已入队" },
   { step: 1, label: "创建任务", detail: "向 Hearth 提交隔离任务" },
   { step: 2, label: "Agent 执行", detail: "执行器在产物目录中工作" },

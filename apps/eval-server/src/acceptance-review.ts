@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { AcceptanceJob, AcceptanceSemanticReview } from "@hearth/eval-core";
 import type { JudgeAdapter } from "./judge-adapter.ts";
 
-export const semanticCriteria = [
+const semanticCriteria = [
   { id: "accuracy", label: "项目事实准确", points: 1, rubric: "以 context.json 的固定项目事实为参照检查 delivery.md。不得矛盾、捏造功能或把计划描述成已实现；明确标注为建议的内容允许。" },
   { id: "completeness", label: "满足内容要求", points: 1, rubric: "delivery.md 必须实质满足 requirements.txt 的全部内容要求，不能只堆砌标题或关键词。" },
   { id: "clarity", label: "表达与受众适配", points: 1, rubric: "delivery.md 应清晰、连贯、适合 requirements.txt 指定受众；不得包含与交付无关的执行日志、自我验收宣言或大段过程说明。" }

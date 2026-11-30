@@ -252,7 +252,7 @@ function readTaskMetadata(config: JsonRecord): {
   };
 }
 
-export function resolveHarborJobDir(jobsRoot: string, requested: string): { absolute: string; relativePath: string } {
+function resolveHarborJobDir(jobsRoot: string, requested: string): { absolute: string; relativePath: string } {
   const root = resolve(jobsRoot);
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new BenchmarkImportError("JOB_NOT_FOUND", `Harbor jobs root does not exist: ${root}`, 404);

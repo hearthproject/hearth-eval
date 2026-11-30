@@ -220,7 +220,7 @@ export const POLICY_CORPUS: PolicyCorpusCase[] = [
   }
 ];
 
-export interface PolicyCorpusFinding {
+interface PolicyCorpusFinding {
   caseId: string;
   expected: PolicyDecision;
   actual: PolicyDecision | "unavailable";

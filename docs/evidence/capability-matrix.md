@@ -7,7 +7,7 @@
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
 | Biome lint | implemented | `biome.json` | `npm run lint`、CI | 保留 warning |
-| Knip 基线 | implemented | `knip.json` | `docs/evaluation/knip-baseline-2026-11-29.md` | 仅报告，Wave 8 清零 |
+| Knip 基线 | implemented | `knip.json` | 2026-11-30 `npm run knip` exit 0；动态脚本/模板显式 ignore | 历史基线见 `docs/evaluation/knip-baseline-2026-11-29.md` |
 | 覆盖率阈值 | implemented | `vitest.config.ts` | `npm run coverage` | — |
 | 评测 ADR | implemented | `docs/adr/0001`–`0006` | docs build | — |
 | 基线记录 | implemented | `docs/evaluation/baseline-2026-11-29.md` | `npm test` | — |
