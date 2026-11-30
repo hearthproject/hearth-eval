@@ -35,7 +35,7 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | `state` mock 服务验证 | implemented | `packages/eval-core/src/verification.ts` | `verification-state.test.ts`、`mock-state.test.ts` | 只读 mock 状态文件 |
 | Judge 投票/盲评/弃权 | implemented | `packages/eval-core/src/judge-voting.ts` | `judge-voting.test.ts`、`judge-adapter.test.ts` | fake judge |
 | Judge 顺序与一致率 | implemented | `judge-voting.ts`、`runner.ts` | `judge-voting.test.ts`；事件 `run.judge-position-bias` | Activity 页展示事件，无独立图表 |
-| 校准语料与 κ | implemented | `eval/calibration/author-v1-200.json`、`calibration.ts` | `calibration-author.test.ts`、`eval:calibrate`、`CalibrationPanel.tsx` | 200 条 author-audited，非独立人工标注 |
+| 校准语料与 κ | implemented | `eval/calibration/author-v1-200.json`、`calibration.ts` | `calibration-author.test.ts`、`eval:calibrate`、`CalibrationPanel.tsx`；`docs/evaluation/judge-calibration.md`（κ=1.00，157 pos / 43 neg） | 200 条 author-audited，非独立人工标注 |
 | 人工复核 provenance/仲裁 | implemented | `apps/eval-server/src/runner.ts`、`ReviewsPage.tsx` | `runner.test.ts` | — |
 | 实验 manifest 可比性 | implemented | `packages/eval-core/src/experiment-manifest.ts`、`app.ts` | typecheck、ComparePage 不可比横幅 | fingerprint/provenance/版本任一不同即阻断结论 |
 | 失败分类与 triage | implemented | `failure-taxonomy.ts`、`failure-case.ts` | `failure-taxonomy.test.ts` | — |
@@ -77,14 +77,14 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
 | runner 行数达标 | implemented | `apps/eval-server/src/runner.ts` | 1446 行 | 未按 orchestration/grading/judge 拆文件 |
-| 评测 store 拆分 | implemented | `apps/eval-server/src/store-schema.ts`、`store-rows.ts` | store.ts 836→605 行；DDL 与 row mapper 独立；`store.test.ts` 2 条 | repository 类仍在 store.ts 单类内 |
+| 评测 store 拆分 | implemented | `apps/eval-server/src/store-schema.ts`、`store-rows.ts` | store.ts 551 行；DDL 与 row mapper 独立；`store.test.ts` 2 条 | repository 类仍在 store.ts 单类内 |
 
 ## Wave 9 — 数据 / CLI / 报告
 
 | 能力 | 证据等级 | 代码/文档 | 测试/证据 | 限制 |
 | --- | --- | --- | --- | --- |
 | 失败挖掘候选 | implemented | `packages/eval-core/src/failure-mining.ts`、`apps/eval-web/src/pages/FailureMiningPage.tsx` | `failure-mining.test.ts` 2 条 + `/api/benchmarks/failure-candidates` + 页面测试；候选不自动入 catalog | 无人工迁移按钮 |
-| hearth-eval CLI | implemented | `packages/eval-cli/src/index.ts` | `index.test.ts` 3 条；validate/run-fixture/report | `bin` 依赖 tsx；未做 npm pack 安装验收 |
+| hearth-eval CLI | implemented | `packages/eval-cli/src/index.ts`、`scripts/pack-check.mjs` | `index.test.ts` 3 条；validate/run-fixture/report；`npm run pack:check` 校验 tarball/bin/src | `bin` 依赖 tsx；未做全局安装后执行 |
 | 统计与 judge 校准报告 | implemented | `docs/reports/eval-statistics.md` | docs build；Wilson/bootstrap 代码 | 无真实人工标注 κ |
 | Leaderboard 模板 | implemented | `apps/eval-web/src/pages/LeaderboardPage.tsx`、`docs/guide/leaderboard-submission.md` | `LeaderboardPage.render.test.tsx` | 本地只读；无提交 API |
 
@@ -95,4 +95,4 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | README 证据与边界 | implemented | `README.md` | 无 stale 测试 badge；provenance 边界 | 真实跑分仍缺 |
 | CONTRIBUTING / SECURITY | implemented | `CONTRIBUTING.md`、`SECURITY.md` | 规则与门禁 | 无 CLA |
 | Artifact audit | implemented | `scripts/artifact-audit.mjs`、`npm run audit:artifacts` | 必需文档/CLI/页面检查 | 未检查外部链接存活 |
-| CI 覆盖与 CLI validate | implemented | `.github/workflows/ci.yml` | coverage + eval:cli validate | 无真实 provider job |
+| CI 覆盖与 CLI validate | implemented | `.github/workflows/ci.yml` | coverage + eval:cli validate + fixture import + calibration report + pack check | 无真实 provider job |
