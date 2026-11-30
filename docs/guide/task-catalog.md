@@ -1,13 +1,13 @@
 ---
 title: 任务集
-description: 53 个离线 case、10 个任务族、5 个 live-only 冒烟、30 条 holdout 与 catalog v2 质量门禁。
+description: 63 个离线 case、10 个任务族、5 个 live-only 冒烟、30 条 holdout 与 catalog v2 质量门禁。
 ---
 
 # 任务集
 
 ## 数量与分布
 
-活动目录为 `eval/catalog/v2/cases/`，共 **53 个离线 case**：9 个任务族各 5 题，`desktop` 8 题（5 个 `DESK-*` + 3 个 `GUI-*` 截图定位题）。
+活动目录为 `eval/catalog/v2/cases/`，共 **63 个离线 case**：10 个任务族；`desktop` 8 题（5 个 `DESK-*` + 3 个 `GUI-*` 截图定位题），另含 10 道 `LONG-*` 长程题。
 
 | 任务族 | 数量 | 覆盖重点 |
 |---|---:|---|
@@ -89,3 +89,5 @@ live-only 任务没有 `golden/`，只提供 `case.json` 与文字冒烟说明�
 5. 为质量要求增加 judge rubric；
 6. 增加独立门禁、blocker、人工复核触发和 timeout；
 7. 更新 `catalog.json` 的 matrix，运行 `npm test` 与 `npm run eval:cli -- validate --repo . --json`。
+
+

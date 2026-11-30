@@ -18,7 +18,7 @@ npm run audit:artifacts
 npm run docs:build
 ```
 
-当前全量单测为 53 个测试文件 / 297 个测试；`npm run test:web` 为 3 个前端渲染测试文件 / 3 个测试。
+当前全量单测为 55 个测试文件 / 303 个测试；`npm run test:web` 为 3 个前端渲染测试文件 / 3 个测试。
 
 ## 新增 case
 
@@ -47,3 +47,4 @@ npm run docs:build
 - `apps/eval-server` 只做 HTTP/编排/存储；
 - `apps/eval-web` 不直接读 SQLite；
 - 单文件目标 < 1500 行；新增拆分优先按领域，不按技术层。
+

@@ -16,7 +16,7 @@ description: Harbor 执行、Hearth 作答、hearth-eval 导入与看板的代�
 - 被测对象是 Hearth 的 **native harness**：shell、文件读写、`apply_patch`、搜索、`run_tests`、上下文管理、token 预算。不是 UI、审批或记忆产品功能。
 - Hearth 以 **Harbor installed agent** 进入任务容器，在 `/app` 里执行，和 verifier 共享文件系统。
 - **Harbor 执行，hearth-eval 只读导入。** 不在 hearth-eval 里重写 Docker/Harbor，不对 trial 调 LLM judge。
-- 现有 53 个自定义 case 的 60/30/10 评分体系完全不动；benchmark 是平行域。
+- 现有 63 个自定义 case 的 60/30/10 评分体系完全不动；benchmark 是平行域。
 - 本机先跑 1 题 → 5 题 → 89 题 ×1；89 题 ×5 上 Linux 大机器。
 
 ## 1. 角色与边界
@@ -490,7 +490,7 @@ npm run check
 - [ ] `timeout` trial 显示超时，不作为模型答错。
 - [ ] `reward.json` 回退和 `reward.txt` 回退都能通过。
 - [ ] 原始 `jobs/` 目录未被修改。
-- [ ] 现有 53 个自定义 case 的测试全部通过。
+- [ ] 现有 63 个自定义 case 的测试全部通过。
 
 ## 10. 常见问题
 
@@ -504,3 +504,4 @@ npm run check
 | Docker 起不来 | Docker Desktop daemon、WSL2、`.wslconfig` 内存 |
 | 89×5 太慢/爆盘 | 本机不要跑全量；换 32C/64G/200GB Linux 主机 |
 | 对比报 `DATASET_MISMATCH` | 两个 run 的 dataset/version 不一致，不能直接比 |
+

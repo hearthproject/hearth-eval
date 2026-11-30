@@ -69,3 +69,4 @@ npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcil
 - `eval/scenario-runs/<timestamp>/<scenario>/run-N/evidence.json`：单次运行的输入、断言和证据。
 
 任一场景失败时命令以非零状态退出。`eval/scenario-runs/` 是生成物，不纳入版本控制。2026-11-27 在本地隔离环境运行完整场景包，25 个场景共 75 次运行全部通过；这只证明当前代码路径和故障边界，不替代真实模型、真实设备、真实账户和长期运行验收。
+

@@ -6,7 +6,7 @@
 
 ### 评测控制面
 
-- catalog v2：53 个离线 case（10 个任务族，desktop 8 题含 3 个 GUI 截图题）、5 个 live-only 冒烟；`eval/catalog/holdout.json` 固定 30 条 holdout，普通实验默认不可选。
+- catalog v2：63 个离线 case（10 个任务族，desktop 8 题含 3 个 GUI 截图题）、5 个 live-only 冒烟；`eval/catalog/holdout.json` 固定 30 条 holdout，普通实验默认不可选。
 - 严格 60/30/10 评分、通过线 80、5 类独立门禁（trajectory / action / knowledge / system / safety）、8 项指标；blocker 失败直接归零，证据不足进入复核。
 - 实验编排支持 1–5 次重复、并发 1–8、自动重试、Judge 1/3 票与盲评、实验级 USD 预算、Harness Variant 与 baseline 实验。
 - EvalTrace 持久化与 `primaryCause` 归因；中断恢复与 checkpoint 续跑；固定证据 replay、回归门禁与实验对比（Wilson 区间与族级 delta）。
@@ -32,4 +32,7 @@
 - `npm run pack:check` 校验 CLI tarball/bin/src；`npm run audit:artifacts` 检查必需文档、页面与脚本。
 - CI 覆盖 lint、knip、单测、前端测试、类型检查、catalog 校验、holdout 检查、覆盖率、fixture 导入、校准报告、打包、构建与文档站。
 - `SECURITY.md`、`CONTRIBUTING.md` 与 leaderboard submission schema。
-- 全量单测 53 个测试文件 / 297 个测试通过；前端渲染测试单独运行。
+- 全量单测 55 个测试文件 / 303 个测试通过；前端渲染测试单独运行。
+
+
+
