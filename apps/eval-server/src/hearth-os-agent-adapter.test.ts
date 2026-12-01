@@ -34,7 +34,7 @@ describe("Hearth OS executor selection", () => {
         return { schemaVersion: "hearth-bench-agent-result/1", status: "completed", turns: 2, toolCalls: 1, outDir: input.outDir, raw: { status: "completed" } };
       }
     } as unknown as HearthOsAdapter;
-    const adapter = new HearthOsAgentAdapter({ engine, outputRoot: root });
+    const adapter = new HearthOsAgentAdapter({ engine, outputRoot: root, repoRoot: root, sandboxWorkspace: root });
     const { task } = await adapter.createTask({
       externalRef: "ref-1",
       title: "t",
@@ -50,7 +50,7 @@ describe("Hearth OS executor selection", () => {
     expect(view.runs?.[0]).toMatchObject({ attempt: 1, status: "completed" });
     expect(view.artifacts?.map((item) => item.relativePath)).toContain("result.json");
     const artifacts = await adapter.getArtifacts({ taskId: task.id, outputDir: root });
-    expect(JSON.parse(readFileSync(join(root, task.id, "workspace", "result.json"), "utf8"))).toEqual({ ok: true });
+    expect(JSON.parse(readFileSync(join(root, "result.json"), "utf8"))).toEqual({ ok: true });
     expect(artifacts["result.json"]?.text).toBe("{\"ok\":true}");
     const executors = await adapter.executors();
     expect(executors.executors).toEqual([expect.objectContaining({ id: "hearth-os" })]);
@@ -60,7 +60,7 @@ describe("Hearth OS executor selection", () => {
     const root = mkdtempSync(join(tmpdir(), "hearth-os-route-"));
     roots.push(root);
     const engine = { run: async () => ({ schemaVersion: "x", status: "completed", outDir: root, raw: {} }) } as unknown as HearthOsAdapter;
-    const hearthOs = new HearthOsAgentAdapter({ engine, outputRoot: root });
+    const hearthOs = new HearthOsAgentAdapter({ engine, outputRoot: root, repoRoot: root, sandboxWorkspace: root });
     const primary = stubAdapter("hearth");
     const native = stubAdapter("native");
     const composite = new CompositeAgentAdapter({ primary, native, hearthOs });

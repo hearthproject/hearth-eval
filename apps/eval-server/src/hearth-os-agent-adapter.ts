@@ -1,13 +1,26 @@
 import { randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, extname, join, relative } from "node:path";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
 import type { ArtifactMap, EvalTaskRequest, EvalTrace } from "@hearth/eval-core";
+import { buildEvalTrace, type RawTraceEvent } from "@hearth/eval-core";
 import type { AgentAdapter, AgentArtifactRequest, AgentTask, AgentTaskView } from "./agent-adapter.ts";
 import { HearthOsAdapter, type HearthOsRunResult } from "./hearth-os-adapter.ts";
 
-type InternalTask = AgentTask & { outputDir: string; workspace: string; result: HearthOsRunResult | null; startedAt: string; finishedAt: string | null };
+type InternalTask = AgentTask & {
+  outputDir: string;
+  workspace: string;
+  inputNames: Set<string>;
+  result: HearthOsRunResult | null;
+  startedAt: string;
+  finishedAt: string | null;
+};
 
-const TEXT_EXTENSIONS = new Set([".txt", ".md", ".json", ".jsonl", ".csv", ".yaml", ".yml", ".html", ".xml", ".log"]);
+const TEXT_EXTENSIONS = new Set([
+  ".txt", ".md", ".json", ".jsonl", ".csv", ".yaml", ".yml", ".html", ".xml", ".log",
+  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".sh", ".bash", ".zsh",
+  ".css", ".scss", ".sql", ".toml", ".ini", ".cfg", ".conf", ".env",
+  ".go", ".rs", ".java", ".kt", ".c", ".h", ".cpp", ".hpp", ".cs", ".rb", ".php"
+]);
 
 /**
  * Turn the one-shot `run-agent` bridge into an AgentAdapter so the executor
@@ -16,19 +29,27 @@ const TEXT_EXTENSIONS = new Set([".txt", ".md", ".json", ".jsonl", ".csv", ".yam
 export class HearthOsAgentAdapter implements AgentAdapter {
   readonly baseUrl = "hearth-os://local";
   private readonly engine: HearthOsAdapter;
-  private readonly outputRoot: string;
+  private readonly repoRoot: string;
+  private readonly agentRunRoot: string;
+  private readonly hearthRoot: string;
+  private readonly modelName: string;
+  private readonly sandboxWorkspace: string | null;
   private readonly tasks = new Map<string, InternalTask>();
 
-  constructor(options: { engine: HearthOsAdapter; outputRoot: string });
-  constructor(options: { hearthRoot: string; model: string; baseUrl: string; apiKey: string; outputRoot: string; sandbox?: string; timeoutMs?: number });
+  constructor(options: { engine: HearthOsAdapter; repoRoot?: string; outputRoot?: string; sandboxWorkspace?: string });
+  constructor(options: { hearthRoot: string; model: string; baseUrl: string; apiKey: string; protocol?: string; variant?: string; repoRoot?: string; outputRoot?: string; sandbox?: string; sandboxWorkspace?: string; timeoutMs?: number });
   constructor(options: {
     engine?: HearthOsAdapter;
     hearthRoot?: string;
     model?: string;
     baseUrl?: string;
     apiKey?: string;
-    outputRoot: string;
+    protocol?: string;
+    variant?: string;
+    repoRoot?: string;
+    outputRoot?: string;
     sandbox?: string;
+    sandboxWorkspace?: string;
     timeoutMs?: number;
   }) {
     this.engine = options.engine ?? new HearthOsAdapter({
@@ -36,22 +57,43 @@ export class HearthOsAgentAdapter implements AgentAdapter {
       model: options.model ?? "",
       baseUrl: options.baseUrl ?? "",
       apiKey: options.apiKey ?? "",
+      ...(options.protocol ? { protocol: options.protocol } : {}),
+      ...(options.variant ? { variant: options.variant } : {}),
       ...(options.sandbox ? { sandbox: options.sandbox } : {}),
       ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {})
     });
-    this.outputRoot = options.outputRoot;
-    mkdirSync(this.outputRoot, { recursive: true });
+    this.repoRoot = resolve(options.repoRoot ?? process.cwd());
+    this.agentRunRoot = join(this.repoRoot, ".hearth", "agent-runs");
+    this.hearthRoot = resolve(options.hearthRoot ?? "");
+    this.modelName = options.model ?? "";
+    const configuredWorkspace = options.sandboxWorkspace ?? null;
+    this.sandboxWorkspace = configuredWorkspace ? resolve(configuredWorkspace) : null;
+    if (this.sandboxWorkspace && /^[A-Za-z]:\\?$/.test(this.sandboxWorkspace)) {
+      throw new Error(`sandboxWorkspace must not be a drive root: ${this.sandboxWorkspace}`);
+    }
+    mkdirSync(this.agentRunRoot, { recursive: true });
   }
 
   async createTask(body: EvalTaskRequest): Promise<{ task: AgentTask; created: boolean }> {
     const id = `hearth-os-${randomUUID()}`;
-    const outputDir = join(this.outputRoot, id);
-    const workspace = join(outputDir, "workspace");
+    const outputDir = isAbsolute(body.outputDir) ? resolve(body.outputDir) : resolve(this.repoRoot, body.outputDir);
+    if (resolve(outputDir) !== resolve(this.repoRoot)) {
+      rmSync(outputDir, { recursive: true, force: true });
+    }
+    const workspace = this.sandboxWorkspace ?? outputDir;
+    if (this.sandboxWorkspace) {
+      // A flat path directly under the drive root keeps every ancestor
+      // traversable for the AppContainer token; nested D:\ workspaces are not.
+      rmSync(workspace, { recursive: true, force: true });
+    }
     mkdirSync(workspace, { recursive: true });
+    const inputNames = new Set<string>();
+    for (const name of this.stageCaseAssets(body.externalRef, workspace)) inputNames.add(name);
     for (const input of body.inputs) {
-      if (input.kind === "file" && existsSync(input.value)) {
-        cpSync(input.value, join(workspace, basename(input.value)), { recursive: true });
-      }
+      if (input.kind !== "file" || !existsSync(input.value)) continue;
+      const target = join(workspace, basename(input.value));
+      cpSync(input.value, target, { recursive: true });
+      inputNames.add(basename(input.value));
     }
     const task: InternalTask = {
       id,
@@ -59,6 +101,7 @@ export class HearthOsAgentAdapter implements AgentAdapter {
       externalRef: body.externalRef,
       outputDir,
       workspace,
+      inputNames,
       result: null,
       startedAt: new Date().toISOString(),
       finishedAt: null,
@@ -68,17 +111,27 @@ export class HearthOsAgentAdapter implements AgentAdapter {
     };
     this.tasks.set(id, task);
     const instruction = buildInstruction(body, workspace);
+    const agentOutDir = join(this.agentRunRoot, id);
+    const budget = readCaseBudget(this.repoRoot, body.externalRef);
+    mkdirSync(agentOutDir, { recursive: true });
     void this.engine.run({
       instruction,
       workspace,
-      outDir: outputDir,
+      outDir: agentOutDir,
+      ...(budget.maxTokens ? { maxTokens: budget.maxTokens } : {}),
+      ...(body.harnessVariantId ? { variant: body.harnessVariantId } : {}),
       ...(body.timeoutMs ? { maxDurationSeconds: Math.max(1, Math.floor(body.timeoutMs / 1000)) } : {})
     }).then((result) => {
       task.result = result;
-      task.status = result.status === "completed" ? "completed" : result.status;
+      task.status = result.status === "completed" ? "completed" : "failed";
+      if (result.status !== "completed") {
+        task.error = { message: `run-agent status: ${result.status}${result.summary ? ` · ${result.summary}` : ""}` };
+      }
       task.finishedAt = new Date().toISOString();
-      task.runs = [{ attempt: 1, status: task.status, ...(result.usage ? { usage: result.usage as { inputTokens?: number; outputTokens?: number } } : {}) }];
-      task.artifacts = listArtifacts(workspace);
+      const usage = toRunUsage(result.usage);
+      task.runs = [{ attempt: 1, status: task.status, ...(usage ? { usage } : {}) }];
+      publishWorkspace(workspace, outputDir);
+      task.artifacts = listArtifacts(outputDir, inputNames);
     }).catch((error) => {
       task.status = "failed";
       task.error = { message: error instanceof Error ? error.message : String(error) };
@@ -92,7 +145,7 @@ export class HearthOsAgentAdapter implements AgentAdapter {
     const task = this.requireTask(taskId);
     return {
       task: publicTask(task),
-      ...(task.artifacts ? { artifacts: task.artifacts.map((artifact) => ({ ...artifact, absolutePath: join(task.workspace, artifact.relativePath) })) } : {}),
+      ...(task.artifacts ? { artifacts: task.artifacts.map((artifact) => ({ ...artifact, absolutePath: join(task.outputDir, artifact.relativePath) })) } : {}),
       runs: task.runs ?? [],
       approvals: task.approvals ?? [],
       events: task.result ? [{ type: "hearth-os.result", at: task.finishedAt, payload: task.result.raw }] : []
@@ -101,40 +154,78 @@ export class HearthOsAgentAdapter implements AgentAdapter {
 
   async getArtifacts(request: AgentArtifactRequest): Promise<ArtifactMap> {
     const task = this.requireTask(request.taskId);
-    return readArtifacts(task.workspace);
+    return readArtifacts(task.outputDir, task.inputNames);
   }
 
   async getTrace(taskId: string): Promise<EvalTrace> {
     const task = this.requireTask(taskId);
     const result = task.result;
-    return {
-      taskId,
-      fetchedAt: new Date().toISOString(),
-      events: [{
-        seq: 1,
-        type: "hearth-os.result",
+    const raw = result?.raw ?? {};
+    const events: RawTraceEvent[] = [];
+    const toolEvents = Array.isArray(raw.toolEvents) ? raw.toolEvents : [];
+    for (const item of toolEvents) {
+      if (!item || typeof item !== "object") continue;
+      const record = item as Record<string, unknown>;
+      events.push({
+        seq: events.length + 1,
+        type: "tool.call",
         runId: taskId,
-        step: result?.turns ?? 0,
-        phase: "other",
-        payload: { status: task.status, summary: result?.summary ?? null, toolCalls: result?.toolCalls ?? 0 },
+        payload: {
+          callId: typeof record.callId === "string" ? record.callId : undefined,
+          name: typeof record.name === "string" ? record.name : "unknown",
+          effect: typeof record.effect === "string" ? record.effect : "unknown",
+          args: record.args && typeof record.args === "object" ? record.args : {}
+        },
+        createdAt: typeof record.at === "string" ? record.at : task.startedAt
+      });
+    }
+    const metrics = raw.metrics && typeof raw.metrics === "object" ? raw.metrics as Record<string, unknown> : {};
+    const compactions = typeof metrics.compactions === "number" && Number.isFinite(metrics.compactions)
+      ? Math.max(0, Math.floor(metrics.compactions))
+      : 0;
+    for (let index = 0; index < compactions; index += 1) {
+      events.push({
+        seq: events.length + 1,
+        type: "runtime.compacted",
+        runId: taskId,
+        payload: { compacted: true },
         createdAt: task.finishedAt ?? task.startedAt
-      }],
-      truncated: false,
-      steps: result?.turns ?? 0,
-      toolCalls: result?.toolCalls ?? 0,
-      approvals: 0,
-      effects: 0,
-      sideEffectCalls: 0,
-      duplicateEffects: 0,
-      compactions: 0,
-      artifacts: task.artifacts?.length ?? 0,
-      errors: [],
-      primaryCause: "none"
-    };
+      });
+    }
+    events.push({
+      seq: events.length + 1,
+      type: "hearth-os.result",
+      runId: taskId,
+      payload: { status: task.status, summary: result?.summary ?? null, toolCalls: result?.toolCalls ?? 0 },
+      createdAt: task.finishedAt ?? task.startedAt
+    });
+    const trace = buildEvalTrace(taskId, events, {
+      taskStatus: task.status,
+      ...(task.error?.message ? { error: task.error.message } : {}),
+      fetchedAt: new Date().toISOString()
+    });
+    trace.steps = result?.turns ?? trace.steps;
+    trace.toolCalls = result?.toolCalls ?? trace.toolCalls;
+    trace.artifacts = task.artifacts?.length ?? trace.artifacts;
+    return trace;
   }
 
-  async getCost(): Promise<{ usd: number | null; pricingSnapshotId: string | null }> {
-    return { usd: null, pricingSnapshotId: null };
+  async getCost(taskId: string): Promise<{ usd: number | null; pricingSnapshotId: string | null; breakdown?: Record<string, unknown> | null }> {
+    const task = this.requireTask(taskId);
+    const usage = toRunUsage(task.result?.usage);
+    const price = priceFor(this.hearthRoot, this.modelName);
+    if (!usage || !price) return { usd: null, pricingSnapshotId: null };
+    const input = usage.inputTokens ?? 0;
+    const cached = usage.cachedInputTokens ?? 0;
+    const output = usage.outputTokens ?? 0;
+    const usd = (Math.max(0, input - cached) * price.input
+      + cached * price.cachedInput
+      + output * price.output) / 1_000_000;
+    return {
+      usd: Number(usd.toFixed(6)),
+      pricingSnapshotId: `pricing:${this.modelName}`,
+      breakdown: { input, cachedInput: cached, output, usdPerMillion: price }
+    };
   }
 
   async cancelTask(taskId: string): Promise<Record<string, unknown>> {
@@ -151,6 +242,20 @@ export class HearthOsAgentAdapter implements AgentAdapter {
 
   async executors(): Promise<Record<string, unknown>> {
     return { executors: [{ id: "hearth-os", label: "Hearth OS run-agent", kind: "hearth-os", status: "available" }] };
+  }
+
+  private stageCaseAssets(externalRef: string, workspace: string): string[] {
+    const caseId = caseIdFromExternalRef(externalRef);
+    if (!caseId) return [];
+    const caseDir = join(this.repoRoot, "eval", "catalog", "v2", "cases", caseId);
+    if (!existsSync(caseDir)) return [];
+    const names: string[] = [];
+    for (const entry of readdirSync(caseDir, { withFileTypes: true })) {
+      if (entry.name === "case.json" || entry.name === "golden" || entry.name.startsWith(".")) continue;
+      cpSync(join(caseDir, entry.name), join(workspace, entry.name), { recursive: true });
+      names.push(entry.name);
+    }
+    return names;
   }
 
   private requireTask(taskId: string): InternalTask {
@@ -188,7 +293,7 @@ function buildInstruction(body: EvalTaskRequest, workspace: string): string {
   ].join("\n");
 }
 
-function listArtifacts(workspace: string): Array<{ relativePath: string; mimeType: string; bytes: number }> {
+function listArtifacts(workspace: string, _inputNames: Set<string>): Array<{ relativePath: string; mimeType: string; bytes: number }> {
   const artifacts: Array<{ relativePath: string; mimeType: string; bytes: number }> = [];
   walk(workspace, (absolute) => {
     const relativePath = relative(workspace, absolute).replaceAll("\\", "/");
@@ -199,7 +304,7 @@ function listArtifacts(workspace: string): Array<{ relativePath: string; mimeTyp
   return artifacts;
 }
 
-function readArtifacts(workspace: string): ArtifactMap {
+function readArtifacts(workspace: string, _inputNames: Set<string>): ArtifactMap {
   const artifacts: ArtifactMap = {};
   walk(workspace, (absolute) => {
     const relativePath = relative(workspace, absolute).replaceAll("\\", "/");
@@ -211,6 +316,70 @@ function readArtifacts(workspace: string): ArtifactMap {
     artifacts[relativePath] = { text, bytes: stats.size, mimeType: mimeForArtifact(absolute) };
   });
   return artifacts;
+}
+
+function toRunUsage(raw: Record<string, unknown> | undefined): { inputTokens?: number; outputTokens?: number; cachedInputTokens?: number; cacheWriteInputTokens?: number; reasoningTokens?: number } | undefined {
+  if (!raw) return undefined;
+  const number = (value: unknown): number | undefined => typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  const inputTokens = number(raw.inputTokens);
+  const outputTokens = number(raw.outputTokens);
+  const cachedInputTokens = number(raw.cachedInputTokens);
+  const cacheWriteInputTokens = number(raw.cacheWriteInputTokens);
+  const reasoningTokens = number(raw.reasoningOutputTokens) ?? number(raw.reasoningTokens);
+  if ([inputTokens, outputTokens, cachedInputTokens, cacheWriteInputTokens, reasoningTokens].every((value) => value === undefined)) return undefined;
+  return {
+    ...(inputTokens !== undefined ? { inputTokens } : {}),
+    ...(outputTokens !== undefined ? { outputTokens } : {}),
+    ...(cachedInputTokens !== undefined ? { cachedInputTokens } : {}),
+    ...(cacheWriteInputTokens !== undefined ? { cacheWriteInputTokens } : {}),
+    ...(reasoningTokens !== undefined ? { reasoningTokens } : {})
+  };
+}
+
+function priceFor(hearthRoot: string, model: string): { input: number; cachedInput: number; output: number } | null {
+  if (!hearthRoot || !model) return null;
+  try {
+    const raw = JSON.parse(readFileSync(join(hearthRoot, "config", "pricing.json"), "utf8")) as {
+      rows?: Array<{ modelPattern?: string; inputPerMTok?: number; cachedInputPerMTok?: number; outputPerMTok?: number }>;
+    };
+    const row = (raw.rows ?? []).find((entry) => entry.modelPattern === model || (entry.modelPattern ? new RegExp(entry.modelPattern).test(model) : false));
+    if (!row) return null;
+    const input = Number(row.inputPerMTok);
+    const cachedInput = Number(row.cachedInputPerMTok ?? input);
+    const output = Number(row.outputPerMTok);
+    if (![input, cachedInput, output].every(Number.isFinite)) return null;
+    return { input, cachedInput, output };
+  } catch {
+    return null;
+  }
+}
+
+function caseIdFromExternalRef(externalRef: string): string | null {
+  const parts = externalRef.split(":");
+  const candidate = parts[2];
+  return candidate && /^[A-Za-z0-9_-]+$/.test(candidate) ? candidate : null;
+}
+
+function readCaseBudget(repoRoot: string, externalRef: string): { maxTokens?: number } {
+  const caseId = caseIdFromExternalRef(externalRef);
+  if (!caseId) return {};
+  try {
+    const raw = JSON.parse(readFileSync(join(repoRoot, "eval", "catalog", "v2", "cases", caseId, "case.json"), "utf8")) as { budgets?: { maxTokens?: number } };
+    const maxTokens = Number(raw.budgets?.maxTokens);
+    return Number.isFinite(maxTokens) && maxTokens > 0 ? { maxTokens } : {};
+  } catch {
+    return {};
+  }
+}
+
+function publishWorkspace(workspace: string, outputDir: string): void {
+  if (resolve(workspace) === resolve(outputDir)) return;
+  rmSync(outputDir, { recursive: true, force: true });
+  mkdirSync(outputDir, { recursive: true });
+  for (const entry of readdirSync(workspace, { withFileTypes: true })) {
+    if (entry.name === ".hearth" || entry.name.startsWith(".")) continue;
+    cpSync(join(workspace, entry.name), join(outputDir, entry.name), { recursive: true });
+  }
 }
 
 function walk(directory: string, visit: (file: string) => void): void {

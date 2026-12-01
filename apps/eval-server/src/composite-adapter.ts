@@ -34,6 +34,11 @@ export class CompositeAgentAdapter implements AgentAdapter {
     return this.pickTask(taskId).getTrace!(taskId);
   }
 
+  getCost(taskId: string): Promise<{ usd: number | null; pricingSnapshotId: string | null; breakdown?: Record<string, unknown> | null }> {
+    const adapter = this.pickTask(taskId);
+    return adapter.getCost ? adapter.getCost(taskId) : Promise.resolve({ usd: null, pricingSnapshotId: null });
+  }
+
   cancelTask(taskId: string): Promise<Record<string, unknown>> {
     return this.pickTask(taskId).cancelTask(taskId);
   }

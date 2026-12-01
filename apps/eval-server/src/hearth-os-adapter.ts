@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const HEARTH_AGENT_RESULT_SCHEMA = "hearth-bench-agent-result/1";
 
@@ -9,6 +9,8 @@ export interface HearthOsAdapterOptions {
   model: string;
   baseUrl: string;
   apiKey: string;
+  protocol?: string;
+  variant?: string;
   sandbox?: string;
   node?: string;
   timeoutMs?: number;
@@ -20,6 +22,7 @@ export interface HearthOsRunInput {
   outDir: string;
   maxDurationSeconds?: number;
   maxTokens?: number;
+  variant?: string;
 }
 
 export interface HearthOsRunResult {
@@ -46,6 +49,8 @@ export class HearthOsAdapter {
   private readonly model: string;
   private readonly baseUrl: string;
   private readonly apiKey: string;
+  private readonly protocol: string;
+  private readonly variant: string;
   private readonly sandbox: string;
   private readonly node: string;
   private readonly timeoutMs: number;
@@ -61,6 +66,8 @@ export class HearthOsAdapter {
     this.model = options.model;
     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
     this.apiKey = options.apiKey;
+    this.protocol = options.protocol ?? "openai-chat";
+    this.variant = options.variant ?? "baseline";
     this.sandbox = options.sandbox ?? "docker";
     this.node = options.node ?? process.execPath;
     this.timeoutMs = options.timeoutMs ?? 3_600_000;
@@ -81,11 +88,13 @@ export class HearthOsAdapter {
       "--base-url", this.baseUrl,
       "--model", this.model,
       "--api-key", this.apiKey,
+      "--protocol", this.protocol,
+      "--variant", input.variant ?? this.variant,
       "--benchmark",
       "--sandbox", this.sandbox,
       "--json-out", join(out, "agent.json"),
       "--max-duration", String(input.maxDurationSeconds ?? 1800),
-      "--max-tokens", String(input.maxTokens ?? 240_000)
+      "--max-tokens", String(input.maxTokens ?? 600_000)
     ];
   }
 
@@ -130,7 +139,7 @@ export function parseHearthOsResult(stdout: string, outDir: string): HearthOsRun
 
 function spawnCapture(command: string[], cwd: string, timeoutMs: number): Promise<{ stdout: string; stderr: string; exitCode: number | null; timedOut: boolean }> {
   return new Promise((resolvePromise) => {
-    const child = spawn(command[0] as string, command.slice(1), { cwd, windowsHide: true });
+    const child = spawn(command[0] as string, command.slice(1), { cwd, windowsHide: true, env: benchmarkEnv() });
     let stdout = "";
     let stderr = "";
     let timedOut = false;
@@ -149,4 +158,25 @@ function spawnCapture(command: string[], cwd: string, timeoutMs: number): Promis
       resolvePromise({ stdout, stderr, exitCode: code, timedOut });
     });
   });
+}
+
+/**
+ * The desktop runtime injects a Windows sandbox shim into PATH. That shim is
+ * not executable inside a real AppContainer/Docker sandbox, so run-agent gets
+ * a PATH with a normal PowerShell first.
+ */
+function benchmarkEnv(): NodeJS.ProcessEnv {
+  if (process.platform !== "win32") return process.env;
+  const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
+  const extras = [
+    dirname(process.execPath),
+    join(systemRoot, "System32"),
+    join(systemRoot, "System32", "WindowsPowerShell", "v1.0"),
+    "C:\\Program Files\\Git\\cmd",
+    "C:\\Program Files\\Docker\\Docker\\resources\\bin"
+  ];
+  const pathParts = (process.env.PATH ?? "")
+    .split(";")
+    .filter((part) => part && !/sandbox_runtime|sandbox_envs_dir/i.test(part));
+  return { ...process.env, PATH: [...new Set([...extras, ...pathParts])].join(";") };
 }

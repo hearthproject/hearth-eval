@@ -62,7 +62,9 @@ async function main(): Promise<void> {
         model: process.env.HEARTH_OS_MODEL,
         baseUrl: process.env.HEARTH_OS_BASE_URL,
         apiKey: process.env.HEARTH_OS_API_KEY,
-        outputRoot: join(ARTIFACT_ROOT, "hearth-os"),
+        protocol: process.env.HEARTH_OS_PROTOCOL ?? "openai-chat",
+        ...(process.env.HEARTH_OS_VARIANT ? { variant: process.env.HEARTH_OS_VARIANT } : {}),
+        repoRoot: REPO_ROOT,
         ...(process.env.HEARTH_OS_SANDBOX ? { sandbox: process.env.HEARTH_OS_SANDBOX } : {})
       });
     } catch (error) {

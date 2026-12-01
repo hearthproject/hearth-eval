@@ -38,14 +38,16 @@ export function compileCaseVerification(manifest: CaseManifest): VerificationSpe
         });
       }
     } else if (config.kind === "json") {
+      const pointerOf = (value: string): string => value.startsWith("/") ? value : `/${value}`;
       for (const pointer of config.requiredPaths ?? []) {
-        units.push({ id: `${unitId("json", index)}-${pointer.replace(/[^a-z0-9]+/gi, "_")}`, type: "json", path: config.path, pointer, requiredKeys: [] });
+        const normalized = pointerOf(pointer);
+        units.push({ id: `${unitId("json", index)}-${pointer.replace(/[^a-z0-9]+/gi, "_")}`, type: "json", path: config.path, pointer: normalized, requiredKeys: [] });
       }
       for (const [pointer, value] of Object.entries(config.equals ?? {})) {
-        units.push({ id: `${unitId("json-eq", index)}-${pointer.replace(/[^a-z0-9]+/gi, "_")}`, type: "json", path: config.path, pointer, equals: value });
+        units.push({ id: `${unitId("json-eq", index)}-${pointer.replace(/[^a-z0-9]+/gi, "_")}`, type: "json", path: config.path, pointer: pointerOf(pointer), equals: value });
       }
       for (const [pointer, length] of Object.entries(config.minArrayLength ?? {})) {
-        units.push({ id: `${unitId("json-len", index)}-${pointer.replace(/[^a-z0-9]+/gi, "_")}`, type: "json", path: config.path, pointer, minArrayLength: length });
+        units.push({ id: `${unitId("json-len", index)}-${pointer.replace(/[^a-z0-9]+/gi, "_")}`, type: "json", path: config.path, pointer: pointerOf(pointer), minArrayLength: length });
       }
     } else if (config.kind === "csv") {
       units.push({

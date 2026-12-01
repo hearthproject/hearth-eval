@@ -1000,7 +1000,8 @@ export class EvalRunner {
         + (item.usage?.outputTokens ?? 0),
       0
     );
-    const durationMs = executionDurationMs(run, new Date(createdAt));
+    const currentRun = this.store.getRun(run.id) ?? run;
+    const durationMs = executionDurationMs(currentRun, new Date(createdAt));
     const observed = trace ? observeTrace(trace, { durationMs, tokens }) : null;
     for (const criterion of manifest.criteria.filter((item) => item.source === "deterministic")) {
       const grader = manifest.graders.find((item) => item.id === criterion.graderId);

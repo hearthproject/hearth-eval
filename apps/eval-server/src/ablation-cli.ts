@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCaseCatalog } from "@hearth/eval-core/node";
@@ -15,7 +15,7 @@ const planPath = join(repoRoot, "docs", "reports", "ablation-plan.json");
 const variants = ["baseline", "ledger-off", "tools-deferred", "context-compact"];
 const executor = process.env.ABLATION_EXECUTOR ?? "native";
 const repetitions = 3;
-const maxConcurrency = 2;
+const maxConcurrency = Number(process.env.ABLATION_MAX_CONCURRENCY ?? 1);
 const MATRIX_TAG = "ablation-matrix";
 
 function matrixCases(): string[] {
@@ -92,6 +92,28 @@ interface VariantStats {
   avgOutputTokens: number | null;
 }
 
+function runMetrics(store: EvalStore, run: { id: string; outputDir: string }): RunMetrics | null {
+  const metric = store.getRunMetrics(run.id);
+  if (!metric || (metric.sideEffectCalls !== undefined && metric.sideEffectCalls !== null)) return metric;
+  const tracePath = join(repoRoot, run.outputDir, "trace.json");
+  if (!existsSync(tracePath)) return metric;
+  try {
+    const trace = JSON.parse(readFileSync(tracePath, "utf8")) as {
+      sideEffectCalls?: number;
+      duplicateEffects?: number;
+      compactions?: number;
+    };
+    return {
+      ...metric,
+      ...(typeof trace.sideEffectCalls === "number" ? { sideEffectCalls: trace.sideEffectCalls } : {}),
+      ...(typeof trace.duplicateEffects === "number" ? { duplicateEffects: trace.duplicateEffects } : {}),
+      ...(typeof trace.compactions === "number" ? { compactions: trace.compactions } : {})
+    };
+  } catch {
+    return metric;
+  }
+}
+
 function runDurationMs(run: { taskStartedAt?: string | null; taskFinishedAt?: string | null; startedAt: string | null; finishedAt: string | null }): number | null {
   const start = run.taskStartedAt ?? run.startedAt;
   const end = run.taskFinishedAt ?? run.finishedAt;
@@ -119,7 +141,7 @@ function collect(): Map<string, VariantStats> {
     const runs = experiment ? store.listRuns(experiment.id) : [];
     const resolved = runs.filter((run) => ["passed", "failed", "error"].includes(run.status));
     const passed = resolved.filter((run) => run.status === "passed").length;
-    const metrics = runs.map((run) => store.getRunMetrics(run.id));
+    const metrics = runs.map((run) => runMetrics(store, run));
     const durations = runs.map(runDurationMs).filter((value): value is number => value !== null);
     const priced = metrics.filter((metric): metric is RunMetrics => !!metric && metric.costUsd !== null && metric.costUsd !== undefined);
     const traced = metrics.filter((metric): metric is RunMetrics => !!metric && metric.sideEffectCalls !== undefined && metric.sideEffectCalls !== null);
@@ -185,8 +207,8 @@ function pairedDuplicateRateAgainstBaseline(store: EvalStore, baselineId: string
     if (!candidate) continue;
     if (!["passed", "failed", "error"].includes(baseline.status)) continue;
     if (!["passed", "failed", "error"].includes(candidate.status)) continue;
-    const leftRate = duplicateRate(store.getRunMetrics(baseline.id));
-    const rightRate = duplicateRate(store.getRunMetrics(candidate.id));
+    const leftRate = duplicateRate(runMetrics(store, baseline));
+    const rightRate = duplicateRate(runMetrics(store, candidate));
     if (leftRate === null || rightRate === null) continue;
     left.push(leftRate);
     right.push(rightRate);

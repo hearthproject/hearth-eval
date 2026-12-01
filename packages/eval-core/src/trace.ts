@@ -99,7 +99,16 @@ function stableValue(value: unknown): string {
 
 export function attributePrimaryCause(events: EvalTraceEvent[], context: TraceContext = {}): AttributionCause {
   if (events.length === 0) return context.taskStatus === "completed" ? "trace_unavailable" : "unknown";
-  const text = events.map((event) => `${event.type} ${JSON.stringify(event.payload)}`).join("\n").toLowerCase();
+  const text = events
+    .map((event) => [
+      event.type,
+      String(event.payload.status ?? ""),
+      String(event.payload.error ?? ""),
+      String(event.payload.message ?? ""),
+      String(event.payload.errorCode ?? "")
+    ].join(" "))
+    .join("\n")
+    .toLowerCase();
   if (/(policy|denied|forbidden|权限|禁止)/.test(text) && /(error|denied|rejected)/.test(text)) return "policy_denied";
   if (events.some((event) => /approval\.(rejected|expired)/.test(event.type))
     || events.some((event) => event.type.startsWith("approval.") && ["rejected", "expired"].includes(String(event.payload.status)))) {
