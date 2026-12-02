@@ -60,6 +60,7 @@ export class ProviderStore {
       kind,
       baseUrl,
       model,
+      protocol: input.protocol ?? existing?.protocol ?? "openai-chat",
       apiKey,
       maxSteps: clampInt(input.maxSteps ?? existing?.maxSteps ?? DEFAULT_TASK_STEPS, 1, MAX_TASK_STEPS),
       temperature: clampNumber(input.temperature ?? existing?.temperature ?? 0.2, 0, 2),
@@ -112,6 +113,7 @@ export class ProviderStore {
         name: input.name,
         kind: input.kind,
         baseUrl: normalizeBaseUrl(input.baseUrl?.trim() || DEFAULT_BASE_URL),
+        protocol: input.protocol ?? "openai-chat",
         apiKey,
         model: input.model.trim()
       };
@@ -155,6 +157,7 @@ function toView(config: LLMProviderConfig): NativeProviderView {
     kind: config.kind,
     baseUrl: config.baseUrl,
     model: config.model,
+    protocol: config.protocol ?? "openai-chat",
     apiKeyHint: maskKey(config.apiKey),
     maxSteps: config.maxSteps ?? DEFAULT_TASK_STEPS,
     temperature: config.temperature ?? null,

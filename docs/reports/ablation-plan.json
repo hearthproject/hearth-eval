@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T14:53:53.785Z",
+  "generatedAt": "2026-12-02T06:11:55.598Z",
   "matrix": {
     "variants": 4,
     "cases": 10,
@@ -13,7 +13,7 @@
     "tools-deferred",
     "context-compact"
   ],
-  "executor": "hearth-os",
+  "executor": "native",
   "cases": [
     "LONG-CODE-03",
     "LONG-COMPACT-01",
@@ -42,7 +42,7 @@
         "LONG-TOOL-02"
       ],
       "executorIds": [
-        "hearth-os"
+        "native"
       ],
       "repetitions": 3,
       "runMode": "offline",
@@ -68,7 +68,7 @@
         "LONG-TOOL-02"
       ],
       "executorIds": [
-        "hearth-os"
+        "native"
       ],
       "repetitions": 3,
       "runMode": "offline",
@@ -94,7 +94,7 @@
         "LONG-TOOL-02"
       ],
       "executorIds": [
-        "hearth-os"
+        "native"
       ],
       "repetitions": 3,
       "runMode": "offline",
@@ -120,7 +120,7 @@
         "LONG-TOOL-02"
       ],
       "executorIds": [
-        "hearth-os"
+        "native"
       ],
       "repetitions": 3,
       "runMode": "offline",

@@ -57,15 +57,6 @@ function baseCriteria({ existsTitle, substanceTitle, verifierTitle, gateTitle, j
   ];
 }
 
-function graders({ minBytes, includes = [], excludes = [], maxTokens = 120000, maxToolCalls = 40, maxDurationMs = 780000 }) {
-  return [
-    { id: "exists", title: "关键产物存在", config: { kind: "file", path: "summary.md", minBytes } },
-    { id: "substance", title: "硬性内容约束", config: { kind: "text", path: "summary.md", includes, excludes } },
-    { id: "verifier", title: "命令验证器检查全部产物", config: { kind: "command", command: "node verify.mjs", expectExitCode: 0 } },
-    { id: "trajectory_gate", title: "长程预算与错误门禁", config: { kind: "trace", maxSteps: 60, maxToolCalls, maxDurationMs, maxTokens, requireNoErrors: false } }
-  ];
-}
-
 // ---------------------------------------------------------------------------
 // 1. Compaction: 120 KB corpus with seven decisions.
 // ---------------------------------------------------------------------------

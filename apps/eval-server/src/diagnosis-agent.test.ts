@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import Fastify from "fastify";
 import { afterEach, expect, it, vi } from "vitest";
-import type { CreateExperimentRequest, DiagnosisJob, ExperimentEnvironment, ExperimentRecord, ExperimentRunRecord } from "@hearth/eval-core";
+import type { CreateExperimentRequest, DiagnosisJob, ExperimentEnvironment, ExperimentRecord, ExperimentRunRecord, ExperimentSummary } from "@hearth/eval-core";
 import { loadCaseCatalog } from "@hearth/eval-core/node";
 import { EvalStore } from "./store.ts";
 import { DiagnosisAgent } from "./diagnosis-agent.ts";
@@ -47,7 +47,8 @@ function setup(model: DiagnosisModel, completeRerun = true) {
       return next;
     }),
     start: vi.fn((id: string) => { if (completeRerun) { store.updateRun(`run-${id}`, { status: "passed", score: 100, error: null }); store.updateExperiment(id, { status: "completed" }); } }),
-    cancel: vi.fn((id: string) => { store.updateRun(`run-${id}`, { status: "cancelled" }); return store.updateExperiment(id, { status: "cancelled" })!; })
+    cancel: vi.fn((id: string) => { store.updateRun(`run-${id}`, { status: "cancelled" }); return store.updateExperiment(id, { status: "cancelled" })!; }),
+    summarize: vi.fn((id: string) => ({ experimentId: id, needsReview: 7, generatedAt: "2026-12-02T00:00:00.000Z" } as ExperimentSummary))
   };
   const options = { store, runner, model, health: async () => ({ status: "online" }), repoRoot: root, artifactRoot, pollMs: 1, waitMs: 15 };
   const agent = new DiagnosisAgent(options);
@@ -82,6 +83,16 @@ it("honors refusal and finishes with evidence without rerunning", async () => {
   expect(agent.get(job.id).status).toBe("completed");
   expect(runner.createExperiment).not.toHaveBeenCalled();
   expect(agent.get(job.id).evidence.some(e => e.error && e.data.includes("已拒绝"))).toBe(true);
+});
+
+it("reads live summaries through experiment discovery tools", async () => {
+  const model = script([decision("list_experiments"), decision("read_experiment", "original"), decision("read_run", "run-original"), finish]);
+  const { agent, runner, store } = setup(model);
+  store.updateExperiment("original", { summary: { experimentId: "original", needsReview: 99 } as ExperimentSummary });
+  const job = agent.start("original"); await agent.idle(job.id);
+  expect(runner.summarize).toHaveBeenCalledWith("original");
+  expect(agent.get(job.id).evidence.find(e => e.tool === "list_experiments")?.data).toContain('"needsReview":7');
+  expect(agent.get(job.id).evidence.find(e => e.tool === "read_experiment")?.data).toContain('"needsReview":7');
 });
 
 it("enforces the one-rerun budget even when the model asks twice", async () => {

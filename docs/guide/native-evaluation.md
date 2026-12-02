@@ -42,5 +42,5 @@ npm run dev
 
 - 单题同步执行，不进入多 case 实验编排，也没有自动重试与并发控制；
 - 只调用声明为 OpenAI 兼容的 endpoint，不读取其他本地应用密钥；
-- 真实 provider 的端到端验收尚未记录，测试使用 fake model 与 fixture；
+- 2026-12-02 已用真实 `deepseek-v4.1-flash` provider 完成 `CODE-01@3`、`DOC-01@2`、`CAL-02@1` 三次严格通过，证据见 [`docs/evidence/native-evaluation-2026-12-02.md`](../evidence/native-evaluation-2026-12-02.md)；这三个是 smoke/acceptance case，不是模型排名；
 - 原生运行记录与普通实验共用 `experiments` / `experiment_runs` 表，通过引擎前缀区分。

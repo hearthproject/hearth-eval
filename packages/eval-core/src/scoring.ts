@@ -208,7 +208,7 @@ export function familySummary(
   const passed = selected.filter((row) => row.status === "passed").length;
   const failed = selected.filter((row) => row.status === "failed" || row.status === "error").length;
   const blocked = selected.filter((row) => row.status === "blocked").length;
-  const needsReview = selected.filter((row) => row.reviewPending || row.status === "needs_review").length;
+  const needsReview = selected.filter((row) => row.status === "needs_review").length;
   const scored = passed + failed;
   const scores = selected.flatMap((row) => row.score === null ? [] : [row.score]);
   return {

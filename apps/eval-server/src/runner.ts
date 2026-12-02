@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import type {
   ArtifactMap,
   CaseManifest,
@@ -11,8 +11,6 @@ import type {
   ExperimentRunRecord,
   ExperimentRunStatus,
   ExperimentSummary,
-  ExperimentCostSummary,
-  VariantExperimentSummary,
   GraderResultRecord,
   HumanReviewRecord,
   JudgeCriterionResult,
@@ -23,7 +21,6 @@ import {
   attributePrimaryCause,
   aggregateJudgeVotes,
   buildEvalTrace,
-  classifyFailure,
   judgeAgreement,
   permuteForVote,
   positionBiasReport,
@@ -36,7 +33,6 @@ import {
   scoreRun,
   type GraderOutcome,
   type GateOutcomeInput,
-  type GateLayer,
   type JudgeOutcome,
   type EvalTrace,
   type TraceObservation,
@@ -55,10 +51,11 @@ import {
 import { resolveCaseInput, type LoadedCase } from "@hearth/eval-core/node";
 import { executeCommandGrader } from "@hearth/eval-core/command";
 import { isTerminalTaskStatus, type AgentAdapter, type AgentTaskView } from "./agent-adapter.ts";
-import type { EvalStore, RecoverySummary, RunMetrics } from "./store.ts";
+import type { EvalStore, RecoverySummary, } from "./store.ts";
 import type { JudgeAdapter } from "./judge-adapter.ts";
 import { resolveRunOutputDir } from "./artifact-path.ts";
 import { compileCaseVerification } from "./verification-adapter.ts";
+import { decodeTextBuffer } from "./text-decoding.ts";
 
 export class EvalRunnerError extends Error {
   readonly code: string;
@@ -270,7 +267,7 @@ export class EvalRunner {
     const passed = runs.filter((run) => run.status === "passed").length;
     const failed = runs.filter((run) => run.status === "failed" || run.status === "error").length;
     const blocked = runs.filter((run) => run.status === "blocked").length;
-    const needsReview = runs.filter((run) => run.reviewReasons.length > 0 && !this.store.getHumanReview(run.id)).length;
+    const needsReview = runs.filter((run) => run.status === "needs_review").length;
     const scored = passed + failed;
     const scores = runs.flatMap((run) => run.score === null ? [] : [run.score]);
     const durations = runs.flatMap((run) => {
@@ -563,7 +560,7 @@ export class EvalRunner {
         const stats = statSync(absolute);
         if (stats.size > 20 * 1024 * 1024) continue;
         artifacts[absolute.slice(root.length + 1).replace(/\\/g, "/")] = {
-          text: stats.size <= 1_000_000 ? readFileSync(absolute, "utf8") : "",
+          text: stats.size <= 1_000_000 ? decodeTextBuffer(readFileSync(absolute)) : "",
           bytes: stats.size
         };
       }
@@ -590,7 +587,7 @@ export class EvalRunner {
       humanDecision: decision,
       humanReviewed: decision !== "unknown",
       reviewReasonSeed: run.id,
-      runFailed: ["failed", "error", "blocked"].includes(run.status),
+      runFailed: ["failed", "error", "blocked", "unknown"].includes(run.status),
       sampleRate: 0,
       priorReviewReasons: run.reviewReasons
     });
@@ -649,7 +646,7 @@ export class EvalRunner {
     const runs = this.store.listRuns(experimentId);
     const summary = this.summarize(experimentId);
     const terminal = runs.every((run) => !["queued", "created", "running", "waiting", "grading"].includes(run.status));
-    const pendingReview = runs.some((run) => run.reviewReasons.length > 0 && !this.store.getHumanReview(run.id));
+    const pendingReview = runs.some((run) => (run.status === "unknown" || run.reviewReasons.length > 0) && !this.store.getHumanReview(run.id));
     const allError = runs.length > 0 && runs.every((run) => run.status === "error");
     const status = terminal
       ? pendingReview
@@ -846,7 +843,7 @@ export class EvalRunner {
     const status = runStatusFor(wait, graded, runFailed);
     this.store.updateRun(run.id, {
       status,
-      score: graded.outcome.score,
+      score: status === "unknown" ? null : graded.outcome.score,
       primaryCause: trace?.primaryCause ?? null,
       reviewReasons: graded.outcome.reviewReasons,
       error: runError(wait, graded),
@@ -1177,6 +1174,21 @@ export class EvalRunner {
       });
       return null;
     }
+    const judgeArtifacts = { ...artifacts };
+    const loaded = this.catalog.get(run.caseKey);
+    if (loaded) {
+      for (const input of manifest.inputs.filter((item) => item.kind === "file")) {
+        const absolute = resolveCaseInput(this.repoRoot, loaded.directory, input.path ?? input.value ?? "");
+        if (!existsSync(absolute)) continue;
+        const stats = statSync(absolute);
+        if (!stats.isFile() || stats.size > 2_000_000) continue;
+        judgeArtifacts[`inputs/${basename(absolute)}`] = {
+          text: decodeTextBuffer(readFileSync(absolute)),
+          bytes: stats.size,
+          mimeType: "application/octet-stream"
+        };
+      }
+    }
     const criteria = manifest.criteria.filter((item) => item.source === "judge").map((criterion) => ({
       id: criterion.id,
       label: criterion.label,
@@ -1189,7 +1201,7 @@ export class EvalRunner {
       for (let attempt = 0; attempt < attempts; attempt += 1) {
         try {
           const response = await this.judge.judge({
-            artifacts,
+            artifacts: judgeArtifacts,
             ...(run.hearthTaskId ? { taskId: run.hearthTaskId } : {}),
             criteria: permuteForVote(criteria, voteIndex),
             deterministic: options.blind

@@ -289,11 +289,11 @@ export const api = {
   }
 };
 
-function latestEventSeq(events: EvalEventRecord[]): number {
+function _latestEventSeq(events: EvalEventRecord[]): number {
   return events.reduce((max, event) => Math.max(max, event.seq), 0);
 }
 
-function reviewItemRunId(item: ReviewQueueItem): string {
+function _reviewItemRunId(item: ReviewQueueItem): string {
   return item.run.id;
 }
 

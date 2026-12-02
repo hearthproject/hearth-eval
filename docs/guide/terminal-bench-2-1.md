@@ -5,7 +5,7 @@ description: Harbor 执行、Hearth 作答、hearth-eval 导入与看板的代�
 
 # Terminal-Bench 2.1 接入执行计划
 
-> 版本：v2 · 2026-11-20
+> 版本：v3 · 2026-12-02
 > 目标仓库：`D:\App\hearth-eval`（评测控制面）、`D:\App\hearth-os`（被测 native harness）
 > 一句话：**Harbor 负责跑，Hearth 负责答，hearth-eval 负责记。**
 
@@ -16,8 +16,10 @@ description: Harbor 执行、Hearth 作答、hearth-eval 导入与看板的代�
 - 被测对象是 Hearth 的 **native harness**：shell、文件读写、`apply_patch`、搜索、`run_tests`、上下文管理、token 预算。不是 UI、审批或记忆产品功能。
 - Hearth 以 **Harbor installed agent** 进入任务容器，在 `/app` 里执行，和 verifier 共享文件系统。
 - **Harbor 执行，hearth-eval 只读导入。** 不在 hearth-eval 里重写 Docker/Harbor，不对 trial 调 LLM judge。
-- 现有 63 个自定义 case 的 60/30/10 评分体系完全不动；benchmark 是平行域。
-- 本机先跑 1 题 → 5 题 → 89 题 ×1；89 题 ×5 上 Linux 大机器。
+- 现有 70 个自定义 case 的 60/30/10 评分体系完全不动；benchmark 是平行域。
+- 本机已跑通单题和 10 题 pilot；89 题 ×1 与 89 题 ×5 仍需更大的 Linux 机器。
+- 2026-12-02 的官方流程 Hearth pilot 为 **8/10 reward 1、0 exceptions**。两个失败来自 verifier 依赖安装网络错误；条件兼容复跑为 **2/2**，因此只能表述为 **10/10 compatibility aggregate**，不能写成官方原样 10/10。
+- Codex 参考基线最终获得 **5/5 compatibility subset reward 1、0 exceptions**。官方流程参考运行因 Harbor 安装 NVM 时访问 `raw.githubusercontent.com` 超时，不能计分。
 
 ## 1. 角色与边界
 
@@ -298,13 +300,13 @@ npm run bench:import -- `
 | 项 | 要求 | 本机现状 |
 |---|---|---|
 | 系统 | Windows 10/11 + WSL2 | Windows；Docker Desktop 已安装但 daemon 未启动 |
-| Docker | Linux containers | 需启动 Docker Desktop |
+| Docker | Linux containers | Docker Desktop 29.8.2 已启动，Linux engine 可用 |
 | 内存 | 16GB 起；单题建议 10GB 给 Docker | 15.2GB，可跑 1 题 |
 | 磁盘 | 5–10 题 60GB；89×5 200GB | D 盘 38.3GB，只够冒烟 |
-| Node | ≥ 22.13 | 需确认 |
-| Python/uv | Harbor 需要 Python 3.11+ | 需安装 uv |
+| Node | ≥ 18（Hearth bundle） | 本机 Node 26；任务镜像需单独安装 Node |
+| Python/uv | Harbor 需要 Python 3.11+ | Harbor 0.27 已安装在 `.hearth/harbor-venv` |
 
-结论：**本机可以一题一题跑，不适合 89×5 全量。** 云主机只是跑量加速器，不是必需。
+结论：**本机可以跑单题和 10 题 pilot，不适合 89×5 全量。** 官方数据集 digest 为 `sha256:1543354db618c694f7a02c4bcfa21040f5adac7ef7af9a660a846e66ffc5b7ba`，共 89 题。
 
 ### 7.2 启动 Docker 和 Harbor
 
@@ -362,52 +364,74 @@ npm run dev
 
 ### 7.4 接 Hearth
 
-Hearth 侧需要先产出 Linux 单文件和 Harbor installed agent（见第 8 节）。跑单题：
+Windows 不能把 `D:\...\hearth_agent.py:HearthAgent` 直接当作模块导入路径，Harbor 会把盘符解析成名为 `D` 的模块并报 `No module named 'D'`。先把生成的 adapter 目录放进 `PYTHONPATH`，再用模块名调用：
 
 ```powershell
+cd D:\App\hearth-os
+npm run bench:build
+$env:PYTHONPATH = "D:\App\hearth-os\integrations\harbor\dist"
+$env:HEARTH_MODEL_API_KEY = "<selected key>"
+
 harbor run `
-  -d "terminal-bench/terminal-bench-2-1" `
-  --agent-import-path "<hearth-os>/integrations/harbor/hearth_agent:HearthAgent" `
-  -t "<task-name>" `
-  -m "<model>" `
-  -n 1 `
-  -o harbor-jobs
+  --path "D:\Temp\tb21-1543354d\terminal-bench-2-1\fix-git" `
+  --agent "hearth_agent:HearthAgent" `
+  --model "deepseek-v4.1-flash" `
+  --base-url "https://amr-link.open-design.ai/v1" `
+  --api-key-name HEARTH_MODEL_API_KEY `
+  --api-format openai_responses `
+  --job-name hearth-fix-git `
+  --jobs-dir "D:\Temp\harbor-jobs" `
+  --n-concurrent 1 `
+  --yes
 ```
 
-然后用 `npm run bench:import` 导入，`--harness hearth-native`、`--model <model>`。
+Harbor 0.27 adapter 自己负责容器生命周期。Hearth 以 `--sandbox outer-container` 运行，表示外层 Harbor 容器是隔离边界；它不会再尝试嵌套 Windows 或 Docker sandbox。`isFullPermission` 仍为 false。
 
-### 7.5 单题、5 题、89 题
+任务镜像必须提供 Node 18+、bash 和 CA 证书。`fix-git` 的官方镜像在本地网络下还会有 Debian HTTP 源和 verifier 下载 `uv` 失败的问题；因此本轮 clean smoke 使用：
+
+- 本地 HTTPS 源修补；
+- 安装 Node 18、curl、CA 证书的本地任务镜像；
+- verifier 依赖预装后的本地副本。
+
+2026-12-02 的 clean smoke 使用 500k token 预算，Hearth 13 turns / 18 calls / 113,437 input / 103,936 cached / 3,435 output；`status=completed`，verifier 2/2，reward 1，trial/Harbor exception 0，密钥扫描 0 命中。这些只证明 adapter、shell、verifier 和结果回填链路，不能冒充官方原样 score。
+
+后续官方流程 pilot（job `888b9792-9e8b-4f4f-8e3c-14bb218dd936`）完成 10 题，得到 **8/10 reward 1、0 exceptions**；`nginx-request-logging` 与 `password-recovery` 的 verifier 依赖安装遇到网络错误。条件兼容复跑 job `a5b66709-9d98-46de-9c24-fcfe2de19935` 为 **2/2 reward 1、0 exceptions**。10/10 只能作为 compatibility aggregate 引用。
+
+### 7.5 单题、10 题、89 题
 
 1. **1 题**：确认 Docker、agent 安装、verifier、`reward.txt`、`hearth-result.json` 都能产出。
-2. **5 题**：确认 token、耗时、异常、超时映射和看板逐题矩阵。
+2. **10 题**：确认 token、耗时、异常、超时映射和看板逐题矩阵。Hearth pilot 已完成，official-flow 为 8/10，条件复跑两题均为 reward 1。
 3. **89 题 ×1**：确认全量 job 的导入性能和缺失 reward 统计。
 4. **89 题 ×5**：只在 32C/64G/200GB 级 Linux 主机上跑；本机 15.2GB 不建议。
 
+Codex 参考基线采用 5 个任务：`fix-code-vulnerability`、`fix-git`、`git-leak-recovery`、`git-multibranch`、`log-summary-date-ranges`。兼容子集最终 **5/5 reward 1、0 exceptions**；`fix-git` 的首个兼容 trial 因镜像缺少 pytest 导致 verifier reward 0，该条从能力分数排除，补跑保留官方 MD5 断言。该结果仍不是官方原样 5 题 baseline。
+
+三个与结果口径相关的 job：
+
+| 角色 | Job ID | 结果 |
+| --- | --- | --- |
+| Hearth official-flow pilot | `888b9792-9e8b-4f4f-8e3c-14bb218dd936` | 8/10，0 exceptions |
+| Hearth conditional compatibility rerun | `a5b66709-9d98-46de-9c24-fcfe2de19935` | 2/2，0 exceptions |
+| Codex compatibility reference | `5a9f9f86-8330-490d-a77c-1a916a585294` + `04e81ab6-1bc6-414d-99de-ecabc401a230` + `326020d2-c0f9-4446-8576-6c4c3599c0c1` | 5/5 unique tasks，0 exceptions |
+
 Token 消耗属于 Hearth/模型侧，hearth-eval 导入器不调用模型，不会额外消耗 token。只有开启 LLM judge、自动重试、重复跑或往 instruction 塞额外上下文才会增加消耗，本方案都不做。
 
-## 8. Hearth OS 需要补的能力
+## 8. Hearth OS 当前接口
 
-本仓库只负责导入、记账和看板。要真正用 Hearth 跑 TB，`hearth-os` 还需要：
+当前实现位于 `D:\App\hearth-os\integrations\harbor\hearth_agent.py`，不是 `hearth-eval` 内。源码入口由 `npm run bench:build` 生成：
 
-| 文件 | 改动 |
+| 文件 | 当前职责 |
 |---|---|
-| `scripts/bench/run-agent.ts` | 增加 `--benchmark`、`--json-out`、`--max-duration`、`--max-tokens`；输出稳定 JSON |
-| `packages/agent-runtime/src/harness/profiles.ts` | 新增 `BENCH_RUN_BUDGET`：3 小时、200 turns、100 万 token/题 |
-| `packages/agent-runtime/src/tools.ts` | benchmark 工具集只留 shell/file/search/patch/test/todo/finish |
-| `packages/agent-runtime/src/harness/environment.ts` | `HEARTH_IN_CONTAINER=1` 时强制 bash |
-| `packages/agent-runtime/src/harness/sandbox.ts` | 容器内允许 no-sandbox；宿主机模式仍保留 ACL |
-| `packages/agent-runtime/src/harness/prompt.ts` | benchmark 用原始 instruction，不拼 outDir/expectedOutputs |
-| `scripts/build-bench.mjs` | 产出 `hearth-bench-linux-x64` 单文件 |
-| `integrations/harbor/hearth_agent.py` | Harbor installed agent adapter |
-| `integrations/harbor/install-hearth.sh.j2` | 容器内安装/校验 `hearth-bench` |
+| `scripts/bench/run-agent.ts` | benchmark flow、`--sandbox outer-container`、稳定 JSON、结构化失败结果 |
+| `integrations/harbor/hearth_agent.py` | Harbor 0.27 `BaseInstalledAgent` adapter、上传 bundle、scoped credential、tokens/context 回填 |
+| `integrations/harbor/dist/hearth_agent.py` | 构建产物，Harbor 实际导入 |
+| `integrations/harbor/dist/hearth-run-agent.mjs` | 上传到任务容器的单文件 Node bundle |
 
-benchmark profile 必须关闭：`ask_user`、桌面截图、memory/skills/user profile 注入、持久 `.hearth` 状态。
-必须打开：`/app` 与 `/tmp` 读写、容器内 bash、按 `task.toml` 的网络策略、`HEARTH_IN_CONTAINER=1` 才允许 no-sandbox。
-
-Hearth 输出契约（写到 `/logs/agent/hearth-result.json`）：
+稳定结果契约：
 
 ```json
 {
+  "schemaVersion": "hearth-bench-agent-result/1",
   "status": "completed",
   "usage": {
     "inputTokens": 123456,
@@ -416,47 +440,12 @@ Hearth 输出契约（写到 `/logs/agent/hearth-result.json`）：
   },
   "turns": 42,
   "toolCalls": 87,
+  "sandbox": "outer-container",
   "summary": "Implemented X and verified with tests."
 }
 ```
 
-`status` 允许：`completed`、`failed`、`timeout`、`budget_exceeded`。
-
-Harbor adapter 示意：
-
-```python
-from pathlib import Path
-from harbor.agents.installed.base import BaseInstalledAgent, ExecInput
-
-class HearthAgent(BaseInstalledAgent):
-    @staticmethod
-    def name() -> str:
-        return "hearth-native"
-
-    @property
-    def _install_agent_template_path(self) -> Path:
-        return Path(__file__).with_name("install-hearth.sh.j2")
-
-    def create_run_agent_commands(self, instruction: str) -> list[ExecInput]:
-        return [ExecInput(
-            command=(
-                "hearth-bench --benchmark "
-                "--goal-file /tmp/hearth/instruction.md "
-                "--workspace /app "
-                "--json-out /logs/agent/hearth-result.json"
-            ),
-            env={
-                "HEARTH_IN_CONTAINER": "1",
-                "HEARTH_HOME": "/tmp/hearth",
-                "HEARTH_MODEL_BASE_URL": "<Harbor 允许的模型地址>",
-                "HEARTH_MODEL_API_KEY": "<运行时注入，不写进镜像>",
-                "HEARTH_MODEL_NAME": "<model>",
-            },
-            timeout_sec=1800,
-        )]
-```
-
-> 以上是接口示意；以当前 Harbor 版本的 `BaseInstalledAgent` 签名为准。不要把 API Key 打进镜像或 git。
+`status` 允许 `completed`、`waiting_input`、`failed`、`cancelled`、`budget_exceeded`、`error`。exit 0/1 的合法结构化结果会回填 context 并交给 verifier；exit 2 或缺失结果才作为 adapter 异常。
 
 ## 9. 测试与验收
 
@@ -490,7 +479,8 @@ npm run check
 - [ ] `timeout` trial 显示超时，不作为模型答错。
 - [ ] `reward.json` 回退和 `reward.txt` 回退都能通过。
 - [ ] 原始 `jobs/` 目录未被修改。
-- [ ] 现有 63 个自定义 case 的测试全部通过。
+- [ ] 现有 70 个自定义 case 的测试全部通过。
+- [ ] pilot 报告只把 8/10 标为 official-flow，把 10/10 标为 compatibility aggregate。
 
 ## 10. 常见问题
 

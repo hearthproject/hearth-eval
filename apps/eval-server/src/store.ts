@@ -1,7 +1,4 @@
-import type { SQLInputValue } from "node:sqlite";
 import type { CaseManifest, CaseVersionSummary } from "@hearth/eval-core";
-
-type DbRow = Record<string, SQLInputValue>;
 
 export interface StoredCase {
   summary: CaseVersionSummary;

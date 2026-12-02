@@ -174,6 +174,21 @@ describe("eval control plane", () => {
     expect(experiment.json().runs).toHaveLength(2);
     expect(experiment.json().events.length).toBeGreaterThan(0);
 
+    harness.store.updateExperiment(harness.experiment.id, {
+      summary: { ...harness.summary, needsReview: 99, generatedAt: "2000-01-01T00:00:00.000Z" }
+    });
+    const listedAfterStaleSummary = await harness.app.inject({ method: "GET", url: "/api/experiments" });
+    expect(listedAfterStaleSummary.json().experiments.find((item: { id: string }) => item.id === harness.experiment.id).summary)
+      .toMatchObject({ needsReview: harness.summary.needsReview, generatedAt: harness.summary.generatedAt });
+    const dashboardAfterStaleSummary = await harness.app.inject({ method: "GET", url: "/api/dashboard" });
+    expect(dashboardAfterStaleSummary.json().recentExperiments.find((item: { id: string }) => item.id === harness.experiment.id).summary)
+      .toMatchObject({ needsReview: harness.summary.needsReview, generatedAt: harness.summary.generatedAt });
+    const refreshedExperiment = await harness.app.inject({ method: "GET", url: `/api/experiments/${harness.experiment.id}` });
+    expect(refreshedExperiment.json().summary).toMatchObject({
+      needsReview: harness.summary.needsReview,
+      generatedAt: harness.summary.generatedAt
+    });
+
     const run = await harness.app.inject({ method: "GET", url: `/api/runs/${harness.passedRun.id}` });
     expect(run.statusCode).toBe(200);
     expect(run.json()).toMatchObject({
@@ -338,7 +353,7 @@ async function createHarness() {
     },
     start: () => undefined,
     cancel: (id: string) => store.getExperiment(id),
-    summarize: (id: string) => store.getExperiment(id)?.summary ?? null,
+    summarize: (id: string) => id === experiment.id ? summary : store.getExperiment(id)?.summary ?? null,
     metricsForRun: () => [],
     review: (runId: string, decision: "pass" | "fail" | "unknown", reviewer = "local", note = "") => {
       const now = new Date().toISOString();

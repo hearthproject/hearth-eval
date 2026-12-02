@@ -25,6 +25,8 @@ export interface LLMProviderConfig {
   /** API root such as `https://api.deepseek.com/v1`; `/chat/completions` is appended. */
   baseUrl: string;
   model: string;
+  /** Wire protocol used to reach the configured model endpoint. */
+  protocol?: "openai-chat" | "openai-responses";
   /** Kept server-side only; never returned by the API. */
   apiKey: string;
   maxSteps?: number;
@@ -41,6 +43,7 @@ export interface NativeProviderView {
   kind: LLMProviderKind;
   baseUrl: string;
   model: string;
+  protocol: "openai-chat" | "openai-responses";
   /** Masked hint such as `sk-…3f2a`; null when no key is stored. */
   apiKeyHint: string | null;
   maxSteps: number;
@@ -55,6 +58,7 @@ export interface NativeProviderInput {
   kind: LLMProviderKind;
   baseUrl?: string;
   model: string;
+  protocol?: "openai-chat" | "openai-responses";
   apiKey?: string;
   maxSteps?: number;
   temperature?: number;

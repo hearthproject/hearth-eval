@@ -32,7 +32,7 @@ export function DiagnosisPage() {
       <label className="field-label">诊断记录<select value={id} onChange={e => { setId(e.target.value); control.reset(); }}><option value="">选择诊断</option>{history.data?.map(j => <option key={j.id} value={j.id}>{new Date(j.createdAt).toLocaleString()} · {statuses[j.status]}</option>)}</select></label>
       {(detail.error || history.error || control.error) && <p role="alert">{detail.error?.message ?? history.error?.message ?? control.error?.message}</p>}
       {job && <>
-        <p role="status">{statuses[job.status]} · 决策 {job.steps}/{job.maxSteps} · 复跑 {job.rerunsUsed}/1</p>
+        <p role="status">{statuses[job.status]} · 模型 {job.model ?? "历史记录未保存"} · 决策 {job.steps}/{job.maxSteps} · 复跑 {job.rerunsUsed}/1</p>
         <Link className="text-link" to={`/experiments/${job.experimentId}`}>查看目标实验</Link>
         {job.rerunExperimentId && <Link className="text-link" to={`/experiments/${job.rerunExperimentId}`}>查看诊断复跑实验</Link>}
         {job.error && <p role="alert">{job.error}</p>}

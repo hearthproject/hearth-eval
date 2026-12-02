@@ -1,12 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
 import type {
-  ArtifactMap,
   CaseManifest,
-  CreateExperimentRequest,
-  EvalInput,
-  ExperimentEnvironment,
   ExperimentRecord,
   ExperimentRunRecord,
   ExperimentRunStatus,
@@ -14,50 +9,20 @@ import type {
   ExperimentCostSummary,
   VariantExperimentSummary,
   GraderResultRecord,
-  HumanReviewRecord,
   JudgeCriterionResult,
-  JudgeResponse
 } from "@hearth/eval-core";
 import {
-  EVAL_FAMILIES,
-  attributePrimaryCause,
-  aggregateJudgeVotes,
-  buildEvalTrace,
   classifyFailure,
-  judgeAgreement,
-  permuteForVote,
-  positionBiasReport,
-  emptyFamilySummaries,
-  familySummary,
-  observeTrace,
-  runGrader,
-  runTraceGrader,
-  runVerificationSpec,
-  scoreRun,
   type GraderOutcome,
   type GateOutcomeInput,
   type GateLayer,
   type JudgeOutcome,
   type EvalTrace,
   type TraceObservation,
-  type RawTraceEvent,
-  type MetricSummary,
-  type JudgeCalibrationSummary,
-  type RegressionReport,
-  type ReplayCaseResult,
-  aggregateMetrics,
-  emptyMetrics,
-  metricSummaries,
   wilsonInterval,
-  buildExperimentManifest,
-  defaultCommandRunner
 } from "@hearth/eval-core";
-import { resolveCaseInput, type LoadedCase } from "@hearth/eval-core/node";
-import { isTerminalTaskStatus, type AgentAdapter, type AgentTaskView } from "../agent-adapter.ts";
-import type { EvalStore, RecoverySummary, RunMetrics } from "../store.ts";
-import type { JudgeAdapter } from "../judge-adapter.ts";
-import { resolveRunOutputDir } from "../artifact-path.ts";
-import { compileCaseVerification } from "../verification-adapter.ts";
+import { type AgentTaskView } from "../agent-adapter.ts";
+import type { RunMetrics } from "../store.ts";
 
 import type { TaskWaitResult, GradeResult } from "./types.ts";
 
@@ -69,6 +34,7 @@ export function supportsRunMode(manifest: CaseManifest, mode: "offline" | "live"
 
 export function runStatusFor(wait: TaskWaitResult, graded: GradeResult, runFailed: boolean): ExperimentRunStatus {
   if (wait.status === "cancelled") return "cancelled";
+  if (wait.status === "unknown") return "unknown";
   if (wait.timedOut) return "blocked";
   if (graded.outcome.verdict === "needs_review") return "needs_review";
   if (graded.outcome.verdict === "failed" || runFailed) return "failed";

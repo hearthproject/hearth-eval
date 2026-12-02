@@ -7,7 +7,8 @@ export interface ExecutorArtifact { artifactId: string; sha256: string; bytes: B
 export interface AcceptanceExecutor {
   readonly baseUrl: string;
   create(job: AcceptanceJob, feedback: string | null): Promise<{ id: string }>;
-  inspect(taskId: string): Promise<{ status: string; nextAction?: string }>;
+  inspect(taskId: string): Promise<{ status: string; nextAction?: string; waitingKind?: string }>;
+  confirmPlan?(taskId: string): Promise<void>;
   cancel(taskId: string): Promise<void>;
   artifact?(taskId: string, fileName: string): Promise<ExecutorArtifact | null>;
 }
@@ -53,11 +54,15 @@ export class HearthAcceptanceExecutor implements AcceptanceExecutor {
     if (typeof result.id !== "string") throw new Error("Hearth 未返回任务 ID；请求可能已执行，请到 Hearth 检查，勿自动重发");
     return { id: result.id };
   }
-  async inspect(taskId: string): Promise<{ status: string; nextAction?: string }> {
+  async inspect(taskId: string): Promise<{ status: string; nextAction?: string; waitingKind?: string }> {
     const result = await this.request(`/api/tasks/${encodeURIComponent(taskId)}`);
     const task = result.task as Record<string, unknown> | undefined;
     if (!task || typeof task.status !== "string") throw new Error("Hearth 返回的任务状态不完整");
-    return { status: task.status, ...(typeof task.nextAction === "string" ? { nextAction: task.nextAction } : {}) };
+    return {
+      status: task.status,
+      ...(typeof task.nextAction === "string" ? { nextAction: task.nextAction } : {}),
+      ...(typeof task.waitingKind === "string" ? { waitingKind: task.waitingKind } : {})
+    };
   }
   async listTasks() {
     const result = await this.request("/api/tasks");
@@ -70,6 +75,7 @@ export class HearthAcceptanceExecutor implements AcceptanceExecutor {
     const artifacts = result.artifacts as Array<{ id: string; taskId: string; runId: string; relativePath: string }>;
     return { goal: task.goal, artifacts: artifacts.filter(a => a.taskId === id && a.runId === task.currentRunId).map(a => ({ id: a.id, name: a.relativePath })) };
   }
+  async confirmPlan(taskId: string): Promise<void> { await this.request(`/api/tasks/${encodeURIComponent(taskId)}/confirm-waiting`, {}); }
   async cancel(taskId: string): Promise<void> { await this.request(`/api/tasks/${encodeURIComponent(taskId)}/cancel`, {}); }
   async artifact(taskId: string, fileName: string): Promise<ExecutorArtifact | null> {
     const result = await this.request(`/api/tasks/${encodeURIComponent(taskId)}`);

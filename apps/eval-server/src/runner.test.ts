@@ -68,7 +68,10 @@ describe("EvalRunner", () => {
       expect(client.getArtifacts).toHaveBeenCalledExactlyOnceWith({ taskId: "custom-task", outputDir: run?.outputDir });
       expect(judge.judge).toHaveBeenCalledExactlyOnceWith({
         taskId: "custom-task",
-        artifacts: { "result.md": { text: "# Result\n\ncomplete", bytes: 18, mimeType: "text/markdown" } },
+        artifacts: {
+          "result.md": { text: "# Result\n\ncomplete", bytes: 18, mimeType: "text/markdown" },
+          "inputs/input.md": { text: "input", bytes: 5, mimeType: "application/octet-stream" }
+        },
         criteria: [{ id: "quality", label: "质量", rubric: "完整", points: 30 }],
         deterministic: []
       });
@@ -84,6 +87,10 @@ describe("EvalRunner", () => {
     expect((manifest.timings as Record<string, unknown>).gradedAt).toBeTruthy();
     expect(manifest.usage).toMatchObject({ inputTokens: 42, outputTokens: 7, cachedInputTokens: 0, reasoningTokens: 0 });
     expect(store.getExperiment(experiment.id)?.summary).toMatchObject({ totalRuns: 1, passed: 1, passRate: 100, avgScore: 100 });
+    store.updateRun(run?.id ?? "", { reviewReasons: ["sampled"] });
+    expect(runner.summarize(experiment.id)).toMatchObject({ passed: 1, failed: 0, needsReview: 0 });
+    store.updateRun(run?.id ?? "", { status: "needs_review", reviewReasons: ["sampled"] });
+    expect(runner.summarize(experiment.id)).toMatchObject({ passed: 0, failed: 0, needsReview: 1 });
     expect(store.getExperiment(experiment.id)?.summary?.metrics.find((metric) => metric.key === "task_success")).toMatchObject({ score: 100, sampleSize: 1 });
     expect(runner.metricsForRun(run?.id ?? "").find((metric) => metric.key === "arguments")?.score).toBe(100);
     expect(store.getExperiment(experiment.id)?.summary?.judgeCalibration).toMatchObject({

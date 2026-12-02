@@ -41,7 +41,7 @@ export interface CandidateCase {
   humanReviewRequired: true;
 }
 
-function normalizedMessage(message: string): string {
+function _normalizedMessage(message: string): string {
   return message.toLowerCase().replace(/\s+/g, " ").replace(/[0-9a-f]{8,}/g, "<id>").trim().slice(0, 160);
 }
 

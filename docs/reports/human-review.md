@@ -1,23 +1,22 @@
 # Human review report
 
-Generated: 2026-11-30T09:39:46.616Z
+Generated: 2026-12-02T10:10:12.790Z
 
 ## Status
 
-- packet samples: 50
-- artifacts present: 0/50
-- decided: 0
-- reviewers: —
+- author: 0/30 artifact-backed decisions, file `D:\App\hearth-eval\eval\calibration\human-review-author.jsonl`
+- independent: 0/30 artifact-backed decisions, file `D:\App\hearth-eval\eval\calibration\human-review-independent.jsonl`
+- judge decisions available: 30/30
 
-**Not calibrated.** The export is a candidate queue, not a human-review result. Do not report κ, false pass or false fail from this packet.
+**Not ready to score.** Both the author and independent reviewer need at least 30 artifact-backed decisions.
 
-## Why this packet is not reviewable
+## Gates still open
 
-- Historical run artifacts were pruned by the 200-run retention policy; this packet has no artifact excerpts.
-- The grader reasons are recorded, but judging a missing deliverable as pass/fail would only measure file absence.
-- Re-export after a real benchmark run with configured model keys.
+- author: 0/30 artifact-backed decisions recorded.
+- independent: 0/30 artifact-backed decisions recorded.
 
 ## Gate
 
-- Required: at least 30 decided samples with artifact excerpts.
-- On this snapshot: 0 decisions, κ not computed, false pass/fail not computed.
+- Required: author and independent reviewer each decide at least 30 artifact-backed samples.
+- Judge ambiguity: samples without a judge decision remain `unknown` and do not enter judge-human κ.
+- Current: author=0, independent=0; judge=30/30.

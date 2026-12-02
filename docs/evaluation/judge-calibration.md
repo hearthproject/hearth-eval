@@ -1,6 +1,6 @@
 # Judge 校准报告
 
-更新：2026-11-30。证据等级：`implemented`；语料 provenance 为 `author_audited`，**不是独立人工标注，也不冒充真实模型 judge 的 κ**。
+更新：2026-12-02。证据等级：`implemented`；语料 provenance 为 `author_audited`，**不是独立人工标注，也不冒充真实模型 judge 的 κ**。
 
 ## 语料
 
@@ -45,16 +45,18 @@ npm run eval:calibrate
 
 计划要求的 Judge 多投票/盲评/abstention/position bias 由 `packages/eval-core/src/judge-voting.ts` 与 fake judge 测试覆盖；它不在这 200 条 κ 数字里。
 
-## 人工复核状态（2026-11-30）
+## 人工复核状态（2026-12-02）
 
-- 已导出 50 条盲评候选：`eval/calibration/human-review-packet.jsonl`，判定密钥在 `human-review-key.json`。
-- `artifactAvailability`：0/50 有产物。历史 run 的产物目录已被保留策略清理，仅剩 grader 结论；因此这批样本不可用于 κ 校准。
-- 已决策：0 条；Cohen's κ、false pass、false fail 均为“未计算”。
-- 复核作业书：`eval/calibration/human-review-rubric.md`；真实跑分后重新导出并完成 30 条以上才可写入结论。
+- 已从新 run 重新导出 30 条有产物的盲评样本：`eval/calibration/human-review-packet.jsonl`。
+- `artifactAvailability`：30/30；Judge 决策：30/30。
+- 作者决策：0/30，文件为 `eval/calibration/human-review-author.jsonl`。
+- 独立评审决策：0/30，文件为 `eval/calibration/human-review-independent.jsonl`。
+- 当前门禁为 **not ready to score**；reviewer κ、judge-human κ、false pass 与 false fail 均未计算。
+- 复核命令：`npm run eval:human:status`。两名评审必须各自独立完成 30 条后才可运行 `npm run eval:human:score`。
 
 ## 不声称的内容
 
 - 不声称“人工校准完成”或“human_reviewed”；当前只有 `author_audited`，人工复核为 0 条。
 - 不把 κ=1 写成 LLM judge 的可靠度。
 - 不把 200 条合成/作者语料写成真实模型跑分。
-- 真实人工标注与真实 judge 校准仍未执行；UI 的 `CalibrationPanel` 只在 provenance 满足时展示结论。
+- 真实 judge 与人类一致性尚未执行；30 条 judge 结果存在，但缺少作者与独立评审决策。UI 的 `CalibrationPanel` 只在 provenance 满足时展示结论。

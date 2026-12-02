@@ -108,14 +108,15 @@ CREATE TABLE IF NOT EXISTS grader_results (
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS human_reviews (
-  run_id TEXT PRIMARY KEY,
-  id TEXT NOT NULL,
+  run_id TEXT NOT NULL,
   reviewer TEXT NOT NULL,
+  id TEXT NOT NULL,
   decision TEXT NOT NULL,
   score REAL,
   note TEXT NOT NULL,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (run_id, reviewer)
 );
 CREATE TABLE IF NOT EXISTS eval_events (
   seq INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -21,7 +21,7 @@ export const FAMILY_LABELS: Record<EvalFamily, string> = {
   memory: "记忆与技能"
 };
 
-const FAMILY_COLORS: Record<EvalFamily, string> = {
+const _FAMILY_COLORS: Record<EvalFamily, string> = {
   email: "#c26d4d",
   calendar: "#b28c33",
   documents: "#527a5b",
@@ -121,7 +121,8 @@ const RUN_STATUS_META: Record<ExperimentRunStatus, StatusMeta> = {
   failed: { label: "失败", tone: "danger", step: 6 },
   blocked: { label: "阻塞", tone: "warning", step: 6 },
   cancelled: { label: "已取消", tone: "muted", step: 6 },
-  error: { label: "运行错误", tone: "danger", step: 6 }
+  error: { label: "运行错误", tone: "danger", step: 6 },
+  unknown: { label: "状态未知", tone: "warning", step: 5 }
 };
 
 const EXPERIMENT_STATUS_META: Record<ExperimentStatus, StatusMeta> = {
@@ -134,7 +135,7 @@ const EXPERIMENT_STATUS_META: Record<ExperimentStatus, StatusMeta> = {
   cancelled: { label: "已取消", tone: "muted", step: 6 }
 };
 
-const LIFECYCLE_STEPS = [
+const _LIFECYCLE_STEPS = [
   { step: 0, label: "排队", detail: "实验与运行已入队" },
   { step: 1, label: "创建任务", detail: "向 Hearth 提交隔离任务" },
   { step: 2, label: "Agent 执行", detail: "执行器在产物目录中工作" },
@@ -151,7 +152,8 @@ export const STATUS_OPTIONS = [
   { value: "failed", label: "失败" },
   { value: "needs_review", label: "待复核" },
   { value: "blocked", label: "阻塞" },
-  { value: "error", label: "错误" }
+  { value: "error", label: "错误" },
+  { value: "unknown", label: "状态未知" }
 ] as const;
 
 export const REVIEW_REASON_OPTIONS = [

@@ -8,7 +8,6 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
   advanceReproduction,
-  buildExperimentManifest,
   compileFailureToCase,
   DEFAULT_REGRESSION_GATE,
   evaluateRegressionGate,
@@ -24,7 +23,6 @@ import {
   type VerificationSpec
 } from "@hearth/eval-core";
 import { POLICY_CORPUS, runPolicyCorpus, comparePolicyPreflights, type PolicyCorpusCase, type PolicySpecLike } from "./policy-corpus.ts";
-import type { ArtifactMap } from "@hearth/eval-core";
 import type { LoadedCase } from "@hearth/eval-core/node";
 import type { EvalStore } from "./store.ts";
 import type { EvidenceClient } from "./evidence-client.ts";
@@ -650,12 +648,4 @@ export function registerEvidenceRoutes(app: FastifyInstance, options: Omit<Evide
     if (!loaded) return reply.code(404).send({ error: "CASE_NOT_FOUND" });
     return reply.send({ spec: compileCaseVerification(loaded.manifest) satisfies VerificationSpec });
   });
-}
-
-interface EvidenceRouteDeps {
-  store: EvalStore;
-  catalog: Map<string, LoadedCase>;
-  repoRoot: string;
-  artifactRoot: string;
-  client: EvidenceClient;
 }

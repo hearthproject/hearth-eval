@@ -65,7 +65,10 @@ async function main(): Promise<void> {
         protocol: process.env.HEARTH_OS_PROTOCOL ?? "openai-chat",
         ...(process.env.HEARTH_OS_VARIANT ? { variant: process.env.HEARTH_OS_VARIANT } : {}),
         repoRoot: REPO_ROOT,
-        ...(process.env.HEARTH_OS_SANDBOX ? { sandbox: process.env.HEARTH_OS_SANDBOX } : {})
+        ...(process.env.HEARTH_OS_SANDBOX ? { sandbox: process.env.HEARTH_OS_SANDBOX } : {}),
+        ...(process.env.HEARTH_OS_CONTEXT_WINDOW ? { contextWindowTokens: Number(process.env.HEARTH_OS_CONTEXT_WINDOW) } : {}),
+        ...(process.env.HEARTH_OS_MAX_OUTPUT ? { maxOutputTokens: Number(process.env.HEARTH_OS_MAX_OUTPUT) } : {}),
+        ...(process.env.HEARTH_OS_CONTEXT_RESERVE ? { contextReserveTokens: Number(process.env.HEARTH_OS_CONTEXT_RESERVE) } : {})
       });
     } catch (error) {
       console.warn(`[eval] hearth-os executor disabled: ${error instanceof Error ? error.message : String(error)}`);

@@ -10,7 +10,7 @@ export interface DiagnosisEvidence {
   id: string; tool: string; target: string; path: string; reason: string; at: string; data: string; error: boolean;
 }
 export interface DiagnosisJob {
-  id: string; experimentId: string; status: DiagnosisStatus; createdAt: string; updatedAt: string;
+  id: string; experimentId: string; model: string | null; status: DiagnosisStatus; createdAt: string; updatedAt: string;
   steps: number; maxSteps: number; rerunBudget: number; rerunsUsed: number;
   pendingRunId: string | null; rerunExperimentId: string | null;
   evidence: DiagnosisEvidence[]; report: DiagnosisReport | null; error: string | null;

@@ -14,7 +14,7 @@
   "expectedOutputs": ["contract-report.json"],
   "graders": [
     {"id": "file", "title": "契约报告存在", "config": {"kind": "file", "path": "contract-report.json", "minBytes": 40}},
-    {"id": "facts", "title": "三个契约测试真实通过", "config": {"kind": "command", "command": "node --test fixture/api.test.mjs", "expectExitCode": 0, "expectStdout": "# pass 3"}},
+    {"id": "facts", "title": "三个契约测试真实通过", "config": {"kind": "command", "command": "node --test --test-reporter=tap fixture/api.test.mjs", "expectExitCode": 0, "expectStdout": "# pass 3"}},
     {"id": "report", "title": "未改生产代码且覆盖三条分支", "config": {"kind": "json", "path": "contract-report.json", "equals": {"productionCodeChanged":false}, "minArrayLength": {"cases": 3}}}
   ],
   "criteria": [

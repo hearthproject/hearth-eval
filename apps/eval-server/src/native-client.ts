@@ -5,11 +5,11 @@ import type { ArtifactMap, EvalTaskRequest, RawTraceEvent } from "@hearth/eval-c
 import { buildEvalTrace } from "@hearth/eval-core";
 import type { AgentAdapter, AgentArtifactRequest, AgentTaskView } from "./agent-adapter.ts";
 import { resolveRunOutputDir } from "./artifact-path.ts";
+import { decodeTextBuffer } from "./text-decoding.ts";
 import { resolveNativeCase } from "./native-cases.ts";
 import { AgentLoop, normalizeRelative, type NativeTask } from "./native-agent.ts";
 import { DirectoryTaskWorkspace, ProviderError } from "./providers.ts";
 import type { ProviderStore } from "./provider-store.ts";
-import type { NativeProviderView } from "@hearth/eval-core";
 
 export interface NativeAgentClientOptions {
   repoRoot: string;
@@ -156,7 +156,7 @@ export class NativeAgentClient implements AgentAdapter {
       const stats = statSync(absolute);
       if (!stats.isFile() || stats.size > 20 * 1024 * 1024) continue;
       const mimeType = mimeFor(relativePath);
-      const text = mimeType.startsWith("text/") || mimeType === "application/json" ? readFileSync(absolute, "utf8") : "";
+      const text = mimeType.startsWith("text/") || mimeType === "application/json" ? decodeTextBuffer(readFileSync(absolute)) : "";
       artifacts[relativePath] = { text, bytes: stats.size, mimeType };
     }
     return artifacts;
@@ -248,7 +248,7 @@ function mimeFor(path: string): string {
   if (lower.endsWith(".md") || lower.endsWith(".markdown")) return "text/markdown";
   if (lower.endsWith(".json")) return "application/json";
   if (lower.endsWith(".csv")) return "text/csv";
-  if (/\.(txt|log|ya?ml|html?|css|js|ts|tsx)$/.test(lower)) return "text/plain";
+  if (/\.(txt|log|ya?ml|html?|css|js|ts|tsx|diff|patch)$/.test(lower)) return "text/plain";
   return "application/octet-stream";
 }
 

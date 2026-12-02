@@ -1,24 +1,12 @@
 import { EVAL_SCHEMA } from "../store-schema.ts";
-import { rowToCase, rowToEvent, rowToExperiment, rowToGraderResult, rowToHumanReview, rowToRun } from "../store-rows.ts";
 
 import { mkdirSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import type { LoadedCase } from "@hearth/eval-core/node";
 import type {
   CaseManifest,
   CaseVersionSummary,
-  EvalEventRecord,
-  EvalTrace,
-  ExperimentRecord,
-  ExperimentRunRecord,
-  GraderResultRecord,
-  HumanReviewRecord
 } from "@hearth/eval-core";
-import type { CodexScoreHistory, CodexScoreRecord, ImportedEvaluation } from "@hearth/eval-core";
-import type { DiagnosisJob } from "@hearth/eval-core";
-import type { AcceptanceJob, SharedMemory } from "@hearth/eval-core";
 import { BenchmarkStore } from "../benchmark-store.ts";
 
 export type DbRow = Record<string, SQLInputValue>;
@@ -66,6 +54,7 @@ export class EvalStoreBase {
   }
 
   private migrate(): void {
+    this.migrateHumanReviews();
     const importedColumns = this.db.prepare("PRAGMA table_info(imported_evaluations)").all();
     if (!importedColumns.some((column) => column.name === "token_hash")) {
       this.db.exec("ALTER TABLE imported_evaluations ADD COLUMN token_hash TEXT");
@@ -78,6 +67,31 @@ export class EvalStoreBase {
       if (!columns.some((item) => item.name === column)) {
         this.db.exec(`ALTER TABLE experiment_runs ADD COLUMN ${column} TEXT`);
       }
+    }
+  }
+
+  private migrateHumanReviews(): void {
+    const columns = this.db.prepare("PRAGMA table_info(human_reviews)").all() as DbRow[];
+    const runId = columns.find((column) => column.name === "run_id");
+    const reviewer = columns.find((column) => column.name === "reviewer");
+    if (!runId || !reviewer || Number(runId.pk) !== 1 || Number(reviewer.pk) !== 2) {
+      this.db.exec("ALTER TABLE human_reviews RENAME TO human_reviews_legacy");
+      this.db.exec(`CREATE TABLE human_reviews (
+        run_id TEXT NOT NULL,
+        reviewer TEXT NOT NULL,
+        id TEXT NOT NULL,
+        decision TEXT NOT NULL,
+        score REAL,
+        note TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (run_id, reviewer)
+      )`);
+      this.db.exec(`INSERT OR REPLACE INTO human_reviews
+        (run_id, reviewer, id, decision, score, note, created_at, updated_at)
+        SELECT run_id, reviewer, id, decision, score, note, created_at, updated_at
+        FROM human_reviews_legacy`);
+      this.db.exec("DROP TABLE human_reviews_legacy");
     }
   }
 

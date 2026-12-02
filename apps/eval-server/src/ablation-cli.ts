@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCaseCatalog } from "@hearth/eval-core/node";
-import { pairedBootstrap, pairedDirection, wilsonInterval } from "@hearth/eval-core";
+import { pairedBootstrap, wilsonInterval } from "@hearth/eval-core";
 import { EvalStore } from "./store.ts";
 import type { RunMetrics } from "./store.ts";
 
@@ -10,7 +10,7 @@ const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const reportPath = join(repoRoot, "docs", "reports", "ablation.md");
 const planPath = join(repoRoot, "docs", "reports", "ablation-plan.json");
 // RQ1 needs ledger-off, RQ2 needs tools-deferred, RQ3 needs context-compact.
-// long-horizon is deliberately not in the matrix: its 80/240 caps are no-ops on
+// long-horizon is deliberately not in the matrix: its 80/400 caps are no-ops on
 // 60-step cases, so including it would only add noise.
 const variants = ["baseline", "ledger-off", "tools-deferred", "context-compact"];
 const executor = process.env.ABLATION_EXECUTOR ?? "native";
@@ -77,6 +77,9 @@ interface VariantStats {
   total: number;
   resolved: number;
   passed: number;
+  failed: number;
+  needsReview: number;
+  unknown: number;
   unresolved: number;
   passRate: number | null;
   wilson: { lower: number; upper: number } | null;
@@ -141,6 +144,9 @@ function collect(): Map<string, VariantStats> {
     const runs = experiment ? store.listRuns(experiment.id) : [];
     const resolved = runs.filter((run) => ["passed", "failed", "error"].includes(run.status));
     const passed = resolved.filter((run) => run.status === "passed").length;
+    const failed = runs.filter((run) => run.status === "failed" || run.status === "error").length;
+    const needsReview = runs.filter((run) => run.status === "needs_review").length;
+    const unknown = runs.filter((run) => run.status === "unknown").length;
     const metrics = runs.map((run) => runMetrics(store, run));
     const durations = runs.map(runDurationMs).filter((value): value is number => value !== null);
     const priced = metrics.filter((metric): metric is RunMetrics => !!metric && metric.costUsd !== null && metric.costUsd !== undefined);
@@ -155,6 +161,9 @@ function collect(): Map<string, VariantStats> {
       total: runs.length,
       resolved: resolved.length,
       passed,
+      failed,
+      needsReview,
+      unknown,
       unresolved: runs.length - resolved.length,
       passRate: resolved.length === 0 ? null : passed / resolved.length * 100,
       wilson: wilsonInterval(passed, resolved.length),
@@ -180,41 +189,65 @@ function collect(): Map<string, VariantStats> {
   return result;
 }
 
-function pairedPassAgainstBaseline(store: EvalStore, baselineId: string, candidateId: string): { result: ReturnType<typeof pairedBootstrap>; direction: ReturnType<typeof pairedDirection> } | null {
-  const baselineRuns = new Map(store.listRuns(baselineId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
-  const candidateRuns = new Map(store.listRuns(candidateId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
-  const left: number[] = [];
-  const right: number[] = [];
-  for (const [key, baseline] of baselineRuns) {
-    const candidate = candidateRuns.get(key);
-    if (!candidate) continue;
-    if (!["passed", "failed", "error"].includes(baseline.status)) continue;
-    if (!["passed", "failed", "error"].includes(candidate.status)) continue;
-    left.push(baseline.status === "passed" ? 1 : 0);
-    right.push(candidate.status === "passed" ? 1 : 0);
-  }
-  if (left.length === 0) return null;
-  return { result: pairedBootstrap(left, right, { resamples: 2_000, seed: 42 }), direction: pairedDirection(left, right) };
+interface MetricPairing {
+  result: ReturnType<typeof pairedBootstrap> | null;
+  commonPairs: number;
+  excludedPairs: number;
 }
 
-function pairedDuplicateRateAgainstBaseline(store: EvalStore, baselineId: string, candidateId: string): ReturnType<typeof pairedBootstrap> | null {
+interface VariantPairing {
+  pass: MetricPairing;
+  duplicateRate: MetricPairing;
+  inputTokens: MetricPairing;
+  outputTokens: MetricPairing;
+  costUsd: MetricPairing;
+  durationMs: MetricPairing;
+}
+
+type PairStatusMode = "resolved" | "terminal";
+const RESOLVED_STATUSES = new Set(["passed", "failed", "error"]);
+const TERMINAL_METRIC_STATUSES = new Set(["passed", "failed", "error", "needs_review", "unknown"]);
+
+function pairedMetricAgainstBaseline(
+  store: EvalStore,
+  baselineId: string,
+  candidateId: string,
+  mode: PairStatusMode,
+  valueFor: (run: { id: string; outputDir: string; status: string; taskStartedAt?: string | null; taskFinishedAt?: string | null; startedAt: string | null; finishedAt: string | null }) => number | null
+): MetricPairing {
   const baselineRuns = new Map(store.listRuns(baselineId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
   const candidateRuns = new Map(store.listRuns(candidateId).map((run) => [`${run.caseKey}#${run.repetition}`, run]));
   const left: number[] = [];
   const right: number[] = [];
+  let commonPairs = 0;
   for (const [key, baseline] of baselineRuns) {
     const candidate = candidateRuns.get(key);
     if (!candidate) continue;
-    if (!["passed", "failed", "error"].includes(baseline.status)) continue;
-    if (!["passed", "failed", "error"].includes(candidate.status)) continue;
-    const leftRate = duplicateRate(runMetrics(store, baseline));
-    const rightRate = duplicateRate(runMetrics(store, candidate));
-    if (leftRate === null || rightRate === null) continue;
-    left.push(leftRate);
-    right.push(rightRate);
+    commonPairs += 1;
+    const eligible = mode === "resolved" ? RESOLVED_STATUSES : TERMINAL_METRIC_STATUSES;
+    if (!eligible.has(baseline.status) || !eligible.has(candidate.status)) continue;
+    const baselineValue = valueFor(baseline);
+    const candidateValue = valueFor(candidate);
+    if (baselineValue === null || candidateValue === null) continue;
+    left.push(baselineValue);
+    right.push(candidateValue);
   }
-  if (left.length === 0) return null;
-  return pairedBootstrap(left, right, { resamples: 2_000, seed: 42 });
+  return {
+    result: left.length === 0 ? null : pairedBootstrap(left, right, { resamples: 2_000, seed: 42 }),
+    commonPairs,
+    excludedPairs: commonPairs - left.length
+  };
+}
+
+function pairedVariantAgainstBaseline(store: EvalStore, baselineId: string, candidateId: string): VariantPairing {
+  return {
+    pass: pairedMetricAgainstBaseline(store, baselineId, candidateId, "resolved", (run) => run.status === "passed" ? 1 : 0),
+    duplicateRate: pairedMetricAgainstBaseline(store, baselineId, candidateId, "terminal", (run) => duplicateRate(runMetrics(store, run))),
+    inputTokens: pairedMetricAgainstBaseline(store, baselineId, candidateId, "terminal", (run) => runMetrics(store, run)?.inputTokens ?? null),
+    outputTokens: pairedMetricAgainstBaseline(store, baselineId, candidateId, "terminal", (run) => runMetrics(store, run)?.outputTokens ?? null),
+    costUsd: pairedMetricAgainstBaseline(store, baselineId, candidateId, "terminal", (run) => runMetrics(store, run)?.costUsd ?? null),
+    durationMs: pairedMetricAgainstBaseline(store, baselineId, candidateId, "terminal", (run) => runDurationMs(run))
+  };
 }
 
 function percent(value: number | null): string {
@@ -225,9 +258,81 @@ function money(value: number | null): string {
   return value === null ? "—" : `$${value.toFixed(2)}`;
 }
 
-function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, ReturnType<typeof pairedPassAgainstBaseline>>, ratePairing: Map<string, ReturnType<typeof pairedBootstrap> | null>) {
+function exactMoney(value: number | null): string {
+  return value === null ? "—" : `$${value.toFixed(6)}`;
+}
+
+function pairedInterval(pair: MetricPairing | null | undefined, format: (value: number) => string): string {
+  if (!pair) return "—";
+  if (!pair.result) return `— (excluded=${pair.excludedPairs})`;
+  return `${format(pair.result.delta)} [${format(pair.result.lower)}, ${format(pair.result.upper)}], n=${pair.result.pairs}, excluded=${pair.excludedPairs}`;
+}
+
+function signedInteger(value: number): string {
+  const rounded = Math.round(value);
+  return `${rounded >= 0 ? "+" : ""}${rounded}`;
+}
+
+function signedMoney(value: number): string {
+  return `${value >= 0 ? "+" : "-"}$${Math.abs(value).toFixed(4)}`;
+}
+
+function signedDuration(value: number): string {
+  return `${value >= 0 ? "+" : ""}${Math.round(value)} ms`;
+}
+
+function rq1Conclusion(item: VariantStats | undefined, pair: MetricPairing | undefined): string {
+  if (!item || !pair?.result) return "未获得可计算的 ledger-off 配对结果。";
+  const delta = pair.result.delta * 100;
+  const lower = pair.result.lower * 100;
+  const upper = pair.result.upper * 100;
+  const evidence = `ledger-off 的重复副作用率为 ${percent(item.duplicateRate)}，配对差 ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp（95% CI ${lower.toFixed(1)} 到 ${upper.toFixed(1)} pp，n=${pair.result.pairs}）`;
+  if (lower > 0) return `${evidence}。关闭账本显著提高重复副作用率，支持账本的保护作用。`;
+  if (upper < 0) return `${evidence}。关闭账本降低重复副作用率，账本在本矩阵中显示负向信号。`;
+  return `${evidence}。区间跨 0，账本收益未得到证明，结论为不确定。`;
+}
+
+function rq2Conclusion(item: VariantStats | undefined, pair: VariantPairing | undefined): string {
+  if (!item || !pair?.inputTokens.result) return "未获得可计算的 tools-deferred 配对结果。";
+  const input = pair.inputTokens.result;
+  const passText = pair.pass.result
+    ? `配对通过率差 ${(pair.pass.result.delta * 100).toFixed(1)} pp（95% CI ${(pair.pass.result.lower * 100).toFixed(1)} 到 ${(pair.pass.result.upper * 100).toFixed(1)} pp，n=${pair.pass.result.pairs}）`
+    : "通过率配对不足";
+  const evidence = `tools-deferred 平均输入 ${item.avgInputTokens === null ? "—" : Math.round(item.avgInputTokens)} tokens，配对差 ${signedInteger(input.delta)}（95% CI ${signedInteger(input.lower)} 到 ${signedInteger(input.upper)}，n=${input.pairs}）；${passText}`;
+  if (input.lower > 0 && (!pair.pass.result || pair.pass.result.upper <= 0)) {
+    return `${evidence}。输入 token 显著增加，同时没有通过率收益，结论为明确负结果。`;
+  }
+  if (input.upper < 0 && (!pair.pass.result || pair.pass.result.lower >= 0)) {
+    return `${evidence}。输入 token 显著下降且通过率没有下降，支持延迟工具目录的效率收益。`;
+  }
+  return `${evidence}。效率或成功率区间未同时满足收益条件，不能声称有效。`;
+}
+
+function rq3Conclusion(item: VariantStats | undefined, pair: VariantPairing | undefined): string {
+  if (!item || !pair?.inputTokens.result) return "未获得可计算的 context-compact 配对结果。";
+  const input = pair.inputTokens.result;
+  const evidence = `平均真实压缩 ${item.avgCompactions === null ? "—" : item.avgCompactions.toFixed(2)} 次/run，平均输入 ${item.avgInputTokens === null ? "—" : Math.round(item.avgInputTokens)} tokens，配对差 ${signedInteger(input.delta)}（95% CI ${signedInteger(input.lower)} 到 ${signedInteger(input.upper)}，n=${input.pairs}）`;
+  if (item.avgCompactions !== null && item.avgCompactions < 0.005) {
+    return `${evidence}。机制没有真实触发，正向点估计不能归因于上下文压缩，稳定因果收益未得到证明。`;
+  }
+  if (input.upper < 0) return `${evidence}。输入 token 显著下降，但仍需结合通过率与耗时判断是否存在稳定收益。`;
+  return `${evidence}。输入 token 区间未证明下降，不能声称稳定收益。`;
+}
+
+function writeReport(stats: Map<string, VariantStats>, pairings: Map<string, VariantPairing>) {
   const cases = matrixCases();
-  const executed = [...stats.values()].some((item) => item.total > 0);
+  const matrixStats = variants.map((variantId) => stats.get(variantId)).filter((item): item is VariantStats => !!item);
+  const executed = matrixStats.some((item) => item.total > 0);
+  const plannedRuns = variants.length * cases.length * repetitions;
+  const totalRuns = matrixStats.reduce((sum, item) => sum + item.total, 0);
+  const totalPassed = matrixStats.reduce((sum, item) => sum + item.passed, 0);
+  const totalFailed = matrixStats.reduce((sum, item) => sum + item.failed, 0);
+  const totalNeedsReview = matrixStats.reduce((sum, item) => sum + item.needsReview, 0);
+  const totalUnknown = matrixStats.reduce((sum, item) => sum + item.unknown, 0);
+  const pricedRuns = matrixStats.reduce((sum, item) => sum + item.pricedRuns, 0);
+  const pricedTotals = matrixStats.map((item) => item.totalUsd).filter((value): value is number => value !== null);
+  const totalUsd = pricedTotals.length === 0 ? null : pricedTotals.reduce((sum, value) => sum + value, 0);
+  const complete = matrixStats.length === variants.length && matrixStats.every((item) => item.total === cases.length * repetitions);
   const lines: string[] = [
     "# Ablation: operation ledger, deferred tools and context compaction",
     "",
@@ -236,22 +341,26 @@ function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, 
     "## Status",
     "",
     executed
-      ? "至少一个变体已有真实运行数据。所有百分比均以 resolved（passed+failed+error）为分母，blocked/needs_review 单独计数。"
+      ? `正式矩阵${complete ? "已完成" : "未完整"}：${totalRuns}/${plannedRuns} runs；${totalPassed} passed / ${totalFailed} failed / ${totalNeedsReview} needs_review / ${totalUnknown} unknown。精确总成本 ${exactMoney(totalUsd)}，定价覆盖 ${pricedRuns}/${totalRuns}（${totalRuns - pricedRuns} 条未定价）。所有百分比均以 resolved（passed+failed+error）为分母，needs_review 和 unknown 单独计数。`
       : "**未执行真实模型运行。** 本机没有配置模型 API key，因此 4×10×3=120 次运行没有发生；下表为计划矩阵，不包含任何虚构分数。",
     "",
     "## Design",
     "",
     `- 10 道机制消融题（\`${cases.join("`, `")}\`），每题 3 次重复：3 道恢复、2 道压缩、2 道工具选择、2 道成本预算、1 道权限。`,
     "- 4 个变体：`baseline`、`ledger-off`（RQ1）、`tools-deferred`（RQ2）、`context-compact`（RQ3）。",
-    "- 配对单位：同一 `caseKey#repetition`；只对两侧都 resolved 的配对做 bootstrap。",
+    "- 配对单位：同一 `caseKey#repetition`。通过率只对两侧都 resolved（passed/failed/error）的配对做 bootstrap；token、成本、耗时和重复副作用率对两侧都处于终态（passed/failed/error/needs_review/unknown）且有对应指标的配对做 bootstrap。",
+    "- 表中每个区间附 `n` 和 `excluded`：`excluded` 等于共同 case#repetition 中因未终态、状态不满足或指标缺失而未进入配对的条数。聚合均值/总成本则覆盖所有已有指标的 run。",
     "- RQ1 指标：重复副作用率 = 同一 run 内重复（工具, 目标）的副作用调用 / 副作用调用总数，由 trace 的 `tool.call` 计算，不依赖被消融的 ledger。",
     "- 统计：paired bootstrap（2000 次重采样，seed=42，95% 百分位区间）+ Wilson 区间。",
     "",
-    "## Planned matrix",
+    "## Provenance",
     "",
-    "| Variant | Cases | Repetitions | Runs |",
-    "| --- | --- | --- | --- |",
-    ...variants.map((variantId) => `| ${variantId} | 10 | 3 | 30 |`),
+    "| Variant | Experiment ID | Experiment status | Runs | Passed | Failed | Needs review | Unknown |",
+    "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    ...variants.map((variantId) => {
+      const item = stats.get(variantId);
+      return `| ${variantId} | ${item?.experimentId ?? "—"} | ${item?.status ?? "未执行"} | ${item?.total ?? 0} | ${item?.passed ?? 0} | ${item?.failed ?? 0} | ${item?.needsReview ?? 0} | ${item?.unknown ?? 0} |`;
+    }),
     "",
     "## RQ1: operation ledger",
     "",
@@ -261,7 +370,7 @@ function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, 
   for (const variantId of variants) {
     const item = stats.get(variantId);
     if (!item) continue;
-    const ratePair = variantId === "baseline" ? null : ratePairing.get(variantId);
+    const ratePair = variantId === "baseline" ? null : pairings.get(variantId)?.duplicateRate;
     lines.push([
       variantId,
       item.status,
@@ -270,7 +379,7 @@ function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, 
       item.sideEffectCalls,
       item.duplicateEffects,
       percent(item.duplicateRate),
-      ratePair ? `${(ratePair.delta * 100).toFixed(1)} pp (${(ratePair.lower * 100).toFixed(1)}–${(ratePair.upper * 100).toFixed(1)} pp)` : "—",
+      ratePair?.result ? `${(ratePair.result.delta * 100).toFixed(1)} pp (${(ratePair.result.lower * 100).toFixed(1)}–${(ratePair.result.upper * 100).toFixed(1)} pp), n=${ratePair.result.pairs}, excluded=${ratePair.excludedPairs}` : ratePair ? `— (excluded=${ratePair.excludedPairs})` : "—",
       percent(item.passRate === null ? null : item.passRate / 100),
       item.wilson ? `${(item.wilson.lower * 100).toFixed(1)}–${(item.wilson.upper * 100).toFixed(1)}%` : "—"
     ].join(" | ").replace(/^/, "| ").replace(/$/, " |"));
@@ -281,23 +390,29 @@ function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, 
     "",
     "## RQ2: deferred tool catalogue",
     "",
-    "| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg input tokens | Avg output tokens | Avg duration | Total USD |",
-    "| --- | --- | --- | --- | --- | --- | --- |",
+    "| Variant | Pass rate (resolved) | Pass Δ 95% CI | Avg input tokens | Input-token Δ 95% CI | Avg output tokens | Avg duration | Duration Δ 95% CI | Total USD | Cost Δ 95% CI |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...["tools-deferred", "baseline"].map((variantId) => {
       const item = stats.get(variantId);
-      const pair = passPairing.get(variantId);
-      return `| ${variantId} | ${item?.passRate != null ? percent(item.passRate / 100) : "—"} | ${pair ? `${(pair.result.delta * 100).toFixed(1)} pp` : "—"} | ${item?.avgInputTokens != null ? Math.round(item.avgInputTokens) : "—"} | ${item?.avgOutputTokens != null ? Math.round(item.avgOutputTokens) : "—"} | ${item?.avgDurationMs != null ? `${Math.round(item.avgDurationMs)} ms` : "—"} | ${money(item?.totalUsd ?? null)} |`;
+      const pair = pairings.get(variantId);
+      return `| ${variantId} | ${item?.passRate != null ? percent(item.passRate / 100) : "—"} | ${pairedInterval(pair?.pass, (value) => `${(value * 100).toFixed(1)} pp`)} | ${item?.avgInputTokens != null ? Math.round(item.avgInputTokens) : "—"} | ${pairedInterval(pair?.inputTokens, signedInteger)} | ${item?.avgOutputTokens != null ? Math.round(item.avgOutputTokens) : "—"} | ${item?.avgDurationMs != null ? `${Math.round(item.avgDurationMs)} ms` : "—"} | ${pairedInterval(pair?.durationMs, signedDuration)} | ${money(item?.totalUsd ?? null)} | ${pairedInterval(pair?.costUsd, signedMoney)} |`;
     }),
     "",
     "## RQ3: context compaction",
     "",
-    "| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg compactions/run | Avg input tokens | Total USD |",
-    "| --- | --- | --- | --- | --- | --- |",
+    "| Variant | Pass rate (resolved) | Pass Δ 95% CI | Avg compactions/run | Avg input tokens | Input-token Δ 95% CI | Avg duration | Duration Δ 95% CI | Total USD | Cost Δ 95% CI |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...["context-compact", "baseline"].map((variantId) => {
       const item = stats.get(variantId);
-      const pair = passPairing.get(variantId);
-      return `| ${variantId} | ${item?.passRate != null ? percent(item.passRate / 100) : "—"} | ${pair ? `${(pair.result.delta * 100).toFixed(1)} pp` : "—"} | ${item?.avgCompactions != null ? item.avgCompactions.toFixed(2) : "—"} | ${item?.avgInputTokens != null ? Math.round(item.avgInputTokens) : "—"} | ${money(item?.totalUsd ?? null)} |`;
+      const pair = pairings.get(variantId);
+      return `| ${variantId} | ${item?.passRate != null ? percent(item.passRate / 100) : "—"} | ${pairedInterval(pair?.pass, (value) => `${(value * 100).toFixed(1)} pp`)} | ${item?.avgCompactions != null ? item.avgCompactions.toFixed(2) : "—"} | ${item?.avgInputTokens != null ? Math.round(item.avgInputTokens) : "—"} | ${pairedInterval(pair?.inputTokens, signedInteger)} | ${item?.avgDurationMs != null ? `${Math.round(item.avgDurationMs)} ms` : "—"} | ${pairedInterval(pair?.durationMs, signedDuration)} | ${money(item?.totalUsd ?? null)} | ${pairedInterval(pair?.costUsd, signedMoney)} |`;
     }),
+    "",
+    "## Current interpretation",
+    "",
+    `- **RQ1 operation ledger:** ${rq1Conclusion(stats.get("ledger-off"), pairings.get("ledger-off")?.duplicateRate)}`,
+    `- **RQ2 deferred tools:** ${rq2Conclusion(stats.get("tools-deferred"), pairings.get("tools-deferred"))}`,
+    `- **RQ3 context compaction:** ${rq3Conclusion(stats.get("context-compact"), pairings.get("context-compact"))}`,
     "",
     "## Negative-result rule",
     "",
@@ -324,19 +439,17 @@ function writeReport(stats: Map<string, VariantStats>, passPairing: Map<string, 
 function report() {
   const stats = collect();
   const store = new EvalStore(join(repoRoot, ".hearth", "eval", "eval.sqlite"));
-  const passPairing = new Map<string, ReturnType<typeof pairedPassAgainstBaseline>>();
-  const ratePairing = new Map<string, ReturnType<typeof pairedBootstrap> | null>();
+  const pairings = new Map<string, VariantPairing>();
   const baseline = stats.get("baseline");
   if (baseline?.experimentId) {
     for (const variantId of variants) {
       const candidate = stats.get(variantId);
       if (!candidate?.experimentId || variantId === "baseline") continue;
-      passPairing.set(variantId, pairedPassAgainstBaseline(store, baseline.experimentId, candidate.experimentId));
-      ratePairing.set(variantId, pairedDuplicateRateAgainstBaseline(store, baseline.experimentId, candidate.experimentId));
+      pairings.set(variantId, pairedVariantAgainstBaseline(store, baseline.experimentId, candidate.experimentId));
     }
   }
   store.close();
-  writeReport(stats, passPairing, ratePairing);
+  writeReport(stats, pairings);
 }
 
 const command = process.argv[2] ?? "plan";

@@ -6,7 +6,7 @@
 // result is `inconclusive`, not `pass`.
 import { execFile, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { Ajv } from "ajv";
 import type { ErrorObject } from "ajv";
 import type { RuntimeExchange } from "./evidence.ts";

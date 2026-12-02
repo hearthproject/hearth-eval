@@ -1,16 +1,10 @@
-import { EVAL_SCHEMA } from "../store-schema.ts";
-import { rowToCase, rowToEvent, rowToExperiment, rowToGraderResult, rowToHumanReview, rowToRun } from "../store-rows.ts";
-import type { DbRow, RunMetrics, StoredCase } from "./base.ts";
+
+import { rowToEvent, rowToExperiment, rowToGraderResult, rowToHumanReview, rowToRun } from "../store-rows.ts";
+import type { DbRow, RunMetrics, } from "./base.ts";
 import type { RecoverySummary } from "../store.ts";
 
-import { mkdirSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { dirname } from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import type { LoadedCase } from "@hearth/eval-core/node";
+import { type SQLInputValue } from "node:sqlite";
 import type {
-  CaseManifest,
-  CaseVersionSummary,
   EvalEventRecord,
   EvalTrace,
   ExperimentRecord,
@@ -18,10 +12,6 @@ import type {
   GraderResultRecord,
   HumanReviewRecord
 } from "@hearth/eval-core";
-import type { CodexScoreHistory, CodexScoreRecord, ImportedEvaluation } from "@hearth/eval-core";
-import type { DiagnosisJob } from "@hearth/eval-core";
-import type { AcceptanceJob, SharedMemory } from "@hearth/eval-core";
-import { BenchmarkStore } from "../benchmark-store.ts";
 
 import { ImportedStore } from "./imported-store.ts";
 
@@ -248,21 +238,28 @@ export class ExperimentStore extends ImportedStore {
 
   upsertHumanReview(review: HumanReviewRecord): HumanReviewRecord {
     this.db.prepare(
-      `INSERT INTO human_reviews (run_id, id, reviewer, decision, score, note, created_at, updated_at)
+      `INSERT INTO human_reviews (run_id, reviewer, id, decision, score, note, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(run_id) DO UPDATE SET
-         reviewer=excluded.reviewer, decision=excluded.decision, score=excluded.score,
+       ON CONFLICT(run_id, reviewer) DO UPDATE SET
+         decision=excluded.decision, score=excluded.score,
          note=excluded.note, updated_at=excluded.updated_at`
     ).run(
-      review.runId, review.id, review.reviewer, review.decision, review.score,
+      review.runId, review.reviewer, review.id, review.decision, review.score,
       review.note, review.createdAt, review.updatedAt
     );
-    return this.getHumanReview(review.runId) ?? review;
+    return this.getHumanReview(review.runId, review.reviewer) ?? review;
   }
 
-  getHumanReview(runId: string): HumanReviewRecord | null {
-    const row = this.db.prepare("SELECT * FROM human_reviews WHERE run_id = ?").get(runId) as DbRow | undefined;
+  getHumanReview(runId: string, reviewer?: string): HumanReviewRecord | null {
+    const row = reviewer
+      ? this.db.prepare("SELECT * FROM human_reviews WHERE run_id = ? AND reviewer = ?").get(runId, reviewer) as DbRow | undefined
+      : this.db.prepare("SELECT * FROM human_reviews WHERE run_id = ? ORDER BY updated_at DESC LIMIT 1").get(runId) as DbRow | undefined;
     return row ? rowToHumanReview(row) : null;
+  }
+
+  listHumanReviews(runId: string): HumanReviewRecord[] {
+    return (this.db.prepare("SELECT * FROM human_reviews WHERE run_id = ? ORDER BY reviewer ASC").all(runId) as DbRow[])
+      .map(rowToHumanReview);
   }
 
   listPendingReviewRuns(limit = 200): ExperimentRunRecord[] {
@@ -271,7 +268,7 @@ export class ExperimentStore extends ImportedStore {
       `SELECT r.* FROM experiment_runs r
        LEFT JOIN human_reviews h ON h.run_id = r.id
        WHERE h.run_id IS NULL
-         AND (r.status IN ('needs_review', 'failed', 'blocked', 'error') OR r.review_reasons_json <> '[]')
+         AND (r.status IN ('needs_review', 'failed', 'blocked', 'error', 'unknown') OR r.review_reasons_json <> '[]')
        ORDER BY r.updated_at ASC LIMIT ?`
     ).all(bounded) as DbRow[]).map(rowToRun);
   }
@@ -281,7 +278,7 @@ export class ExperimentStore extends ImportedStore {
       `SELECT COUNT(*) AS count FROM experiment_runs r
        LEFT JOIN human_reviews h ON h.run_id = r.id
        WHERE h.run_id IS NULL
-         AND (r.status IN ('needs_review', 'failed', 'blocked', 'error') OR r.review_reasons_json <> '[]')`
+         AND (r.status IN ('needs_review', 'failed', 'blocked', 'error', 'unknown') OR r.review_reasons_json <> '[]')`
     ).get() as DbRow | undefined;
     return Number(row?.count ?? 0);
   }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { EffectRecord, RunRecord, TaskRecord } from "@hearth/core";
 import type { HearthService } from "@hearth-os/server/service.ts";
-import type { ControlledClock, ScenarioContext } from "./types.ts";
+import type { ControlledClock, } from "./types.ts";
 
 export function fixedClock(initial = "2026-11-10T02:00:00.000Z"): ControlledClock {
   let current = new Date(initial);

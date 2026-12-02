@@ -1,5 +1,4 @@
 import type {
-  BudgetLimits,
   CaseManifest,
   EvalCriterion,
   EvalMetricKey,

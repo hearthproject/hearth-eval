@@ -37,6 +37,34 @@ it("persists the independent judge, preserves blank keys, and uses edited model 
   expect(fetchImpl.mock.calls[0]?.[1]?.headers).toMatchObject({ authorization: `Bearer ${input.apiKey}` });
 });
 
+it("uses the Responses API when configured and extracts structured usage", async () => {
+  const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+    model: "responses-judge",
+    output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(verdict) }] }],
+    usage: { input_tokens: 120, output_tokens: 45 }
+  })));
+  const judge = new LocalJudge(new ProviderStore({ file: join(root(), "judge.json"), fetchImpl }));
+  await judge.saveModelSettings({ ...input, protocol: "openai-responses" });
+  expect((await judge.modelSettings()).settings.protocol).toBe("openai-responses");
+  const result = await judge.judge(request);
+  expect(result).toMatchObject({ model: "judge-one", criteria: verdict.criteria, usage: { inputTokens: 120, outputTokens: 45 } });
+  expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://judge.invalid/v1/responses");
+  expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toMatchObject({
+    model: "judge-one",
+    input: expect.stringContaining('"criteria"')
+  });
+});
+
+it("rejects Responses API output that is not the required judge JSON", async () => {
+  const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+    output_text: "I think it probably passed.",
+    usage: { input_tokens: 10, output_tokens: 4 }
+  })));
+  const judge = new LocalJudge(new ProviderStore({ file: join(root(), "judge.json"), fetchImpl }));
+  await judge.saveModelSettings({ ...input, protocol: "openai-responses" });
+  await expect(judge.judge(request)).rejects.toThrow();
+});
+
 it("accepts echoed criterion metadata without retaining it as evaluation evidence", async () => {
   const { judge } = makeJudge(root(), { ...verdict, criteria: verdict.criteria.map(item => ({ ...item, label: "Quality", points: 30 })) });
   await judge.saveModelSettings(input);

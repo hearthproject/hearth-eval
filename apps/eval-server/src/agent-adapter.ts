@@ -74,14 +74,5 @@ export interface AgentAdapter {
 }
 
 export function isTerminalTaskStatus(status: string): boolean {
-  return ["completed", "failed", "cancelled"].includes(status);
-}
-
-function isWaitingTaskStatus(status: string): boolean {
-  return [
-    "waiting_input",
-    "waiting_approval",
-    "recoverable",
-    "queued",
-  ].includes(status);
+  return ["completed", "failed", "cancelled", "unknown"].includes(status);
 }

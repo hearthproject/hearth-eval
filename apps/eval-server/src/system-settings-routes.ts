@@ -9,7 +9,7 @@ import { StorageSettings, type StoragePaths } from "./storage-settings.ts";
 const modelSchema = z.object({
   providerId: z.string().trim().min(1).max(60).optional(),
   providerName: z.string().trim().min(1).max(80).optional(),
-  protocol: z.literal("openai-chat").optional(),
+  protocol: z.enum(["openai-chat", "openai-responses"]).optional(),
   baseUrl: z.string().trim().url().max(500).refine((value) => /^https?:\/\//i.test(value)).optional(),
   model: z.string().trim().min(1).max(200).optional(),
   apiKey: z.string().max(500).optional()

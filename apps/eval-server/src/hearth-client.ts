@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { resolveRunOutputDir } from "./artifact-path.ts";
+import { decodeTextBuffer } from "./text-decoding.ts";
 import type {
   ArtifactMap,
   EvalTrace,
@@ -290,7 +291,7 @@ function walkArtifacts(
     if (stats.size > 20 * 1024 * 1024) continue;
     const relative = absolute.slice(root.length + 1).replace(/\\/g, "/");
     const mimeType = mimeFor(relative);
-    const text = isTextMime(mimeType) ? readFileSync(absolute, "utf8") : "";
+    const text = isTextMime(mimeType) ? decodeTextBuffer(readFileSync(absolute)) : "";
     artifacts[relative] = { text, bytes: stats.size, mimeType };
   }
 }
@@ -311,6 +312,8 @@ function mimeFor(path: string): string {
       ".csv",
       ".yaml",
       ".yml",
+      ".diff",
+      ".patch",
     ].includes(extension)
   ) {
     return extension === ".md" || extension === ".markdown"

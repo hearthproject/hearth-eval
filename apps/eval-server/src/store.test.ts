@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { requireCaseCatalog } from "@hearth/eval-core/node";
 import { buildEvalTrace, type ExperimentRecord, type ExperimentRunRecord, type GraderResultRecord } from "@hearth/eval-core";
@@ -61,6 +65,19 @@ describe("EvalStore", () => {
       expect(store.countPendingReviews()).toBe(0);
       expect(store.getHumanReview(run.id)?.decision).toBe("pass");
 
+      store.upsertHumanReview({
+        id: "review-independent", runId: run.id, reviewer: "independent", decision: "fail", score: 0,
+        note: "disagrees", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      });
+      expect(store.listHumanReviews(run.id).map((review) => review.reviewer)).toEqual(["independent", "owner"]);
+      expect(store.getHumanReview(run.id, "independent")?.decision).toBe("fail");
+      store.upsertHumanReview({
+        id: "review-owner-updated", runId: run.id, reviewer: "owner", decision: "fail", score: 0,
+        note: "changed mind", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      });
+      expect(store.listHumanReviews(run.id)).toHaveLength(2);
+      expect(store.getHumanReview(run.id, "owner")?.note).toBe("changed mind");
+
       const failedRun = { ...makeRun(experiment.id, cases[0]?.manifest.id ?? "E01", "failed"), id: "run-failed", externalRef: "exp:failed" };
       store.createRuns([failedRun]);
       expect(store.listPendingReviewRuns().map((item) => item.id)).toEqual([failedRun.id]);
@@ -74,6 +91,49 @@ describe("EvalStore", () => {
       expect(store.listEvents({ afterSeq: event.seq - 1 })).toEqual([event]);
     } finally {
       store.close();
+    }
+  });
+
+  it("migrates legacy single-reviewer human reviews without losing records", () => {
+    const directory = mkdtempSync(join(tmpdir(), "hearth-eval-store-"));
+    const databasePath = join(directory, "legacy.sqlite");
+    const legacy = new DatabaseSync(databasePath);
+    try {
+      legacy.exec(`
+        CREATE TABLE human_reviews (
+          run_id TEXT PRIMARY KEY,
+          id TEXT NOT NULL,
+          reviewer TEXT NOT NULL,
+          decision TEXT NOT NULL,
+          score REAL,
+          note TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+        INSERT INTO human_reviews
+          (run_id, id, reviewer, decision, score, note, created_at, updated_at)
+        VALUES
+          ('legacy-run', 'legacy-review', 'owner', 'pass', 100, 'migrated',
+           '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+      `);
+    } finally {
+      legacy.close();
+    }
+
+    let store: EvalStore | null = null;
+    try {
+      store = new EvalStore(databasePath);
+      expect(store.listHumanReviews("legacy-run")).toEqual([
+        expect.objectContaining({ id: "legacy-review", reviewer: "owner", decision: "pass", note: "migrated" })
+      ]);
+      store.upsertHumanReview({
+        id: "independent-review", runId: "legacy-run", reviewer: "independent", decision: "fail", score: 0,
+        note: "second reviewer", createdAt: "2026-12-01T01:00:00.000Z", updatedAt: "2026-12-01T01:00:00.000Z"
+      });
+      expect(store.listHumanReviews("legacy-run")).toHaveLength(2);
+    } finally {
+      store?.close();
+      rmSync(directory, { recursive: true, force: true });
     }
   });
 

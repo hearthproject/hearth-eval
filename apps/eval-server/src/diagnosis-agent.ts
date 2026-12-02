@@ -7,7 +7,7 @@ import type { EvalRunner } from "./runner.ts";
 import { resolveRunOutputDir } from "./artifact-path.ts";
 import { decisionSchema, type DiagnosisDecision, type DiagnosisModel } from "./diagnosis-model.ts";
 
-type Runner = Pick<EvalRunner, "collectEnvironment" | "createExperiment" | "start" | "cancel">;
+type Runner = Pick<EvalRunner, "collectEnvironment" | "createExperiment" | "start" | "cancel" | "summarize">;
 interface Options {
   store: EvalStore; runner: Runner; model: DiagnosisModel;
   health: () => Promise<unknown>; repoRoot: string; artifactRoot: string;
@@ -33,7 +33,7 @@ export class DiagnosisAgent {
     if (!this.options.store.getExperiment(experimentId)) throw new Error("实验不存在");
     if (![0, 1].includes(rerunBudget)) throw new Error("复跑预算只能是 0 或 1");
     const now = new Date().toISOString();
-    const job: DiagnosisJob = { id: randomUUID(), experimentId, status: "running", createdAt: now, updatedAt: now,
+    const job: DiagnosisJob = { id: randomUUID(), experimentId, model: this.options.model.modelName ?? null, status: "running", createdAt: now, updatedAt: now,
       steps: 0, maxSteps: 12, rerunBudget, rerunsUsed: 0, pendingRunId: null, rerunExperimentId: null,
       evidence: [], report: null, error: null };
     this.save(job); this.launch(job.id); return job;
@@ -170,13 +170,13 @@ export class DiagnosisAgent {
   }
   private async readTool(action: DiagnosisDecision): Promise<unknown> {
     const { store } = this.options;
-    if (action.tool === "list_experiments") return store.listExperiments(20).map(e => ({ id: e.id, name: e.name, status: e.status, createdAt: e.createdAt, summary: e.summary }));
+    if (action.tool === "list_experiments") return store.listExperiments(20).map(e => ({ id: e.id, name: e.name, status: e.status, createdAt: e.createdAt, summary: this.options.runner.summarize(e.id) }));
     if (action.tool === "health") return await this.options.health();
     if (action.tool === "read_experiment") {
       const experiment = store.getExperiment(action.target); if (!experiment) throw new Error("实验不存在");
       const runs = store.listRuns(experiment.id);
       const selected = [...runs].sort((a, b) => Number(a.status === "passed") - Number(b.status === "passed")).slice(0, 50);
-      return { experiment, totalRuns: runs.length, omittedRuns: runs.length - selected.length, runs: selected };
+      return { experiment: { ...experiment, summary: this.options.runner.summarize(experiment.id) }, totalRuns: runs.length, omittedRuns: runs.length - selected.length, runs: selected };
     }
     const run = store.getRun(action.target); if (!run) throw new Error("运行不存在");
     if (action.tool === "read_run") return this.runEvidence(run);

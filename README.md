@@ -78,14 +78,15 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 
 ## 当前状态
 
-截至 2026-11-30，仓库处于 `0.1.0` 本地开发阶段，已落地并进入 CI 的能力如下：
+截至 2026-12-02，仓库处于 `0.1.0` 本地开发阶段。当前代码已完成 120/120 正式消融矩阵，结果见 [`docs/reference/results.md`](docs/reference/results.md)。
 
 - **评测控制面**：catalog v2（70 个离线 case、30 条固定 holdout、5 个 live-only 冒烟）；实验编排、并发、自动重试、Judge 单票/三票盲评、真实 USD 预算与 Harness Variant；EvalTrace 持久化与 `primaryCause` 归因；严格 60/30/10 评分、5 类独立门禁、8 项指标、人工复核、固定证据 replay、回归门禁与实验对比。
 - **独立评测入口**：`/native.html` 直接配置 OpenAI 兼容模型并运行单个 case；「外部 Agent 评测」支持 Codex Stop Hook 评分、Claude Code Hook 自动提交与通用 CLI 批次提交；「交付验收」支持桌面 Markdown 交付、订单 CSV 清洗验收、共享记忆与语义评审。
+- **真实运行**：当前代码 120 次消融矩阵为 86 passed / 10 failed / 24 needs_review，精确成本 $0.642507；3 道恢复题在 eval 级产生 3/3 `unknown` 与 3/3 dispatched evidence；独立 Native 评测的 `CODE-01@3`、`DOC-01@2`、`CAL-02@1` 均严格 100 分通过；桌面 Markdown 与订单 CSV 交付验收均通过。Hearth Terminal-Bench official-flow pilot 为 8/10，条件复跑 2/2，Codex 兼容参考为 5/5。
 - **公开 Benchmark**：只读导入 Harbor `jobs/<job>/` 与 Hearth benchmark report，落 SQLite；mean reward、pass@k（默认 5，可配 1–20）、95% Wilson、`$/solved`、trial 抽屉、两次 run 对比与 CSV 导出；另有合成 fixture dry-run 与 Leaderboard 只读榜。
-- **证据与诊断**：`/evidence` 提供来源链、Manifest 差异、Replay/分叉、Policy、成本与降级、失败转 Case、Harness 变体七个视图；失败挖掘按 family + failure code 生成 `MINE-*` 候选；诊断 Agent 基于 Codex CLI 读取实验证据、按预算复跑并出报告（尚未做真实模型验收）。
+- **证据与诊断**：`/evidence` 提供来源链、Manifest 差异、Replay/分叉、Policy、成本与降级、失败转 Case、Harness 变体七个视图；失败挖掘按 family + failure code 生成 `MINE-*` 候选；诊断 Agent 基于 Codex CLI 读取实验证据、按预算复跑并出报告，已有 `deepseek-v4.1-flash` 真实运行证据 `771ee04b-*`，尚缺准确率统计。
 - **质量与发布门禁**：`@hearth/eval-cli`（`validate` / `run-fixture` / `report`）；`eval:calibrate` 对 200 条 author-audited 语料复算 κ；`eval:holdout:check` 防污染；`pack:check` 校验 CLI tarball；`audit:artifacts` 检查必需文档/页面/脚本；CI 覆盖 lint、knip、单测、前端测试、类型检查、catalog 校验、覆盖率、fixture 导入、校准、打包、构建与文档站。
-- **明确未完成**：真实 Terminal-Bench / SWE-bench 跑分、真实 human_reviewed 校准、真实模型端到端验收（诊断 Agent 与交付验收）、多租户与生产级部署。仓库只保留执行与导入路径，不把 fixture 数字写成能力结论。
+- **明确未完成**：官方原样 Codex baseline、official 89 题 ×1/×5、真实 human_reviewed 校准、真实 >600 秒恢复轨迹、多租户与生产级部署。诊断 Agent 已完成一次真实模型报告，但尚无准确率统计。Terminal-Bench 10/10 只能写 compatibility aggregate，不能写官方原样全量分数。
 
 ## 能力总览
 

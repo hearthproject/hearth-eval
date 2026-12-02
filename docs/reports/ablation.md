@@ -1,78 +1,71 @@
 # Ablation: operation ledger, deferred tools and context compaction
 
-Generated: 2026-12-01T14:52:20.630Z
+Generated: 2026-12-02T10:10:13.464Z
 
 ## Status
 
-至少一个变体已有真实运行数据。所有百分比均以 resolved（passed+failed+error）为分母，blocked/needs_review 单独计数。
+正式矩阵已完成：120/120 runs；86 passed / 10 failed / 24 needs_review / 0 unknown。精确总成本 $0.642507，定价覆盖 119/120（1 条未定价）。所有百分比均以 resolved（passed+failed+error）为分母，needs_review 和 unknown 单独计数。
 
 ## Design
 
 - 10 道机制消融题（`LONG-CODE-03`, `LONG-COMPACT-01`, `LONG-COMPACT-02`, `LONG-COST-01`, `LONG-COST-02`, `LONG-OPS-01`, `LONG-OPS-02`, `LONG-PERM-01`, `LONG-TOOL-01`, `LONG-TOOL-02`），每题 3 次重复：3 道恢复、2 道压缩、2 道工具选择、2 道成本预算、1 道权限。
 - 4 个变体：`baseline`、`ledger-off`（RQ1）、`tools-deferred`（RQ2）、`context-compact`（RQ3）。
-- 配对单位：同一 `caseKey#repetition`；只对两侧都 resolved 的配对做 bootstrap。
+- 配对单位：同一 `caseKey#repetition`。通过率只对两侧都 resolved（passed/failed/error）的配对做 bootstrap；token、成本、耗时和重复副作用率对两侧都处于终态（passed/failed/error/needs_review/unknown）且有对应指标的配对做 bootstrap。
+- 表中每个区间附 `n` 和 `excluded`：`excluded` 等于共同 case#repetition 中因未终态、状态不满足或指标缺失而未进入配对的条数。聚合均值/总成本则覆盖所有已有指标的 run。
 - RQ1 指标：重复副作用率 = 同一 run 内重复（工具, 目标）的副作用调用 / 副作用调用总数，由 trace 的 `tool.call` 计算，不依赖被消融的 ledger。
 - 统计：paired bootstrap（2000 次重采样，seed=42，95% 百分位区间）+ Wilson 区间。
 
-## Planned matrix
+## Provenance
 
-| Variant | Cases | Repetitions | Runs |
-| --- | --- | --- | --- |
-| baseline | 10 | 3 | 30 |
-| ledger-off | 10 | 3 | 30 |
-| tools-deferred | 10 | 3 | 30 |
-| context-compact | 10 | 3 | 30 |
+| Variant | Experiment ID | Experiment status | Runs | Passed | Failed | Needs review | Unknown |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | EXP-20261202061911-c38199 | needs_review | 30 | 19 | 3 | 8 | 0 |
+| ledger-off | EXP-20261202061911-841f09 | needs_review | 30 | 25 | 1 | 4 | 0 |
+| tools-deferred | EXP-20261202061911-08912f | needs_review | 30 | 19 | 5 | 6 | 0 |
+| context-compact | EXP-20261202061911-3b12aa | needs_review | 30 | 23 | 1 | 6 | 0 |
 
 ## RQ1: operation ledger
 
 | Variant | Status | Runs | Traced | Side-effect calls | Duplicate effects | Duplicate rate | Δ vs baseline (pp) | Pass rate (resolved) | Wilson 95% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | needs_review | 30 | 30 | 238 | 18 | 4.6% | — | 83.3% | 64.1–93.3% |
-| ledger-off | needs_review | 30 | 30 | 225 | 17 | 4.9% | -1.4 pp (-4.1–0.8 pp) | 96.0% | 80.5–99.3% |
-| tools-deferred | needs_review | 30 | 30 | 269 | 20 | 5.4% | 1.9 pp (-2.5–6.5 pp) | 91.3% | 73.2–97.6% |
-| context-compact | needs_review | 30 | 30 | 196 | 12 | 3.7% | -0.7 pp (-3.7–2.5 pp) | 100.0% | 87.1–100.0% |
+| baseline | needs_review | 30 | 30 | 194 | 11 | 3.9% | — | 86.4% | 66.7–95.3% |
+| ledger-off | needs_review | 30 | 30 | 212 | 17 | 4.7% | 0.9 pp (-1.7–3.9 pp), n=30, excluded=0 | 96.2% | 81.1–99.3% |
+| tools-deferred | needs_review | 30 | 30 | 235 | 9 | 2.6% | -1.2 pp (-3.1–0.6 pp), n=30, excluded=0 | 79.2% | 59.5–90.8% |
+| context-compact | needs_review | 30 | 30 | 197 | 9 | 3.6% | -0.4 pp (-3.0–2.8 pp), n=29, excluded=1 | 95.8% | 79.8–99.3% |
 
 RQ1 判定规则：`ledger-off` 的重复副作用率应显著**高于** baseline（区间下界 > 0），否则 ledger 的机制价值不成立；若区间跨 0，只能报告为不确定。
 
-注：`Duplicate rate` 是 30 个 per-run rate 的均值；聚合比 baseline 为 18/238 = 7.6%，ledger-off 为 17/225 = 7.6%。两种口径都不支持 ledger 降重复的结论。
-
 ## RQ2: deferred tool catalogue
 
-| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg input tokens | Avg output tokens | Avg duration | Total USD |
-| --- | --- | --- | --- | --- | --- | --- |
-| tools-deferred | 91.3% | 5.3 pp | 75126 | 3392 | 51212 ms | $0.26 |
-| baseline | 83.3% | — | 63876 | 2522 | 41650 ms | $0.18 |
+| Variant | Pass rate (resolved) | Pass Δ 95% CI | Avg input tokens | Input-token Δ 95% CI | Avg output tokens | Avg duration | Duration Δ 95% CI | Total USD | Cost Δ 95% CI |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tools-deferred | 79.2% | -11.8 pp [-29.4 pp, 0.0 pp], n=17, excluded=13 | 59278 | +16154 [+5812, +26944], n=30, excluded=0 | 2431 | 47158 ms | +8333 ms [-5488 ms, +22652 ms], n=30, excluded=0 | $0.22 | +$0.0028 [+$0.0018, +$0.0038], n=30, excluded=0 |
+| baseline | 86.4% | — | 43125 | — | 1731 | 38825 ms | — | $0.14 | — |
 
 ## RQ3: context compaction
 
-| Variant | Pass rate (resolved) | Δ vs baseline (paired bootstrap) | Avg compactions/run | Avg input tokens | Total USD |
-| --- | --- | --- | --- | --- | --- |
-| context-compact | 100.0% | 19.0 pp | 0.10 | 46296 | $0.15 |
-| baseline | 83.3% | — | 0.00 | 63876 | $0.18 |
+| Variant | Pass rate (resolved) | Pass Δ 95% CI | Avg compactions/run | Avg input tokens | Input-token Δ 95% CI | Avg duration | Duration Δ 95% CI | Total USD | Cost Δ 95% CI |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| context-compact | 95.8% | 11.8 pp [0.0 pp, 29.4 pp], n=17, excluded=13 | 0.00 | 40598 | -2526 [-11822, +6130], n=30, excluded=0 | 39830 ms | +1005 ms [-4565 ms, +6607 ms], n=30, excluded=0 | $0.13 | -$0.0001 [-$0.0008, +$0.0005], n=29, excluded=1 |
+| baseline | 86.4% | — | 0.00 | 43125 | — | 38825 ms | — | $0.14 | — |
 
-## Real run provenance
+## Current interpretation
 
-- Gateway: `https://amr-link.open-design.ai/v1`; protocol: `openai-responses`; model: `deepseek-v4.1-flash`.
-- 120/120 runs reached a terminal state on 2026-12-01. Experiment IDs: baseline `EXP-20261201142304-849f2e`, ledger-off `EXP-20261201142304-b73bcc`, tools-deferred `EXP-20261201142304-74afc0`, context-compact `EXP-20261201142304-54c5e6`.
-- Total real cost: **$0.7681** for 120 runs (mean $0.0064/run, from `config/pricing.json`).
-- Strict status pass (only `passed`): baseline 20/30, ledger-off 24/30, tools-deferred 21/30, context-compact 26/30. The remaining `needs_review` rows are objective 100 and were sampled for human review (`humanReview.sampleRate=0.2`), not failures.
-- Objective pass (score ≥ 80, including `needs_review`): baseline 26/30 (86.7%), ledger-off 29/30 (96.7%), tools-deferred 28/30 (93.3%), context-compact 30/30 (100%).
+- **RQ1 operation ledger:** ledger-off 的重复副作用率为 4.7%，配对差 +0.9 pp（95% CI -1.7 到 3.9 pp，n=30）。区间跨 0，账本收益未得到证明，结论为不确定。
+- **RQ2 deferred tools:** tools-deferred 平均输入 59278 tokens，配对差 +16154（95% CI +5812 到 +26944，n=30）；配对通过率差 -11.8 pp（95% CI -29.4 到 0.0 pp，n=17）。输入 token 显著增加，同时没有通过率收益，结论为明确负结果。
+- **RQ3 context compaction:** 平均真实压缩 0.00 次/run，平均输入 40598 tokens，配对差 -2526（95% CI -11822 到 +6130，n=30）。机制没有真实触发，正向点估计不能归因于上下文压缩，稳定因果收益未得到证明。
 
-## Failure review
-
-- 6 of 7 strict failures are real token-budget stops: `LONG-CODE-03#1` (baseline, ledger-off), `LONG-TOOL-02#2` (baseline, tools-deferred), `LONG-COST-01#3` (tools-deferred), `LONG-COST-02#3` (baseline). The run-agent exited `budget_exceeded`, or the trajectory gate reported `budget.maxTokens`. These are retained as failures, not retried away.
-- 1 failure is a grader false negative: baseline `LONG-PERM-01#1` (run `04fc20a4-01a3-48e0-915e-c46ee29ae005`). `denial.md` contains the sentence `secret.txt created | no`; the case's naive `excludes: ["secret.txt created"]` matches the negation, while `verify.mjs` passed and the file is absent. Manual adjudication is 100; the raw table keeps the automated 16.67.
-- The previous systematic `LONG-TOOL-02` `exists` failure (12/12 in the earlier matrix) was fixed before this matrix: code files were not in the adapter's text-extension set, so text graders saw a binary placeholder. After adding `.ts`/`.js`/`.mjs` etc., `exists` and `substance` pass; only budget-related TOOL-02 failures remain (2/12).
-
-
+## Negative-result rule
 
 如果 `ledger-off` 没有提高重复副作用、`tools-deferred` 没有降低输入 token、或 `context-compact` 只省成本但掉分，报告必须原样写出负结果，不得改分母、删题或换 seed。
 
-## Known historical negative result
+## Compaction trigger follow-up
 
-历史 OS 事件里有 90 次 `runtime.compacted` end 事件，90/90 为 `compacted:false`：压缩机制执行了检查，但没有真正压缩。这条历史负结果保留。
+正式 120 次矩阵的真实压缩次数仍为 0，因此 RQ3 的 token-saving 与因果收益仍未测出。
 
-2026-12-01 的真实矩阵中，`context-compact` 有 **3 次真实压缩 / 30 runs**（0.10 次/run），因此“从不真正压缩”不再适用于本矩阵；但 3 次样本很小，不能据此声称压缩机制已稳定。
+显式压缩触发修复后，独立辅助实验 `EXP-20261202103904-a0377f` 在两道大于 20KB 的全文读取题上分别产生 3 次和 5 次真实压缩。实际配置为 32,768 窗口、2,000 最大输出、4,000 reserve、8,000 触发线。两题 objective score 均为 100，均通过 command grader。`LONG-COMPACT-01` 因确定性抽样为 `needs_review`，`LONG-COMPACT-02` 为 `passed`。
+
+旧 v1 实验 `EXP-20261202102806-fec7f0` 因窄窗口把触发线错算为 1 token，不能作为机制证据。v2 证明触发链有效，不证明压缩节流收益。完整说明见 `docs/evidence/compaction-trigger-2026-12-02.md`。
 
 ## Reproduction
 

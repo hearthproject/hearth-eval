@@ -10,6 +10,7 @@ const providerInputSchema = z.object({
   kind: z.enum(LLM_PROVIDER_KINDS).default("openai-compatible"),
   baseUrl: z.string().trim().max(300).optional(),
   model: z.string().trim().max(120).default(""),
+  protocol: z.enum(["openai-chat", "openai-responses"]).optional(),
   apiKey: z.string().max(400).optional(),
   maxSteps: z.number().int().min(1).max(MAX_TASK_STEPS).optional(),
   temperature: z.number().min(0).max(2).optional(),

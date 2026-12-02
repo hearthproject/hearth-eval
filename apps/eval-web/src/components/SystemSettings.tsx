@@ -16,7 +16,7 @@ function JudgeForm({ initial }: { initial: JudgeSettingsResponse }) {
   const cache = useQueryClient();
   const [editing, setEditing] = useState(!initial.configured);
   const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState<JudgeSettingsInput>({ providerName: initial.settings.providerName, protocol: "openai-chat", baseUrl: initial.settings.baseUrl, model: initial.settings.model, apiKey: "" });
+  const [draft, setDraft] = useState<JudgeSettingsInput>({ providerName: initial.settings.providerName, protocol: initial.settings.protocol ?? "openai-chat", baseUrl: initial.settings.baseUrl, model: initial.settings.model, apiKey: "" });
   const [result, setResult] = useState<JudgeTestResult | null>(null);
   const [busy, setBusy] = useState<"save" | "test" | null>(null);
   const [message, setMessage] = useState("");
@@ -39,7 +39,7 @@ function JudgeForm({ initial }: { initial: JudgeSettingsResponse }) {
     <p className="muted-copy">{saved.configured ? `已配置 ${saved.settings.model}` : "尚未配置模型评委"} · {result ? (result.ok ? "连接测试通过" : "连接测试失败") : "连通性未确认"}</p>
     {editing && <div className="form-grid">
       <label className="field-label">配置名称<input value={draft.providerName ?? ""} onChange={(e) => update("providerName", e.target.value)} disabled={busy !== null} /></label>
-      <label className="field-label">协议<input value="OpenAI 兼容（Chat Completions）" readOnly /></label>
+      <label className="field-label">协议<select value={draft.protocol ?? "openai-chat"} onChange={(e) => update("protocol", e.target.value)} disabled={busy !== null}><option value="openai-chat">OpenAI Chat Completions</option><option value="openai-responses">OpenAI Responses API</option></select></label>
       <label className="field-label">API 地址<input placeholder="https://api.example.com/v1" value={draft.baseUrl ?? ""} onChange={(e) => update("baseUrl", e.target.value)} disabled={busy !== null} /></label>
       <label className="field-label">模型名称<input value={draft.model ?? ""} onChange={(e) => update("model", e.target.value)} disabled={busy !== null} /></label>
       <label className="field-label full">API Key<input type="password" autoComplete="new-password" placeholder={saved.settings.hasApiKey ? "已保存，留空保持原密钥" : "填写 API Key"} value={draft.apiKey ?? ""} onChange={(e) => update("apiKey", e.target.value)} disabled={busy !== null} /></label>
@@ -48,7 +48,7 @@ function JudgeForm({ initial }: { initial: JudgeSettingsResponse }) {
       <button className="button" disabled={busy !== null} onClick={() => void perform("test")}>{busy === "test" ? "正在检测…" : editing ? "测试当前配置" : "确认 LLM 状态"}</button>
       {editing ? <>
         <button className="button primary" disabled={busy !== null || !draft.baseUrl?.trim() || !draft.model?.trim()} onClick={() => void perform("save")}>{busy === "save" ? "保存中…" : "保存评委配置"}</button>
-        <button className="button" disabled={busy !== null} onClick={() => { setEditing(false); setDraft({ providerName: saved.settings.providerName, protocol: "openai-chat", baseUrl: saved.settings.baseUrl, model: saved.settings.model, apiKey: "" }); setResult(null); setMessage(""); }}>取消</button>
+        <button className="button" disabled={busy !== null} onClick={() => { setEditing(false); setDraft({ providerName: saved.settings.providerName, protocol: saved.settings.protocol ?? "openai-chat", baseUrl: saved.settings.baseUrl, model: saved.settings.model, apiKey: "" }); setResult(null); setMessage(""); }}>取消</button>
       </> : <button className="button" disabled={busy !== null} onClick={() => { setEditing(true); setResult(null); }}>更改配置</button>}
     </div>
     <small className="muted-copy">测试会发送一次短模型请求。草稿测试不会保存配置；未配置或调用失败时转人工复核。</small>

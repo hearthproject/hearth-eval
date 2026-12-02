@@ -117,12 +117,46 @@ describe("native console", () => {
     const created = await app.inject({
       method: "POST",
       url: "/api/providers",
-      payload: { name: "DeepSeek", kind: "openai-compatible", model: "deepseek-chat", apiKey: "sk-secret-key-0001", maxSteps: 60 }
+      payload: {
+        name: "DeepSeek",
+        kind: "openai-compatible",
+        model: "deepseek-chat",
+        protocol: "openai-chat",
+        apiKey: "sk-secret-key-0001",
+        maxSteps: 60
+      }
     });
     expect(created.statusCode).toBe(201);
-    const provider = created.json<{ id: string; apiKeyHint: string; maxSteps: number }>();
+    const provider = created.json<{ id: string; apiKeyHint: string; maxSteps: number; protocol: string }>();
     expect(provider.apiKeyHint).toBe("sk-…0001");
     expect(provider.maxSteps).toBe(60);
+    expect(provider.protocol).toBe("openai-chat");
+    const updated = await app.inject({
+      method: "PUT",
+      url: `/api/providers/${provider.id}`,
+      payload: {
+        name: "DeepSeek",
+        kind: "openai-compatible",
+        model: "deepseek-chat",
+        protocol: "openai-responses",
+        maxSteps: 60
+      }
+    });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.json<{ protocol: string }>().protocol).toBe("openai-responses");
+    const restored = await app.inject({
+      method: "PUT",
+      url: `/api/providers/${provider.id}`,
+      payload: {
+        name: "DeepSeek",
+        kind: "openai-compatible",
+        model: "deepseek-chat",
+        protocol: "openai-chat",
+        maxSteps: 60
+      }
+    });
+    expect(restored.statusCode).toBe(200);
+    expect(restored.json<{ protocol: string }>().protocol).toBe("openai-chat");
     expect(created.body).not.toContain("sk-secret-key-0001");
     expect(readFileSync(join(root, "providers.json"), "utf8")).toContain("sk-secret-key-0001");
     const system = (await app.inject("/api/system")).json();

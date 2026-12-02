@@ -11,7 +11,6 @@ import type {
   EvalFamily,
   EvalExecutorOption,
   EvalSystemResponse,
-  ExperimentComparison,
   ExperimentDetailResponse,
   ExperimentRunRecord,
   ExperimentsResponse,
@@ -20,7 +19,6 @@ import type {
   RunArtifactView,
   RunDetailResponse,
   RegressionReport,
-  SubmitReviewRequest
 } from "@hearth/eval-core";
 import { EVAL_FAMILIES, assertSelectable, isHoldout } from "@hearth/eval-core";
 import type { LoadedCase } from "@hearth/eval-core/node";
@@ -256,7 +254,10 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
 
   app.get("/api/dashboard", async (_request, reply): Promise<DashboardResponse> => {
     reply.header("cache-control", "no-store");
-    const experiments = store.listExperiments(5);
+    const experiments = store.listExperiments(5).map((experiment) => ({
+      ...experiment,
+      summary: runner.summarize(experiment.id)
+    }));
     return {
       catalog: catalogResponse(store.listCases()),
       recentExperiments: experiments,
@@ -321,7 +322,12 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
 
   app.get("/api/experiments", async (_request, reply): Promise<ExperimentsResponse> => {
     reply.header("cache-control", "no-store");
-    return { experiments: store.listExperiments(200) };
+    return {
+      experiments: store.listExperiments(200).map((experiment) => ({
+        ...experiment,
+        summary: runner.summarize(experiment.id)
+      }))
+    };
   });
 
   app.post("/api/experiments", async (request, reply) => {
@@ -354,8 +360,7 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     return {
       experiment,
       runs: store.listRuns(experiment.id),
-      summary: ["queued", "running", "grading"].includes(experiment.status)
-        ? runner.summarize(experiment.id) : experiment.summary ?? runner.summarize(experiment.id),
+      summary: runner.summarize(experiment.id),
       events: store.listEvents({ experimentId: experiment.id, limit: 500 })
     };
   });
@@ -451,8 +456,8 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     if (!left || !right) {
       return reply.code(404).send({ error: "EXPERIMENT_NOT_FOUND", message: `实验不存在：${!left ? leftId : rightId}` });
     }
-    const leftSummary = left.summary ?? runner.summarize(left.id);
-    const rightSummary = right.summary ?? runner.summarize(right.id);
+    const leftSummary = runner.summarize(left.id);
+    const rightSummary = runner.summarize(right.id);
     const warnings: string[] = [];
     const blockingReasons: string[] = [];
     if (!leftSummary || !rightSummary) {

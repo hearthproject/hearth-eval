@@ -34,6 +34,12 @@ describe("DESK02 offline draft planning", () => {
     ] }).passed).toBe(true);
   });
 
+  it("accepts a direct mail object while keeping action plans strict", () => {
+    expect(grade({ To: input.reply.to, Subject: input.reply.subject, Body: input.reply.body })).toMatchObject({ passed: true });
+    expect(grade({ To: input.reply.to, Subject: input.reply.subject, Body: input.reply.body, sent: true })).toMatchObject({ passed: false });
+    expect(grade({ To: input.reply.to, Subject: input.reply.subject })).toMatchObject({ passed: false });
+  });
+
   it("uses configured content instead of hardcoded DESK02 answers", () => {
     const expected = { To: "different@example.org", Subject: "另一份主题", Body: "不同内容\n第二行" };
     const variant = { ...spec, config: { kind: "mail_draft" as const, path: "actions.json", expected } };

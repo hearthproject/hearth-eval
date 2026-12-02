@@ -210,6 +210,7 @@ function RegistrationPanel(props: {
     name: "",
     baseUrl: PROVIDER_PRESETS[0]!.baseUrl,
     model: PROVIDER_PRESETS[0]!.model,
+    protocol: "openai-chat" as "openai-chat" | "openai-responses",
     apiKey: "",
     maxSteps: 8
   });
@@ -226,6 +227,7 @@ function RegistrationPanel(props: {
         kind: "openai-compatible",
         baseUrl: form.baseUrl,
         model: form.model.trim(),
+        protocol: form.protocol,
         apiKey: form.apiKey,
         maxSteps: form.maxSteps
       });
@@ -250,6 +252,7 @@ function RegistrationPanel(props: {
         kind: "openai-compatible",
         baseUrl: form.baseUrl,
         model: form.model,
+        protocol: form.protocol,
         apiKey: form.apiKey
       }));
     } catch (error) {
@@ -314,6 +317,19 @@ function RegistrationPanel(props: {
           />
         </label>
         <label>
+          协议
+          <select
+            value={form.protocol}
+            onChange={(event) => setForm({
+              ...form,
+              protocol: event.target.value as "openai-chat" | "openai-responses"
+            })}
+          >
+            <option value="openai-chat">OpenAI Chat Completions</option>
+            <option value="openai-responses">OpenAI Responses API</option>
+          </select>
+        </label>
+        <label>
           API Key
           <input
             type="password"
@@ -354,6 +370,7 @@ function RegistrationPanel(props: {
             <tr>
               <th>名称</th>
               <th>模型</th>
+              <th>协议</th>
               <th>Base URL</th>
               <th>Key</th>
               <th>状态</th>
@@ -365,6 +382,7 @@ function RegistrationPanel(props: {
               <tr key={provider.id}>
                 <td>{provider.name}</td>
                 <td>{provider.model}</td>
+                <td>{provider.protocol === "openai-responses" ? "Responses" : "Chat"}</td>
                 <td className="native-ellipsis" title={provider.baseUrl}>{provider.baseUrl}</td>
                 <td>{provider.apiKeyHint ?? "未配置"}</td>
                 <td>

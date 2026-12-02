@@ -251,6 +251,19 @@ it("recovers a known in-flight task after restart without submitting it again", 
   expect(restarted.get(job.id).status).toBe("passed"); expect(h.executor.create).toHaveBeenCalledTimes(1);
 });
 
+it("confirms an automated task's plan once and keeps tracking it", async () => {
+  const h = harness({ contents: [good] });
+  h.executor.confirmPlan = vi.fn(async () => {});
+  vi.mocked(h.executor.inspect)
+    .mockResolvedValueOnce({ status: "waiting_input", waitingKind: "plan_approval" })
+    .mockResolvedValue({ status: "completed" });
+  const job = h.agent.start(h.input);
+  await h.agent.idle(job.id);
+  expect(h.agent.get(job.id).status).toBe("passed");
+  expect(h.executor.confirmPlan).toHaveBeenCalledTimes(1);
+  expect(h.executor.confirmPlan).toHaveBeenCalledWith("task-1");
+});
+
 it("times out without claiming success or creating extra repair tasks", async () => {
   const h = harness({ status: "running", timeoutMs: 0 }); const job = h.agent.start(h.input); await h.agent.idle(job.id);
   expect(h.agent.get(job.id).status).toBe("error"); expect(h.executor.cancel).toHaveBeenCalledWith("task-1");
@@ -266,6 +279,11 @@ it("sends normal Hearth tasks with narrow file permissions and supports its actu
   expect(body).toMatchObject({ executorId: "native", taskKind: "general", expectedOutputs: [job.input.fileName], permissions: { writeRoots: [], readRoots: [], networkHosts: [] } });
   expect(body.goal).toContain("heading: 标题缺失"); expect(body.permissions.tools).not.toContain("shell");
   await expect(executor.inspect("real-api-id")).resolves.toMatchObject({ status: "completed" });
+  fetchImpl.mockImplementationOnce(async () => new Response(JSON.stringify({ task: { id: "plan-task", status: "waiting_input", waitingKind: "plan_approval" } })));
+  await expect(executor.inspect("plan-task")).resolves.toMatchObject({ status: "waiting_input", waitingKind: "plan_approval" });
+  fetchImpl.mockImplementationOnce(async () => new Response(JSON.stringify({ ok: true })));
+  await executor.confirmPlan("plan-task");
+  expect(fetchImpl).toHaveBeenLastCalledWith("http://127.0.0.1:4317/api/tasks/plan-task/confirm-waiting", expect.objectContaining({ method: "POST" }));
 });
 
 it("exposes history and evidence, rejects remote callers and invalid inputs", async () => {

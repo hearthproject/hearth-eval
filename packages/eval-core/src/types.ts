@@ -65,7 +65,8 @@ export const EXPERIMENT_RUN_STATUSES = [
   "failed",
   "blocked",
   "cancelled",
-  "error"
+  "error",
+  "unknown"
 ] as const;
 export type ExperimentRunStatus = (typeof EXPERIMENT_RUN_STATUSES)[number];
 
@@ -353,7 +354,7 @@ export interface FamilySummary {
   failed: number;
   blocked: number;
   needsReview: number;
-  /** passed + failed; needs_review and blocked are excluded from the denominator. */
+  /** passed + failed resolved runs; needs_review, blocked and unknown are excluded from the denominator. */
   scored: number;
   passRate: number | null;
   passRateResolved: number | null;

@@ -14,7 +14,7 @@ function run(status: NonNullable<PairedRun["status"]>, pass: boolean, index: num
 }
 
 describe("variant lab pass rate", () => {
-  it("keeps blocked and needs_review out of the resolved denominator", () => {
+  it("keeps blocked, needs_review and unknown out of the resolved denominator", () => {
     const runs: PairedRun[] = [
       run("passed", true, 1),
       run("passed", true, 2),
@@ -25,7 +25,8 @@ describe("variant lab pass rate", () => {
       run("blocked", false, 7),
       run("blocked", false, 8),
       run("needs_review", false, 9),
-      run("waiting", false, 10)
+      run("unknown", false, 10),
+      run("waiting", false, 11)
     ];
     const comparison = compareVariants({
       leftVariantId: "ledger-off",
@@ -37,8 +38,8 @@ describe("variant lab pass rate", () => {
     expect(comparison.left.passed).toBe(3);
     expect(comparison.left.passRate).toBe(60);
     expect(comparison.left.passRateResolved).toBe(60);
-    expect(comparison.left.passRateAll).toBe(30);
-    expect(comparison.left.unresolvedCount).toBe(5);
+    expect(comparison.left.passRateAll).toBeCloseTo(300 / 11);
+    expect(comparison.left.unresolvedCount).toBe(6);
     expect(comparison.left.wilson95).not.toBeNull();
   });
 

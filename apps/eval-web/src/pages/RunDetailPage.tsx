@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -93,7 +93,7 @@ export function RunDetailPage() {
   const { run } = data;
   const taskView = asRecord(taskQuery.data);
   const task = asRecord(taskView?.task) ?? taskView;
-  const reviewPending = Boolean(data.review) === false && (run.reviewReasons.length > 0 || ["failed", "blocked", "error", "needs_review"].includes(run.status));
+  const reviewPending = Boolean(data.review) === false && (run.reviewReasons.length > 0 || ["failed", "blocked", "error", "needs_review", "unknown"].includes(run.status));
   const evidenceCount = data.graders.reduce((sum, grader) => sum + grader.evidence.length, 0);
 
   return (

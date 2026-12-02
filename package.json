@@ -12,6 +12,7 @@
     "eval:calibrate": "tsx apps/eval-server/src/calibration-cli.ts",
     "eval:human:export": "tsx apps/eval-server/src/human-review-cli.ts export",
     "eval:human:status": "tsx apps/eval-server/src/human-review-cli.ts status",
+    "eval:human:judge": "tsx apps/eval-server/src/human-review-cli.ts judge",
     "eval:human:score": "tsx apps/eval-server/src/human-review-cli.ts score",
     "eval:holdout:check": "node scripts/check-holdout.mjs",
     "bench:import": "tsx apps/eval-server/src/benchmark-import-cli.ts",

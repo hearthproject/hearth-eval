@@ -1,7 +1,6 @@
 import type {
   EvalEventRecord,
   EvalTrace,
-  ExperimentEnvironment,
   ExperimentRecord,
   ExperimentRunRecord,
   GraderResultRecord,
@@ -72,13 +71,9 @@ export async function runNativeCase(input: NativeRunInput): Promise<NativeRunOut
   };
 }
 
-function markNative(environment: ExperimentEnvironment): ExperimentEnvironment {
-  return { ...environment, nativeEngine: "native" } as ExperimentEnvironment;
-}
-
 async function waitForRun(store: EvalStore, experimentId: string, timeoutMs: number): Promise<ExperimentRunRecord> {
   const deadline = Date.now() + timeoutMs;
-  const terminal = ["passed", "failed", "blocked", "cancelled", "error", "needs_review"];
+  const terminal = ["passed", "failed", "blocked", "cancelled", "error", "needs_review", "unknown"];
   while (Date.now() < deadline) {
     const runs = store.listRuns(experimentId);
     const run = runs[0];

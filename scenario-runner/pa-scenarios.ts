@@ -7,7 +7,6 @@ import { MemoryService } from "@hearth-os/server/memory.ts";
 import { MentionResolver } from "@hearth-os/server/mentions.ts";
 import { OntologyService } from "@hearth-os/server/ontology.ts";
 import { OntologyWriter } from "@hearth-os/server/ontology-writer.ts";
-import { HearthService } from "@hearth-os/server/service.ts";
 import { TaskGraphService } from "@hearth-os/server/task-graph.ts";
 import { result, withHarness } from "./common.ts";
 import type { ScenarioHandler } from "./types.ts";

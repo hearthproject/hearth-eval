@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Anti-leak guard: the fixed holdout set must be complete, and holdout case
 // identifiers must not leak into production code, prompts, scripts or tests.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 

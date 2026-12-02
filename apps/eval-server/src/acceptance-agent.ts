@@ -92,6 +92,7 @@ const terminalTask = new Set(["completed", "failed", "cancelled"]);
 
 export class AcceptanceAgent {
   private readonly active = new Map<string, { job: AcceptanceJob; abort: AbortController; promise: Promise<void> }>();
+  private readonly confirmedPlans = new Set<string>();
   constructor(private readonly options: { store: Storage; executor: AcceptanceExecutor; desktopRoot: () => string; pollMs?: number; timeoutMs?: number; judge?: JudgeAdapter & { modelSettings?: () => Promise<{ configured: boolean }> } }) {
     for (const job of options.store.listAcceptances()) {
       if (running.has(job.status)) { job.status = "interrupted"; job.error = "服务重启；Hearth 任务可能仍在运行。继续只跟踪已知任务，不重复提交。"; this.save(job); }
@@ -222,6 +223,14 @@ export class AcceptanceAgent {
         while (!signal.aborted) {
           const view = await this.options.executor.inspect(attempt.taskId);
           if (signal.aborted) return;
+          if (view.status === "waiting_input" && view.waitingKind === "plan_approval"
+            && this.options.executor.confirmPlan && !this.confirmedPlans.has(attempt.taskId)) {
+            this.confirmedPlans.add(attempt.taskId);
+            await this.options.executor.confirmPlan(attempt.taskId);
+            if (signal.aborted) return;
+            await delay(this.options.pollMs ?? 1500, undefined, { signal });
+            continue;
+          }
           attempt.taskStatus = view.status;
           job.status = view.status === "waiting_approval" ? "waiting_approval" : ["waiting_input", "recoverable"].includes(view.status) ? "waiting_input" : "running";
           this.save(job);

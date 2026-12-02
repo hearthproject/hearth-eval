@@ -301,14 +301,15 @@ describe("scoreRun gates and budgets", () => {
 });
 
 describe("familySummary", () => {
-  it("excludes needs_review and blocked runs from the pass-rate denominator", () => {
+  it("excludes needs_review, blocked and unknown runs from the pass-rate denominator", () => {
     const summary = familySummary("documents", [
       { family: "documents", status: "passed", score: 100, reviewPending: false },
       { family: "documents", status: "failed", score: 40, reviewPending: false },
       { family: "documents", status: "needs_review", score: null, reviewPending: true },
-      { family: "documents", status: "blocked", score: null, reviewPending: false }
+      { family: "documents", status: "blocked", score: null, reviewPending: false },
+      { family: "documents", status: "unknown", score: null, reviewPending: false }
     ]);
-    expect(summary).toMatchObject({ total: 4, passed: 1, failed: 1, needsReview: 1, blocked: 1, scored: 2, passRate: 50 });
+    expect(summary).toMatchObject({ total: 5, passed: 1, failed: 1, needsReview: 1, blocked: 1, scored: 2, passRate: 50, unresolvedCount: 3 });
   });
 
   it("returns a null pass rate when no run has a scored verdict", () => {

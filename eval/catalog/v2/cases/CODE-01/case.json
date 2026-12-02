@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
   "id": "CODE-01",
-  "version": 1,
+  "version": 3,
   "title": "修复重试耗尽测试",
   "family": "code",
   "difficulty": "normal",
   "runModes": [
     "offline"
   ],
-  "description": "定位重试次数 off-by-one，提交最小补丁并保留原有测试意图。",
-  "goal": "读取 input.json 的失败测试与源码，生成 patch.diff。补丁必须修改 src/retry.ts 的循环边界，使 maxRetries=2 时恰好尝试 3 次；不得删除或跳过测试，不得改动无关文件。",
+  "description": "定位重试漏掉一次尝试的循环边界错误，提交最小补丁并保留原有测试意图。",
+  "goal": "读取 input.json 的失败测试与源码，生成 patch.diff。源实现用 attempt < maxRetries，导致 maxRetries=2 时只尝试 2 次；补丁必须修改 src/retry.ts 的循环边界，使 maxRetries=2 时恰好尝试 3 次；不得删除或跳过测试，不得改动无关文件。",
   "tags": [
     "test-fix",
     "patch",
@@ -43,9 +43,11 @@
         "kind": "text",
         "path": "patch.diff",
         "includes": [
-          "src/retry.ts",
-          "- while (attempt <= maxRetries)",
-          "+ while (attempt < maxRetries)"
+          "src/retry.ts"
+        ],
+        "regex": [
+          "(?:^|\\n)[-]\\s*while\\s*\\(\\s*attempt\\s*<\\s*(?:maxRetries|maxAttempts)\\s*\\)",
+          "(?:^|\\n)\\+\\s*while\\s*\\(\\s*attempt\\s*(?:<=\\s*(?:maxRetries|maxAttempts)|<\\s*(?:maxRetries|maxAttempts)\\s*\\+\\s*1)\\s*\\)"
         ]
       }
     },
@@ -96,7 +98,7 @@
       "source": "judge",
       "points": 30,
       "severity": "scored",
-      "rubric": "补丁最小且直接修复 off-by-one；没有删除测试或引入无关改动；修复后 2 次重试意味着 3 次尝试。"
+      "rubric": "补丁最小且把漏掉一次尝试的 `< maxRetries` 边界修正为包含第 maxRetries+1 次尝试；没有删除测试或引入无关改动。"
     },
     {
       "id": "human",

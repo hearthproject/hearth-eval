@@ -6,7 +6,6 @@ import {
   validateScenarioManifest,
   type ScenarioAssertion,
   type ScenarioDefinition,
-  type ScenarioMetricKey,
   type ScenarioMetricRecord,
   type ScenarioRunRecord,
   type ScenarioSuiteReport

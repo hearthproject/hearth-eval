@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { BenchmarkTrial } from "./benchmark.ts";
 import {
   compareBenchmarkTrials,
-  computeTrialCost,
   normalizeTrialStatus,
   summarizeBenchmarkTasks,
   summarizeBenchmarkTrials,

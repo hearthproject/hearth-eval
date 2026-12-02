@@ -5,7 +5,6 @@ import {
   type CaseVersionSummary,
   type EvalFamily,
   type ExperimentDetailResponse,
-  type ExperimentRecord,
   type ExperimentsResponse,
   type RunDetailResponse
 } from "@hearth/eval-core";
@@ -176,10 +175,6 @@ function summaryOf(loaded: LoadedCase): CaseVersionSummary {
     runModes: loaded.manifest.runModes,
     contentHash: loaded.contentHash
   };
-}
-
-function isNativeExperiment(experiment: ExperimentRecord): boolean {
-  return isNative(experiment);
 }
 
 function sendNativeError(reply: FastifyReply, error: unknown) {

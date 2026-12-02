@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   aggregateScenarioRuns,
-  durationDispersionMs,
   median,
   scenarioP0Coverage,
   validateScenarioManifest,

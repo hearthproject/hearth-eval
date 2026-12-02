@@ -7,7 +7,6 @@ import {
   Gauge,
   RefreshCw,
   ShieldCheck,
-  XCircle
 } from "lucide-react";
 import { api } from "../lib/api.ts";
 import { executorLabel, formatDateTime } from "../lib/labels.ts";

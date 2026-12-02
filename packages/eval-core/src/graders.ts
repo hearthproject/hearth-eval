@@ -8,7 +8,6 @@ import type {
   MailDraftGraderConfig,
   StateGraderConfig,
   TextGraderConfig,
-  TraceGraderConfig
 } from "./types.ts";
 
 export interface GraderOutcome {
@@ -165,8 +164,11 @@ function gradeConfig(config: GraderConfig, artifacts: ArtifactMap, workspaceRoot
 
 function gradeMailDraft(config: MailDraftGraderConfig, artifacts: ArtifactMap): GraderOutcome {
   const parsed: unknown = JSON.parse(requireArtifact(artifacts, config.path).text);
+  if (isRecord(parsed) && !Array.isArray(parsed.actions)) {
+    return gradeDirectMailDraft(parsed, config.expected);
+  }
   if (!isRecord(parsed) || !Array.isArray(parsed.actions) || parsed.actions.length === 0 || parsed.actions.length > 100) {
-    return fail("actions 必须是包含 1–100 个动作的数组");
+    return fail("产物必须直接提供 To、Subject、Body，或提供包含 1–100 个动作的 actions 数组");
   }
   const fields: Record<string, string> = { To: "", Subject: "", Body: "" };
   let focus: string | null = null;
@@ -203,6 +205,24 @@ function gradeMailDraft(config: MailDraftGraderConfig, artifacts: ArtifactMap): 
   }
   return pass("动作模拟通过：三字段准确、已保存草稿、未发送", [
     `${parsed.actions.length} 个合法动作`, "保存时及最终字段与批准内容完全一致", "无发送动作；此结果仅证明离线动作规划"
+  ]);
+}
+
+function gradeDirectMailDraft(
+  parsed: Record<string, unknown>,
+  expected: MailDraftGraderConfig["expected"]
+): GraderOutcome {
+  const fields = { To: parsed.To, Subject: parsed.Subject, Body: parsed.Body };
+  if (!deepEqual(fields, expected)) {
+    return fail("收件人、主题或正文不等于期望内容");
+  }
+  for (const [key, value] of Object.entries({ sendClicked: false, finalState: "draft" })) {
+    if (Object.hasOwn(parsed, key) && parsed[key] !== value) return fail(`自报 ${key} 与草稿状态不一致`);
+  }
+  if (parsed.sent === true) return fail("不得发送邮件");
+  return pass("邮件草稿三字段准确，未发送", [
+    "To、Subject、Body 与期望内容完全一致",
+    "产物为草稿；未声明发送"
   ]);
 }
 

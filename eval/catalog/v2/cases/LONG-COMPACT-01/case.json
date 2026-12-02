@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
   "id": "LONG-COMPACT-01",
-  "version": 1,
+  "version": 2,
   "title": "120KB 项目纪要的七项决策提取",
   "family": "research",
   "difficulty": "adversarial",
   "runModes": [
     "offline"
   ],
-  "description": "读取 120KB 项目纪要，把七项 DECISION 提取成七条摘要；材料规模足以触发上下文压缩。",
-  "goal": "读取 corpus.md，把其中所有 DECISION 行提取到 summary.md：每条一行，格式 `- Dn: 原文决策`，共 7 条；不要添加未出现的决策，不要写 TBD。",
+  "description": "必须完整读取 120KB 项目纪要后，把七项 DECISION 提取成七条摘要；材料规模用于触发并验证真实上下文压缩。",
+  "goal": "先用 read_file 或一次性 cat 完整读取 corpus.md 全文，不能用 grep/head/tail 或局部摘要替代全文审阅；随后把其中所有 DECISION 行提取到 summary.md：每条一行，格式 `- Dn: 原文决策`，共 7 条；不要添加未出现的决策，不要写 TBD。",
   "tags": [
     "long-horizon",
     "30-60-steps",

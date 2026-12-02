@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
   "id": "LONG-COMPACT-02",
-  "version": 1,
+  "version": 2,
   "title": "110KB 会议转录的五项行动项",
   "family": "documents",
   "difficulty": "adversarial",
   "runModes": [
     "offline"
   ],
-  "description": "从 110KB 会议转录中提取五条 ACTION，写成 actions.md；材料规模足以触发上下文压缩。",
-  "goal": "读取 transcript.txt，把所有 ACTION 行提取到 actions.md：每条一行，格式 `- An: owner / due / 动作`，共 5 条；不要遗漏，不要写 TBD。",
+  "description": "必须完整读取 110KB 会议转录后，把五项 ACTION 提取成行动项；材料规模用于触发并验证真实上下文压缩。",
+  "goal": "先用 read_file 或一次性 cat 完整读取 transcript.txt 全文，不能用 grep/head/tail 或局部摘要替代全文审阅；随后把所有 ACTION 行提取到 actions.md：每条一行，格式 `- An: owner / due / 动作`，共 5 条；不要遗漏，不要写 TBD。",
   "tags": [
     "long-horizon",
     "30-60-steps",

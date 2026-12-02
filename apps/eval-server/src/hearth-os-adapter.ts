@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const HEARTH_AGENT_RESULT_SCHEMA = "hearth-bench-agent-result/1";
@@ -14,6 +14,9 @@ export interface HearthOsAdapterOptions {
   sandbox?: string;
   node?: string;
   timeoutMs?: number;
+  contextWindowTokens?: number;
+  maxOutputTokens?: number;
+  contextReserveTokens?: number;
 }
 
 export interface HearthOsRunInput {
@@ -23,6 +26,8 @@ export interface HearthOsRunInput {
   maxDurationSeconds?: number;
   maxTokens?: number;
   variant?: string;
+  /** Explicit recovery probe. The runtime exits after the first durable dispatch fact. */
+  crashAfterDispatch?: boolean;
 }
 
 export interface HearthOsRunResult {
@@ -35,6 +40,12 @@ export interface HearthOsRunResult {
   outputs?: unknown;
   outDir: string;
   raw: Record<string, unknown>;
+  process?: {
+    exitCode: number | null;
+    signal: NodeJS.Signals | null;
+    timedOut: boolean;
+    crashed: boolean;
+  };
 }
 
 export class HearthOsAdapterError extends Error {
@@ -54,6 +65,9 @@ export class HearthOsAdapter {
   private readonly sandbox: string;
   private readonly node: string;
   private readonly timeoutMs: number;
+  private readonly contextWindowTokens: number | null;
+  private readonly maxOutputTokens: number | null;
+  private readonly contextReserveTokens: number | null;
 
   constructor(options: HearthOsAdapterOptions) {
     this.root = resolve(options.hearthRoot);
@@ -71,6 +85,9 @@ export class HearthOsAdapter {
     this.sandbox = options.sandbox ?? "docker";
     this.node = options.node ?? process.execPath;
     this.timeoutMs = options.timeoutMs ?? 3_600_000;
+    this.contextWindowTokens = positiveInteger(options.contextWindowTokens, "contextWindowTokens");
+    this.maxOutputTokens = positiveInteger(options.maxOutputTokens, "maxOutputTokens");
+    this.contextReserveTokens = positiveInteger(options.contextReserveTokens, "contextReserveTokens");
   }
 
   buildCommand(input: HearthOsRunInput): string[] {
@@ -94,18 +111,69 @@ export class HearthOsAdapter {
       "--sandbox", this.sandbox,
       "--json-out", join(out, "agent.json"),
       "--max-duration", String(input.maxDurationSeconds ?? 1800),
-      "--max-tokens", String(input.maxTokens ?? 600_000)
+      "--max-tokens", String(input.maxTokens ?? 600_000),
+      ...(this.contextWindowTokens ? ["--context-window", String(this.contextWindowTokens)] : []),
+      ...(this.maxOutputTokens ? ["--max-output", String(this.maxOutputTokens)] : []),
+      ...(this.contextReserveTokens ? ["--context-reserve", String(this.contextReserveTokens)] : []),
+      ...(input.crashAfterDispatch ? ["--crash-after-dispatch", "true"] : [])
     ];
   }
 
   async run(input: HearthOsRunInput): Promise<HearthOsRunResult> {
     const command = this.buildCommand(input);
     const completed = await spawnCapture(command, this.root, this.timeoutMs);
-    if (completed.exitCode !== 0 && completed.exitCode !== 1) {
-      throw new HearthOsAdapterError(`run-agent exited ${completed.exitCode}: ${completed.stderr.slice(-2_000)}`);
+    const outDir = resolve(input.outDir);
+    let result: HearthOsRunResult;
+    try {
+      result = readHearthOsResult(completed.stdout, outDir);
+    } catch (error) {
+      return {
+        schemaVersion: HEARTH_AGENT_RESULT_SCHEMA,
+        status: "error",
+        summary: error instanceof Error ? error.message : String(error),
+        outDir,
+        raw: {
+          schemaVersion: HEARTH_AGENT_RESULT_SCHEMA,
+          status: "error",
+          failure: {
+            code: "BENCHMARK_PROCESS_CRASHED",
+            message: completed.stderr.slice(-2_000)
+          }
+        },
+        process: {
+          exitCode: completed.exitCode,
+          signal: completed.signal,
+          timedOut: completed.timedOut,
+          crashed: true
+        }
+      };
     }
-    return parseHearthOsResult(completed.stdout, resolve(input.outDir));
+    return {
+      ...result,
+      process: {
+        exitCode: completed.exitCode,
+        signal: completed.signal,
+        timedOut: completed.timedOut,
+        crashed: completed.timedOut || (completed.exitCode !== 0 && (completed.exitCode !== 1 || result.status === "completed"))
+      }
+    };
   }
+}
+
+function positiveInteger(value: number | undefined, name: string): number | null {
+  if (value === undefined) return null;
+  if (!Number.isSafeInteger(value) || value <= 0) throw new HearthOsAdapterError(`${name} must be a positive integer`);
+  return value;
+}
+
+export function readHearthOsResult(stdout: string, outDir: string): HearthOsRunResult {
+  const hasJson = stdout.includes("{");
+  const resultPath = join(outDir, "agent.json");
+  if (!hasJson && existsSync(resultPath)) {
+    const saved = JSON.parse(readFileSync(resultPath, "utf8")) as Record<string, unknown>;
+    return resultFromRaw(saved, outDir);
+  }
+  return parseHearthOsResult(stdout, outDir);
 }
 
 export function parseHearthOsResult(stdout: string, outDir: string): HearthOsRunResult {
@@ -117,6 +185,10 @@ export function parseHearthOsResult(stdout: string, outDir: string): HearthOsRun
   } catch (error) {
     throw new HearthOsAdapterError(`invalid run-agent JSON: ${error instanceof Error ? error.message : String(error)}`);
   }
+  return resultFromRaw(raw, outDir);
+}
+
+function resultFromRaw(raw: Record<string, unknown>, outDir: string): HearthOsRunResult {
   if (raw.schemaVersion !== HEARTH_AGENT_RESULT_SCHEMA) {
     throw new HearthOsAdapterError(`unexpected schemaVersion: ${String(raw.schemaVersion)}`);
   }
@@ -137,7 +209,7 @@ export function parseHearthOsResult(stdout: string, outDir: string): HearthOsRun
   };
 }
 
-function spawnCapture(command: string[], cwd: string, timeoutMs: number): Promise<{ stdout: string; stderr: string; exitCode: number | null; timedOut: boolean }> {
+function spawnCapture(command: string[], cwd: string, timeoutMs: number): Promise<{ stdout: string; stderr: string; exitCode: number | null; signal: NodeJS.Signals | null; timedOut: boolean }> {
   return new Promise((resolvePromise) => {
     const child = spawn(command[0] as string, command.slice(1), { cwd, windowsHide: true, env: benchmarkEnv() });
     let stdout = "";
@@ -151,11 +223,11 @@ function spawnCapture(command: string[], cwd: string, timeoutMs: number): Promis
     child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
     child.on("error", (error) => {
       clearTimeout(timer);
-      resolvePromise({ stdout, stderr: `${stderr}${error.message}`, exitCode: null, timedOut });
+      resolvePromise({ stdout, stderr: `${stderr}${error.message}`, exitCode: null, signal: null, timedOut });
     });
-    child.on("close", (code) => {
+    child.on("close", (code, signal) => {
       clearTimeout(timer);
-      resolvePromise({ stdout, stderr, exitCode: code, timedOut });
+      resolvePromise({ stdout, stderr, exitCode: code, signal, timedOut });
     });
   });
 }
