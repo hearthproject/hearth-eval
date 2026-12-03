@@ -14,6 +14,7 @@
     "eval:human:status": "tsx apps/eval-server/src/human-review-cli.ts status",
     "eval:human:judge": "tsx apps/eval-server/src/human-review-cli.ts judge",
     "eval:human:score": "tsx apps/eval-server/src/human-review-cli.ts score",
+    "eval:human:verify": "node scripts/verify-human-review-packet.mjs",
     "eval:holdout:check": "node scripts/check-holdout.mjs",
     "bench:import": "tsx apps/eval-server/src/benchmark-import-cli.ts",
     "dev": "concurrently -k -n eval-server,eval-web -c magenta,cyan \"npm run dev -w @hearth/eval-server\" \"npm run dev -w @hearth/eval-web\"",

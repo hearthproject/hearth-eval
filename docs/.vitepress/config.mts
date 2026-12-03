@@ -74,6 +74,7 @@ export default withMermaid(defineConfig({
         text: "质量与证据",
         items: [
           { text: "校准", link: "/guide/calibration" },
+          { text: "人工盲评工具", link: "/guide/human-review" },
           { text: "统计口径", link: "/guide/statistics" },
           { text: "Provenance", link: "/guide/provenance" },
           { text: "Case 作者指南", link: "/evaluation/case-author-guide" },

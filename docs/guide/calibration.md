@@ -34,4 +34,4 @@ description: Judge / grader 与参考标签的一致性、混淆矩阵与 Cohen'
 npm run eval:calibrate
 ```
 
-命令读取仓库内语料，输出 `CalibrationReport`（summary / groups / rows），不调用真实模型。真实人工标注与真实 judge 校准仍未执行。
+命令读取仓库内语料，输出 `CalibrationReport`（summary / groups / rows），不调用真实模型。真实人工标注与真实 judge 校准仍未执行；真人盲评流程见 [人工盲评工具](/guide/human-review)。
