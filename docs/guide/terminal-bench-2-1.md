@@ -16,8 +16,9 @@ description: Harbor 执行、Hearth 作答、hearth-eval 导入与看板的代�
 - 被测对象是 Hearth 的 **native harness**：shell、文件读写、`apply_patch`、搜索、`run_tests`、上下文管理、token 预算。不是 UI、审批或记忆产品功能。
 - Hearth 以 **Harbor installed agent** 进入任务容器，在 `/app` 里执行，和 verifier 共享文件系统。
 - **Harbor 执行，hearth-eval 只读导入。** 不在 hearth-eval 里重写 Docker/Harbor，不对 trial 调 LLM judge。
-- 现有 70 个自定义 case 的 60/30/10 评分体系完全不动；benchmark 是平行域。
-- 本机已跑通单题和 10 题 pilot；89 题 ×1 与 89 题 ×5 仍需更大的 Linux 机器。
+- 现有 71 个自定义 case 的 60/30/10 评分体系完全不动；benchmark 是平行域。
+- 本机已跑通单题和 10 题 pilot。官方 89 个镜像的 metadata 已全部测量，`89×1` 与 `89×5` 都判定为 `not_feasible_on_this_machine`。
+- 2026-12-03 已尝试官方 Codex 五题，5 个 trial 全部在 Codex 安装阶段遇到 setup timeout 或 apt 网络错误，0 个有效 reward。证据保留为 `blocked_by_external_service`。
 - 2026-12-02 的官方流程 Hearth pilot 为 **8/10 reward 1、0 exceptions**。两个失败来自 verifier 依赖安装网络错误；条件兼容复跑为 **2/2**，因此只能表述为 **10/10 compatibility aggregate**，不能写成官方原样 10/10。
 - Codex 参考基线最终获得 **5/5 compatibility subset reward 1、0 exceptions**。官方流程参考运行因 Harbor 安装 NVM 时访问 `raw.githubusercontent.com` 超时，不能计分。
 
@@ -301,12 +302,12 @@ npm run bench:import -- `
 |---|---|---|
 | 系统 | Windows 10/11 + WSL2 | Windows；Docker Desktop 已安装但 daemon 未启动 |
 | Docker | Linux containers | Docker Desktop 29.8.2 已启动，Linux engine 可用 |
-| 内存 | 16GB 起；单题建议 10GB 给 Docker | 15.2GB，可跑 1 题 |
-| 磁盘 | 5–10 题 60GB；89×5 200GB | D 盘 38.3GB，只够冒烟 |
+| 内存 | 16GB 起；单题建议 10GB 给 Docker | 16GB 机器，实测单题可跑 |
+| 磁盘 | 5–10 题 60GB；89×5 200GB | 测量 89 题时 D 盘剩余 34.05GB，不足保守解压投影 |
 | Node | ≥ 18（Hearth bundle） | 本机 Node 26；任务镜像需单独安装 Node |
 | Python/uv | Harbor 需要 Python 3.11+ | Harbor 0.27 已安装在 `.hearth/harbor-venv` |
 
-结论：**本机可以跑单题和 10 题 pilot，不适合 89×5 全量。** 官方数据集 digest 为 `sha256:1543354db618c694f7a02c4bcfa21040f5adac7ef7af9a660a846e66ffc5b7ba`，共 89 题。
+结论：**本机可以跑单题和 10 题 pilot，不能跑 89 题全量。** 89 个唯一镜像的压缩总量为 **20.968GB**，五题校准的解压投影为 **76.999GB**，agent timeout 上限合计 **42.208 小时**，verifier timeout 上限合计 **41.433 小时**。官方数据集 digest 为 `sha256:1543354db618c694f7a02c4bcfa21040f5adac7ef7af9a660a846e66ffc5b7ba`，共 89 题。
 
 ### 7.2 启动 Docker 和 Harbor
 
@@ -401,10 +402,12 @@ Harbor 0.27 adapter 自己负责容器生命周期。Hearth 以 `--sandbox outer
 
 1. **1 题**：确认 Docker、agent 安装、verifier、`reward.txt`、`hearth-result.json` 都能产出。
 2. **10 题**：确认 token、耗时、异常、超时映射和看板逐题矩阵。Hearth pilot 已完成，official-flow 为 8/10，条件复跑两题均为 reward 1。
-3. **89 题 ×1**：确认全量 job 的导入性能和缺失 reward 统计。
-4. **89 题 ×5**：只在 32C/64G/200GB 级 Linux 主机上跑；本机 15.2GB 不建议。
+3. **89 题 ×1**：已完成镜像与超时估算，结果为 `not_feasible_on_this_machine`。需要更大的 Linux 主机和明确预算后再启动。
+4. **89 题 ×5**：同样为 `not_feasible_on_this_machine`，本机内存、磁盘和 timeout 上限都不满足。
 
 Codex 参考基线采用 5 个任务：`fix-code-vulnerability`、`fix-git`、`git-leak-recovery`、`git-multibranch`、`log-summary-date-ranges`。兼容子集最终 **5/5 reward 1、0 exceptions**；`fix-git` 的首个兼容 trial 因镜像缺少 pytest 导致 verifier reward 0，该条从能力分数排除，补跑保留官方 MD5 断言。该结果仍不是官方原样 5 题 baseline。
+
+官方原样 Codex 五题另有一次独立尝试，Experiment ID 为 `EXP-20261203-TB21-CODEX5-01`，Harbor job 为 `86049ea0-da75-4b95-833d-12c4459dc3d3`。五个 trial 分别为 `AgentSetupTimeoutError` 三条、apt 502 一条和 apt 网络连接错误一条，共 8 次 retry event。所有 trial 都在 agent execution 与 verifier 前终止，valid reward、token、成本与 pass rate 均不可用。证据见 `docs/evidence/harbor-official-codex-5-2026-12-03.json` 和 `docs/evidence/archives/official-codex-5-2026-12-03.zip`。
 
 三个与结果口径相关的 job：
 
@@ -479,7 +482,7 @@ npm run check
 - [ ] `timeout` trial 显示超时，不作为模型答错。
 - [ ] `reward.json` 回退和 `reward.txt` 回退都能通过。
 - [ ] 原始 `jobs/` 目录未被修改。
-- [ ] 现有 70 个自定义 case 的测试全部通过。
+- [ ] 现有 71 个自定义 case 的测试全部通过。
 - [ ] pilot 报告只把 8/10 标为 official-flow，把 10/10 标为 compatibility aggregate。
 
 ## 10. 常见问题

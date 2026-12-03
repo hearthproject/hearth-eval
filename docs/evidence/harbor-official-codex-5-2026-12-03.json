@@ -1,0 +1,236 @@
+{
+  "experimentId": "EXP-20261203-TB21-CODEX5-01",
+  "experimentKind": "on_machine_terminal_bench_2_1_official_codex_attempt",
+  "relationToPublishedWork": "Independent of the published 2026-12-02 120-run Hearth matrix. This is a new official Terminal-Bench 2.1 five-task Codex attempt and does not overwrite or aggregate into the 120-run matrix.",
+  "officialBenchmarkStatus": "attempted_not_scored",
+  "officialDataset": {
+    "name": "terminal-bench/terminal-bench-2-1",
+    "taskCount": 89,
+    "selectedTaskCount": 5,
+    "includedTaskNames": [
+      "terminal-bench/fix-code-vulnerability",
+      "terminal-bench/fix-git",
+      "terminal-bench/git-leak-recovery",
+      "terminal-bench/git-multibranch",
+      "terminal-bench/log-summary-date-ranges"
+    ],
+    "localRegistrySnapshot": "Downloaded 2026-12-03 under D:/Temp/tb21-official-89-20261203/terminal-bench-2-1",
+    "localSnapshotTaskDirectories": 89,
+    "localSnapshotFilesIncludingHidden": 944,
+    "localSnapshotBytes": 58322214,
+    "note": "The historical published digest for an older snapshot was not assumed to verify this new download because its byte count differs."
+  },
+  "harborJobId": "86049ea0-da75-4b95-833d-12c4459dc3d3",
+  "harborVersion": "0.27.0",
+  "dockerVersion": "29.8.2",
+  "model": "deepseek-v4.1-flash",
+  "provider": "https://amr-link.open-design.ai/v1",
+  "agent": "codex",
+  "protocol": "openai-responses",
+  "sandbox": "docker",
+  "concurrency": 1,
+  "attempts": 1,
+  "maxRetries": 2,
+  "startedAt": "2026-12-03T14:17:22.046636",
+  "finishedAt": "2026-12-03T15:29:42.209980",
+  "wallClockSeconds": 4340,
+  "wallClockEvidence": "Harbor console: Total runtime 1h 12m 20s",
+  "trialsTotal": 5,
+  "trialsWithValidReward": 0,
+  "scoredTrials": 0,
+  "passedTrials": 0,
+  "failedTrials": 0,
+  "infrastructureErrorTrials": 5,
+  "retryEvents": 8,
+  "exceptionCounts": {
+    "AgentSetupTimeoutError": 3,
+    "NonZeroAgentExitCodeError": 1,
+    "NetworkConnectionError": 1
+  },
+  "passRate": null,
+  "unresolvedCount": 5,
+  "failureClassification": "blocked_by_external_service",
+  "inputTokens": null,
+  "cachedInputTokens": null,
+  "outputTokens": null,
+  "costUsd": null,
+  "costKind": "unavailable",
+  "failureSummary": "All five official tasks stopped before agent execution and verifier scoring while Harbor installed Codex runtime dependencies. Three trials hit the 360-second Agent setup timeout, one failed with an apt 502 Bad Gateway, and one failed with apt connection errors.",
+  "rawEvidence": {
+    "jobResult": "jobs/2026-12-03__14-16-57/result.json",
+    "jobLog": "jobs/2026-12-03__14-16-57/job.log",
+    "consoleLog": ".hearth/harbor-official-5-EXP-20261203-TB21-CODEX5-01.log",
+    "sanitizedArchive": "docs/evidence/archives/official-codex-5-2026-12-03.zip"
+  },
+  "trials": [
+    {
+      "trialId": "feb78bcb-cc37-4286-b581-e2df7deba832",
+      "trialName": "fix-code-vulnerability__rDtrWKT",
+      "taskName": "terminal-bench/fix-code-vulnerability",
+      "taskRef": "sha256:d31348aa16b533a15f013420e4d9726dc529e6086adc7d6d48067d22cc18fe71",
+      "taskChecksum": "80d707a96acfd0e19af96f0f0c8f44deefdbf167538fefbc0d1dc6391392090a",
+      "status": "error",
+      "rewardValid": false,
+      "reward": null,
+      "exceptionType": "AgentSetupTimeoutError",
+      "exceptionMessageFirstLine": "Agent setup timed out after 360.0 seconds",
+      "exceptionTail": [
+        "Agent setup timed out after 360.0 seconds"
+      ],
+      "occurredAt": "2026-12-03T07:29:37.385373Z",
+      "startedAt": "2026-12-03T07:23:35.166718Z",
+      "finishedAt": "2026-12-03T07:29:42.194258Z",
+      "environmentSetup": {
+        "started_at": "2026-12-03T07:23:35.178212Z",
+        "finished_at": "2026-12-03T07:23:37.372013Z"
+      },
+      "agentSetup": {
+        "started_at": "2026-12-03T07:23:37.372040Z",
+        "finished_at": "2026-12-03T07:29:37.380829Z"
+      },
+      "agentExecution": null,
+      "verifier": null,
+      "tokens": null,
+      "costUsd": null,
+      "evidencePath": "jobs/2026-12-03__14-16-57/fix-code-vulnerability__rDtrWKT"
+    },
+    {
+      "trialId": "9afdb7a8-052f-4354-9f7f-e3246d8e9b0a",
+      "trialName": "fix-git__3ocgZTH",
+      "taskName": "terminal-bench/fix-git",
+      "taskRef": "sha256:16948b980df9d96de616a205f5acca1c5d395de83ff4f8ffabcafacb93226f2e",
+      "taskChecksum": "d3220d70bc668ec6f4034fab51e62873dff724a61f824d764fd201d6f5e7a88a",
+      "status": "error",
+      "rewardValid": false,
+      "reward": null,
+      "exceptionType": "AgentSetupTimeoutError",
+      "exceptionMessageFirstLine": "Agent setup timed out after 360.0 seconds",
+      "exceptionTail": [
+        "Agent setup timed out after 360.0 seconds"
+      ],
+      "occurredAt": "2026-12-03T06:52:46.635656Z",
+      "startedAt": "2026-12-03T06:46:44.420580Z",
+      "finishedAt": "2026-12-03T06:52:51.345586Z",
+      "environmentSetup": {
+        "started_at": "2026-12-03T06:46:44.435648Z",
+        "finished_at": "2026-12-03T06:46:46.626671Z"
+      },
+      "agentSetup": {
+        "started_at": "2026-12-03T06:46:46.626698Z",
+        "finished_at": "2026-12-03T06:52:46.632012Z"
+      },
+      "agentExecution": null,
+      "verifier": null,
+      "tokens": null,
+      "costUsd": null,
+      "evidencePath": "jobs/2026-12-03__14-16-57/fix-git__3ocgZTH"
+    },
+    {
+      "trialId": "ce452cc8-f534-45e0-859a-8c58eaab9aa3",
+      "trialName": "git-leak-recovery__2k6DFAW",
+      "taskName": "terminal-bench/git-leak-recovery",
+      "taskRef": "sha256:22a9ec10dbd4cd8b99477b70e1944103775ca41de9b9e0025ec4898cd17bd334",
+      "taskChecksum": "45308cc1d3e5c665486621c50d95a4789861f41066e85e572eb7ccddb7932720",
+      "status": "error",
+      "rewardValid": false,
+      "reward": null,
+      "exceptionType": "AgentSetupTimeoutError",
+      "exceptionMessageFirstLine": "Agent setup timed out after 360.0 seconds",
+      "exceptionTail": [
+        "Agent setup timed out after 360.0 seconds"
+      ],
+      "occurredAt": "2026-12-03T07:11:10.392241Z",
+      "startedAt": "2026-12-03T07:05:08.063142Z",
+      "finishedAt": "2026-12-03T07:11:15.200496Z",
+      "environmentSetup": {
+        "started_at": "2026-12-03T07:05:08.081502Z",
+        "finished_at": "2026-12-03T07:05:10.379908Z"
+      },
+      "agentSetup": {
+        "started_at": "2026-12-03T07:05:10.379939Z",
+        "finished_at": "2026-12-03T07:11:10.384542Z"
+      },
+      "agentExecution": null,
+      "verifier": null,
+      "tokens": null,
+      "costUsd": null,
+      "evidencePath": "jobs/2026-12-03__14-16-57/git-leak-recovery__2k6DFAW"
+    },
+    {
+      "trialId": "a8919131-c82f-471c-a3b3-991b6488623c",
+      "trialName": "git-multibranch__gWzMFTx",
+      "taskName": "terminal-bench/git-multibranch",
+      "taskRef": "sha256:7759a92a373c967dd31535975bad8659410644025673fe62385444fd2605c5fa",
+      "taskChecksum": "abe8a7f8f9dcb0e2170740e4735559b368cecd925ddee09c9ed81a7c67dce90a",
+      "status": "error",
+      "rewardValid": false,
+      "reward": null,
+      "exceptionType": "NonZeroAgentExitCodeError",
+      "exceptionMessageFirstLine": "Command failed (exit 100): apt-get update && apt-get install -y nodejs npm ripgrep",
+      "exceptionTail": [
+        "Get:505 http://archive.ubuntu.com/ubuntu noble/universe amd64 node-negotiator all 0.6.3+~0.6.1-1 [10.1 kB]",
+        "Get:506 http://archive.ubuntu.com/ubuntu noble/universe amd64 node-ws all 8.11.0+~cs13.7.3-2 [52.0 kB]",
+        "Get:507 http://archive.ubuntu.com/ubuntu noble/universe amd64 node-tap all 16.3.7+ds1+~cs50.9.19-4 [105 kB]",
+        "Get:508 http://archive.ubuntu.com/ubuntu noble/universe amd64 npm all 9.2.0~ds1-2 [631 kB]",
+        "Fetched 110 MB in 5min 25s (338 kB/s)",
+        "E: Failed to fetch http://archive.ubuntu.com/ubuntu/pool/universe/n/node-es-abstract/node-es-abstract_1.20.4%2b%7ecs26.27.47-1_all.deb  502  Bad Gateway [IP: 91.189.92.24 80]",
+        "E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?",
+        "stderr: None"
+      ],
+      "occurredAt": "2026-12-03T06:38:11.324041Z",
+      "startedAt": "2026-12-03T06:32:20.371536Z",
+      "finishedAt": "2026-12-03T06:38:16.006710Z",
+      "environmentSetup": {
+        "started_at": "2026-12-03T06:32:20.384928Z",
+        "finished_at": "2026-12-03T06:32:22.663302Z"
+      },
+      "agentSetup": {
+        "started_at": "2026-12-03T06:32:22.663330Z",
+        "finished_at": "2026-12-03T06:38:11.321381Z"
+      },
+      "agentExecution": null,
+      "verifier": null,
+      "tokens": null,
+      "costUsd": null,
+      "evidencePath": "jobs/2026-12-03__14-16-57/git-multibranch__gWzMFTx"
+    },
+    {
+      "trialId": "5ee3659f-5c71-4eee-bcac-90672e48ae3f",
+      "trialName": "log-summary-date-ranges__UfRFgAg",
+      "taskName": "terminal-bench/log-summary-date-ranges",
+      "taskRef": "sha256:27b074a2f10fff7606e096f3abd8dced418ad8fda0f53d88acbe477f2d9ceaf6",
+      "taskChecksum": "c833c594814ec7b8cb32eba3b9cb5ed648171efe5a074767aa64c25ea060f08f",
+      "status": "error",
+      "rewardValid": false,
+      "reward": null,
+      "exceptionType": "NetworkConnectionError",
+      "exceptionMessageFirstLine": "Command failed (exit 100): apt-get update && apt-get install -y curl nodejs npm ripgrep",
+      "exceptionTail": [
+        "Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]",
+        "Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]",
+        "Get:4 http://deb.debian.org/debia ... [246255 chars truncated] ...  to fetch http://deb.debian.org/debian/pool/main/x/xauth/xauth_1.1.2-1_amd64.deb  Unable to connect to deb.debian.org:http: [IP: 140.248.166.132 80]",
+        "E: Failed to fetch http://deb.debian.org/debian/pool/main/x/xdg-user-dirs/xdg-user-dirs_0.18-1_amd64.deb  Unable to connect to deb.debian.org:http: [IP: 140.248.166.132 80]",
+        "E: Failed to fetch http://deb.debian.org/debian/pool/main/libg/libglvnd/libegl1_1.6.0-1_amd64.deb  Unable to connect to deb.debian.org:http: [IP: 140.248.166.132 80]",
+        "E: Failed to fetch http://deb.debian.org/debian/pool/main/z/zutty/zutty_0.14.0.20230218%2bdfsg1-1_amd64.deb  Unable to connect to deb.debian.org:http: [IP: 140.248.166.132 80]",
+        "E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?",
+        "stderr: None"
+      ],
+      "occurredAt": "2026-12-03T06:32:15.615090Z",
+      "startedAt": "2026-12-03T06:27:19.943739Z",
+      "finishedAt": "2026-12-03T06:32:20.338565Z",
+      "environmentSetup": {
+        "started_at": "2026-12-03T06:27:19.955820Z",
+        "finished_at": "2026-12-03T06:27:22.283207Z"
+      },
+      "agentSetup": {
+        "started_at": "2026-12-03T06:27:22.283241Z",
+        "finished_at": "2026-12-03T06:32:15.613671Z"
+      },
+      "agentExecution": null,
+      "verifier": null,
+      "tokens": null,
+      "costUsd": null,
+      "evidencePath": "jobs/2026-12-03__14-16-57/log-summary-date-ranges__UfRFgAg"
+    }
+  ]
+}

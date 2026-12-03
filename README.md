@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>像实验室一样运行个人 Agent 评测。</strong><br>
-  70 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 25 个白盒场景
+  71 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 25 个白盒场景
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img alt="70 offline cases" src="https://img.shields.io/badge/offline--cases-70-2f7d4f">
+  <img alt="71 offline cases" src="https://img.shields.io/badge/offline--cases-71-2f7d4f">
   <img alt="5 live smoke" src="https://img.shields.io/badge/live--smoke-5-b8872f">
   <img alt="10 families" src="https://img.shields.io/badge/families-10-2f7fa8">
   <img alt="5 non-scoring gates" src="https://img.shields.io/badge/non--scoring--gates-5-6a4fa3">
@@ -78,21 +78,21 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 
 ## 当前状态
 
-截至 2026-12-02，仓库处于 `0.1.0` 本地开发阶段。当前代码已完成 120/120 正式消融矩阵，结果见 [`docs/reference/results.md`](docs/reference/results.md)。
+截至 2026-12-03，仓库处于 `0.1.0` 本地开发阶段。2026-12-02 正式 120-run 矩阵保持冻结，2026-12-03 新增本机长程、Native、桌面、压缩与诊断实验，结果见 [`docs/reference/results.md`](docs/reference/results.md) 和 [`on-machine-continuation-2026-12-03.md`](docs/reports/on-machine-continuation-2026-12-03.md)。
 
-- **评测控制面**：catalog v2（70 个离线 case、30 条固定 holdout、5 个 live-only 冒烟）；实验编排、并发、自动重试、Judge 单票/三票盲评、真实 USD 预算与 Harness Variant；EvalTrace 持久化与 `primaryCause` 归因；严格 60/30/10 评分、5 类独立门禁、8 项指标、人工复核、固定证据 replay、回归门禁与实验对比。
+- **评测控制面**：catalog v2（71 个离线 case、30 条固定 holdout、5 个 live-only 冒烟）；实验编排、并发、自动重试、Judge 单票/三票盲评、真实 USD 预算与 Harness Variant；EvalTrace 持久化与 `primaryCause` 归因；严格 60/30/10 评分、5 类独立门禁、8 项指标、人工复核、固定证据 replay、回归门禁与实验对比。
 - **独立评测入口**：`/native.html` 直接配置 OpenAI 兼容模型并运行单个 case；「外部 Agent 评测」支持 Codex Stop Hook 评分、Claude Code Hook 自动提交与通用 CLI 批次提交；「交付验收」支持桌面 Markdown 交付、订单 CSV 清洗验收、共享记忆与语义评审。
-- **真实运行**：当前代码 120 次消融矩阵为 86 passed / 10 failed / 24 needs_review，精确成本 $0.642507；3 道恢复题在 eval 级产生 3/3 `unknown` 与 3/3 dispatched evidence；独立 Native 评测的 `CODE-01@3`、`DOC-01@2`、`CAL-02@1` 均严格 100 分通过；桌面 Markdown 与订单 CSV 交付验收均通过。Hearth Terminal-Bench official-flow pilot 为 8/10，条件复跑 2/2，Codex 兼容参考为 5/5。
+- **真实运行**：正式 120 次消融矩阵为 86 passed / 10 failed / 24 needs_review，精确成本 $0.642507；3 道恢复题在 eval 级产生 3/3 `unknown` 与 3/3 dispatched evidence。2026-12-03 又完成两条 600–900 秒真实计算轨迹、Native 3/9 strict pass、Desktop 2/10 strict pass、受控压缩 6 对和五样本诊断评测。Hearth Terminal-Bench official-flow pilot 为 8/10，条件复跑 2/2，Codex 兼容参考为 5/5。官方 Codex 五题新尝试因外部服务基础设施错误未计分。
 - **公开 Benchmark**：只读导入 Harbor `jobs/<job>/` 与 Hearth benchmark report，落 SQLite；mean reward、pass@k（默认 5，可配 1–20）、95% Wilson、`$/solved`、trial 抽屉、两次 run 对比与 CSV 导出；另有合成 fixture dry-run 与 Leaderboard 只读榜。
-- **证据与诊断**：`/evidence` 提供来源链、Manifest 差异、Replay/分叉、Policy、成本与降级、失败转 Case、Harness 变体七个视图；失败挖掘按 family + failure code 生成 `MINE-*` 候选；诊断 Agent 基于 Codex CLI 读取实验证据、按预算复跑并出报告，已有 `deepseek-v4.1-flash` 真实运行证据 `771ee04b-*`，尚缺准确率统计。
+- **证据与诊断**：`/evidence` 提供来源链、Manifest 差异、Replay/分叉、Policy、成本与降级、失败转 Case、Harness 变体七个视图；失败挖掘按 family + failure code 生成 `MINE-*` 候选；诊断 Agent 基于 Codex CLI 读取实验证据、按预算复跑并出报告。2026-12-03 五个有效已知根因样本得到 80% 预注册 primary-cause accuracy、25/25 证据引用有效和 1/1 人工复跑修正。
 - **质量与发布门禁**：`@hearth/eval-cli`（`validate` / `run-fixture` / `report`）；`eval:calibrate` 对 200 条 author-audited 语料复算 κ；`eval:holdout:check` 防污染；`pack:check` 校验 CLI tarball；`audit:artifacts` 检查必需文档/页面/脚本；CI 覆盖 lint、knip、单测、前端测试、类型检查、catalog 校验、覆盖率、fixture 导入、校准、打包、构建与文档站。
-- **明确未完成**：官方原样 Codex baseline、official 89 题 ×1/×5、真实 human_reviewed 校准、真实 >600 秒恢复轨迹、多租户与生产级部署。诊断 Agent 已完成一次真实模型报告，但尚无准确率统计。Terminal-Bench 10/10 只能写 compatibility aggregate，不能写官方原样全量分数。
+- **明确未完成**：官方原样 Codex baseline、真实 human_reviewed 校准、多租户与生产级部署。Terminal-Bench official `89×1` 和 `89×5` 已通过镜像与超时估算判定为本机不可行。官方 Codex 五题尝试受外部安装网络与 setup timeout 阻断。Terminal-Bench 10/10 只能写 compatibility aggregate，不能写官方原样全量分数。
 
 ## 能力总览
 
 | 能力 | 当前实现 |
 |---|---|
-| 任务目录 | 70 个离线 case（desktop 8 题含 3 个 GUI 截图题，另含 17 道长程：10 领域 + 7 机制）、5 个 live-only 冒烟；30 条固定 holdout 默认对普通实验隐藏；按任务族、难度、运行模式和关键词筛选 |
+| 任务目录 | 71 个离线 case（desktop 8 题含 3 个 GUI 截图题，另含 18 道长程：11 领域 + 7 机制）、5 个 live-only 冒烟；30 条固定 holdout 默认对普通实验隐藏；按任务族、难度、运行模式和关键词筛选 |
 | 实验编排 | 多 case、多执行器、1–5 次重复、离线/在线模式、并发上限 1–8、取消与中断续跑、自动重试、实验级 USD 预算、Harness Variant |
 | EvalTrace | 主服务分页拉取并持久化；`primaryCause` 归因；运行详情页轨迹面板与错误列表 |
 | 评分 | 严格 60 deterministic / 30 judge / 10 human；通过线 80；置信度阈值 0.7；Judge 1 或 3 票、盲评、弃权 |
@@ -302,7 +302,7 @@ flowchart TD
 | `LIVE-SCHEDULE-TRIGGER` | 创建两分钟后执行的一次性定时任务并验证执行结果 |
 | `LIVE-MEMORY-SKILL-PROMOTION` | Skill 0.1.0 → 0.2.0 晋级，审批且仅授予 read |
 
-每个离线 case 为 `schemaVersion: 2`，result 层固定 60/30/10，至少一个独立门禁与八项指标标注，并提供 `golden/`。v2 共 70 题；`eval/catalog/holdout.json` 固定 30 条为 holdout，普通实验默认不可选，只有 `HEARTH_ALLOW_HOLDOUT=1` 的最终评测可运行。旧 63 题归档在 `eval/catalog/v1/cases`，仅用于历史回归。
+每个离线 case 为 `schemaVersion: 2`，result 层固定 60/30/10，至少一个独立门禁与八项指标标注，并提供 `golden/`。v2 共 71 题；`eval/catalog/holdout.json` 固定 30 条为 holdout，普通实验默认不可选，只有 `HEARTH_ALLOW_HOLDOUT=1` 的最终评测可运行。旧 63 题归档在 `eval/catalog/v1/cases`，仅用于历史回归。
 
 ## 公开 Benchmark
 
@@ -312,7 +312,7 @@ flowchart TD
 - **hearth-eval 只读导入** `jobs/<job>/`：dataset、run、task、trial、reward、token、耗时和成本落 SQLite。
 - 指标包括 mean reward、pass@k（默认 pass@5，可配 1–20）、95% Wilson CI、`$/solved`，并支持逐题 trial 抽屉和两次 run 对比。
 - 不重写 Docker/Harbor，不对 trial 调 LLM judge，不把 TB 塞进 60/30/10。
-- 本机可先跑 1 题冒烟；89 题 ×5 需要更大的 Linux 机器。
+- 本机可跑 1 题和 10 题 pilot；89 个官方镜像的估算显示 `89×1` 与 `89×5` 都不适合本机，需要更大的 Linux 主机。
 
 ```powershell
 npm run bench:import -- --job <job> --jobs-root .\harbor-jobs --dataset terminal-bench/terminal-bench-2-1 --version 2.1
@@ -472,7 +472,7 @@ hearth-eval/
 │   │   ├── holdout.json            固定 30 条 holdout
 │   │   ├── v2/
 │   │   │   ├── catalog.json        v2 活动声明：权重、族矩阵、liveOnly、质量门槛
-│   │   │   ├── cases/              活动题库：10 族共 70 个 case
+│   │   │   ├── cases/              活动题库：10 族共 71 个 case
 │   │   │   │   └── <CASE-ID>/
 │   │   │   │       ├── case.json   manifest：criteria、门禁、指标、预算
 │   │   │   │       ├── input...    任务输入素材

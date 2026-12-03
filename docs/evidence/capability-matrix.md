@@ -1,6 +1,6 @@
 # Hearth Eval 能力证据矩阵
 
-更新：2026-12-02。标签：`implemented` 有实现与测试；`fixture_verified` 用确定性 fixture / fake model 验证；`real_run_pending` 具备执行能力但未跑真实数据；`not_implemented` 当前不支持。
+更新：2026-12-03。标签：`implemented` 有实现与测试；`fixture_verified` 用确定性 fixture / fake model 验证；`real_run_pending` 具备执行能力但未跑真实数据；`not_implemented` 当前不支持。
 
 ## Wave 0 — 门禁与基线
 
@@ -43,6 +43,9 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | Hearth OS adapter 接线 | implemented + real recovery | `apps/eval-server/src/hearth-os-agent-adapter.ts`、`composite-adapter.ts` | `hearth-os-agent-adapter.test.ts`；`EXP-20261202095736-e6a1da` 3/3 `unknown`，3/3 dispatched evidence | 需要 `HEARTH_OS_*` 环境变量才出现在 selector |
 | 当前代码正式消融 | implemented + real run | `apps/eval-server/src/ablation-cli.ts`、`docs/reports/ablation.md` | `EXP-20261202061911-*` 四实验，120/120；86 passed / 10 failed / 24 needs_review；$0.642507 | RQ1 不确定、RQ2 负结果、RQ3 正式矩阵真实压缩 0 |
 | 压缩触发辅助实验 | implemented + real run | `docs/evidence/compaction-trigger-2026-12-02.md` | `EXP-20261202103904-a0377f`：3 + 5 次真实压缩，objective 100/100 | v1 阈值错误已作废；v2 只证明触发，不证明收益 |
+| 受控压缩收益 | implemented + real run | `docs/reports/on-machine-continuation-2026-12-03.md` | `EXP-20261203003700-031f0d` 与 `EXP-20261203004507-c70c43`：6 对，28/33 compactions，paired bootstrap | 两侧 strict pass 均 0，输入与成本区间跨 0，不能证明收益 |
+| 600–900 秒真实轨迹 | implemented + real run | `eval/catalog/v2/cases/LONG-STRESS-01/` | `13fd997f-*` 746,424 ms，`c6a1973e-*` 748,184 ms，四阶段 scrypt 与 command verifier | 两条均 `needs_review`，objective/judge 100，不计 strict pass |
+| 已知根因诊断评测 | implemented + real run | `docs/reports/on-machine-continuation-2026-12-03.md` | 6 个预注册样本，5 个有效，原始 primary accuracy 4/5，证据引用 25/25 | smoke evaluation，不足以形成总体准确率区间 |
 
 ## Wave 4 — Benchmark 导入与工作台
 
@@ -53,7 +56,9 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | fixture dry-run 面板 | implemented | `apps/eval-server/src/fixture-run.ts`、`BenchmarksPage.tsx` | `fixture-run.test.ts`、页面测试 | 合成 3 题 |
 | 报告卡与对比 | implemented | `BenchmarkDetailPage.tsx`、`BenchmarkComparePage.tsx` | UI 测试 | — |
 | provenance 政策 | implemented | `docs/guide/benchmark-provenance.md` | docs build | — |
-| Terminal-Bench 2.1 pilot | implemented + real run | `docs/guide/terminal-bench-2-1.md`、`integrations/harbor`（OS） | Hearth official-flow 8/10、0 exceptions；条件复跑 2/2；Codex 兼容参考 5/5 | 10/10 只是 compatibility aggregate；official 89×1/×5 未跑 |
+| Terminal-Bench 2.1 pilot | implemented + real run | `docs/guide/terminal-bench-2-1.md`、`integrations/harbor`（OS） | Hearth official-flow 8/10、0 exceptions；条件复跑 2/2；Codex 兼容参考 5/5 | 10/10 只是 compatibility aggregate |
+| Terminal-Bench official Codex 五题 | attempted, blocked | `harbor-official-codex-5-2026-12-03.json` | `EXP-20261203-TB21-CODEX5-01`，5/5 trial 基础设施错误，8 retries | `blocked_by_external_service`，0 valid reward，token/cost/passRate 为 null |
+| Terminal-Bench official 89 题可行性 | assessed | `terminal-bench-2-1-89-image-estimate-2026-12-03.json` | 89 镜像 20.968 GB，保守解压投影 76.999 GB，测量时剩余 34.05 GB | `89×1` 与 `89×5` 均为 `not_feasible_on_this_machine` |
 
 ## Wave 5 — Merge 评测
 
@@ -99,9 +104,9 @@ OS 侧负责沙箱与执行；Eval 侧以只读 evidence client、路径约束�
 | CONTRIBUTING / SECURITY | implemented | `CONTRIBUTING.md`、`SECURITY.md` | 规则与门禁 | 无 CLA |
 | Artifact audit | implemented | `scripts/artifact-audit.mjs`、`npm run audit:artifacts` | 必需文档/CLI/页面检查 | 未检查外部链接存活 |
 | CI 覆盖与 CLI validate | implemented | `.github/workflows/ci.yml` | coverage + eval:cli validate + fixture import + calibration report + pack check | 无真实 provider job |
-| 独立 LLM 评测（`/native.html`） | implemented + real run | `native-agent.ts`、`native-routes.ts`、`native-home.tsx` | `native-agent.test.ts`、`native-routes.test.ts`；[真实 Native 证据](native-evaluation-2026-12-02.md)：`CODE-01@3`、`DOC-01@2`、`CAL-02@1` 均 passed/100 | 3 个单次 smoke case；未做跨 provider、多样本与人工复核 |
-| 桌面 / CSV 交付验收 | implemented + real run | `acceptance-*.ts`、`AcceptancePage.tsx` | `acceptance-agent.test.ts`、`app.test.ts`；[真实交付证据](delivery-acceptance-2026-12-02.md)：Markdown 与订单 CSV 均 passed | 一次 Markdown、一次 6 行 CSV；不代表任意应用控制 |
-| 诊断 Agent | implemented + real run | `diagnosis-*.ts`、`DiagnosisPage.tsx` | `diagnosis-agent.test.ts`；`docs/evidence/diagnosis-agent-2026-12-02.md`：`771ee04b-*` 使用 `deepseek-v4.1-flash` 完成 8 步报告 | 单个真实诊断，未做准确率统计或复跑；模型与证据内容持久化 |
+| 独立 LLM 评测（`/native.html`） | implemented + real run | `native-agent.ts`、`native-routes.ts`、`native-home.tsx` | 历史 smoke：`CODE-01@3`、`DOC-01@2`、`CAL-02@1` 均 passed/100；同 provider 多样本 `EXP-20261203002438-a3193a` 为 3 passed / 4 failed / 2 needs_review | strict 3/9，resolved 3/7；仍无第二 provider 与人工复核 |
+| 桌面 / CSV 交付验收 | implemented + real run | `acceptance-*.ts`、`AcceptancePage.tsx` | 历史 Markdown/CSV 真实交付 passed；新增标题失败修复、列名重排、缺列、坏引号、重复交付与重启恢复测试；`EXP-20261203002824-abfd32` 为 2 passed / 7 failed / 1 needs_review | strict 2/10，resolved 2/9；不是任意桌面应用保证 |
+| 诊断 Agent | implemented + real run | `diagnosis-*.ts`、`DiagnosisPage.tsx` | 历史 `771ee04b-*` 单次报告；新增 6 样本已知根因集，5 有效，primary accuracy 4/5，evidence citation 25/25，manual rerun correction 1/1 | `DIAG-KNOWN-01` unavailable；`DIAG-KNOWN-06` 标签修订留档；样本量只支持 smoke evaluation |
 | 证据控制台 | implemented | `evidence-routes.ts`、`EvidencePage.tsx` | `evidence-routes.test.ts` | 需要 OS 证据服务在线 |
 | 失败挖掘 / Leaderboard | implemented | `failure-mining.ts`、`FailureMiningPage.tsx`、`LeaderboardPage.tsx` | `failure-mining.test.ts`、页面测试 | 候选不自动入 catalog；榜单只读本地 benchmark |
 | 全仓测试基线（2026-12-02） | implemented | `npm test`、`npm run test:web` | 58 个主测试文件 / 325 个测试通过；Web 3 个通过 | 不代表真实模型能力 |

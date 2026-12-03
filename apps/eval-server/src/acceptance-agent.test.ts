@@ -320,3 +320,29 @@ it("starts acceptance with a plain Chinese filename and canonicalizes repeat req
   expect(h.agent.start({ ...h.input, fileName: "项目介绍.md" }).id).toBe(job.id);
   expect(h.executor.create).toHaveBeenCalledTimes(1);
 });
+it("injects a precise heading failure, repairs once and verifies the delivered bytes", async () => {
+  const h = harness({ contents: ["# 错误标题\n真实文件已经完成。\n", good] });
+  const job = h.agent.start(h.input);
+  await h.agent.idle(job.id);
+  const result = h.agent.get(job.id);
+  expect(result.status).toBe("passed");
+  expect(result.attempts[0]?.evidence?.checks).toContainEqual(expect.objectContaining({ id: "heading", passed: false }));
+  expect(result.attempts[1]?.feedback).toContain("heading");
+  expect(result.attempts[1]?.evidence?.sha256).toBe(createHash("sha256").update(good).digest("hex"));
+  expect(readFileSync(result.targetPath, "utf8")).toBe(good);
+});
+
+it("replays a completed request after restart without repeating delivery", async () => {
+  const h = harness({ contents: [good] });
+  const job = h.agent.start(h.input);
+  await h.agent.idle(job.id);
+  const hash = createHash("sha256").update(good).digest("hex");
+  await h.agent.close();
+  const restarted = new AcceptanceAgent({ store: h.store, executor: h.executor, desktopRoot: () => h.desktop });
+  cleanup.push(() => restarted.close());
+  const replay = restarted.start(h.input);
+  expect(replay.id).toBe(job.id);
+  expect(replay.status).toBe("passed");
+  expect(h.executor.create).toHaveBeenCalledTimes(1);
+  expect(createHash("sha256").update(readFileSync(replay.targetPath)).digest("hex")).toBe(hash);
+});

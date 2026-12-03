@@ -67,6 +67,19 @@ RQ1 判定规则：`ledger-off` 的重复副作用率应显著**高于** baselin
 
 旧 v1 实验 `EXP-20261202102806-fec7f0` 因窄窗口把触发线错算为 1 token，不能作为机制证据。v2 证明触发链有效，不证明压缩节流收益。完整说明见 `docs/evidence/compaction-trigger-2026-12-02.md`。
 
+## 2026-12-03 controlled compaction experiment
+
+The published 2026-12-02 matrix remains frozen. A separate paired experiment used the same `LONG-COMPACT-01` and `LONG-COMPACT-02` tasks, three repetitions each, context window 32768, max output 2000, reserve 4000, trigger 8000, judge enabled, serial execution and automatic retry disabled.
+
+| Variant | Experiment ID | Passed | Failed | Needs review | Input tokens | Cost | Compactions | Protocol errors | Token-budget failures |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | `EXP-20261203003700-031f0d` | 0 | 5 | 1 | 1,096,634 | `$0.207655` | 28 | 0 | 5 |
+| context-compact | `EXP-20261203004507-c70c43` | 0 | 4 | 2 | 980,306 | `$0.196520` | 33 | 0 | 2 |
+
+Paired bootstrap used six pairs, seed 42, 2000 resamples and a 95% percentile interval. Target minus baseline input tokens were **-19,388 [-52,854, +5,662]**, cost was **-$0.001856 [-$0.011690, +$0.004354]**, compactions were **+0.833 [-0.833, +2.167]**, and the strict-pass difference was **0 [0, 0]**. The target produced more real compactions but did not demonstrate token savings or a success-rate benefit. Both variants had zero strict passes.
+
+The analysis and per-run evidence are archived in `controlled-compaction-2026-12-03.zip`. The full continuation report is `docs/reports/on-machine-continuation-2026-12-03.md`.
+
 ## Reproduction
 
 ```bash

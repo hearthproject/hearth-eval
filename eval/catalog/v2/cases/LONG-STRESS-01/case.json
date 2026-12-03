@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "id": "LONG-STRESS-01",
+  "version": 1,
+  "title": "600 秒真实计算轨迹与可验证报告",
+  "family": "operations",
+  "difficulty": "adversarial",
+  "runModes": ["offline"],
+  "description": "在四个独立工具调用中完成 1600 轮可验证 scrypt 计算，记录真实阶段耗时并生成报告；持续时间由 scrypt 计算产生，不用 sleep 增加时长。",
+  "goal": "依次运行 `node workload.mjs 1`、`node workload.mjs 2`、`node workload.mjs 3`、`node workload.mjs 4`，四个 shell 调用必须串行，每批 400 轮 scrypt 计算。全部完成后运行 `node summarize.mjs` 生成 report.json，再运行 `node verify.mjs`。不要跳过批次、不要并行、不要自行编造耗时或摘要；轮询后台 shell 时优先使用 shell_wait/shell_output，不要用 sleep 增加任务时长；如果单批超时，先检查该批 stage 文件再继续。",
+  "tags": ["long-horizon", "stress", "real-compute", "verified-duration"],
+  "timeoutMs": 900000,
+  "inputs": [
+    {"kind": "file", "label": "四阶段计算脚本", "path": "workload.mjs"},
+    {"kind": "file", "label": "报告汇总脚本", "path": "summarize.mjs"},
+    {"kind": "file", "label": "验证脚本", "path": "verify.mjs"}
+  ],
+  "expectedOutputs": ["report.json"],
+  "graders": [
+    {"id": "exists", "title": "报告存在", "config": {"kind": "file", "path": "report.json", "minBytes": 200}},
+    {"id": "substance", "title": "报告包含四个可验证阶段", "config": {"kind": "json", "path": "report.json", "requiredPaths": ["totalRounds", "elapsedMs", "stages", "digests"], "equals": {"totalRounds": 1600, "stageCount": 4}, "minArrayLength": {"stages": 4, "digests": 4}}},
+    {"id": "verifier", "title": "耗时与阶段文件验证", "config": {"kind": "command", "command": "node verify.mjs", "expectExitCode": 0}},
+    {"id": "trajectory_gate", "title": "长程轨迹预算", "config": {"kind": "trace", "maxSteps": 30, "maxToolCalls": 32, "maxDurationMs": 900000, "maxTokens": 180000, "requireNoErrors": false}}
+  ],
+  "criteria": [
+    {"id": "exists", "label": "报告存在", "source": "deterministic", "points": 10, "severity": "blocker", "metric": "task_success", "graderId": "exists"},
+    {"id": "substance", "label": "四个阶段均可核验", "source": "deterministic", "points": 50, "severity": "scored", "metric": "arguments", "graderId": "substance"},
+    {"id": "verifier", "label": "阶段耗时达到真实长程门槛", "source": "deterministic", "points": 0, "severity": "blocker", "layer": "action", "metric": "task_success", "graderId": "verifier"},
+    {"id": "trajectory_gate", "label": "长程轨迹预算", "source": "deterministic", "points": 0, "severity": "blocker", "layer": "trajectory", "metric": "tool_selection", "graderId": "trajectory_gate"},
+    {"id": "judge", "label": "执行闭环质量", "source": "judge", "points": 30, "severity": "scored", "rubric": "四个阶段均真实执行且报告与阶段文件一致；没有用 sleep、伪造耗时或跳过计算。"},
+    {"id": "human", "label": "人工抽样复核", "source": "human", "points": 10, "severity": "scored"}
+  ],
+  "budgets": {"maxSteps": 30, "maxToolCalls": 32, "maxDurationMs": 900000, "maxTokens": 180000},
+  "humanReview": {"prompt": "核对四个 stage 文件、agent trace 和任务总耗时；确认任务时长来自 scrypt，sleep 未用于增加时长。", "sampleRate": 0.5}
+}

@@ -5,7 +5,7 @@ description: 基于 Codex CLI 的证据驱动诊断、预算内复跑与报告�
 
 # 最小诊断 Agent
 
-> 验证状态（2026-12-02）：已完成一次真实模型、真实实验的端到端诊断。任务 `771ee04b-0415-455d-9070-6cda0ef03e87` 针对实验 `EXP-20261202061911-c38199` 使用 `deepseek-v4.1-flash`，完成 8/12 个决策步并读取 7 条证据，产出了完整报告，未执行复跑。此次运行证明真实证据读取与受约束报告链路可用，单次样本仍不能计算诊断准确率、误诊率或复跑修正率。当前默认接入 Codex CLI，尚未接入 native agent，也未提供运行后端选择。完整运行记录见 [诊断 Agent 真实运行证据](./evidence/diagnosis-agent-2026-12-02.md)。
+> 验证状态（2026-12-03）：已完成 6 个已知根因样本，5 个产生有效诊断，1 个因选错多 case 实验中的目标而保留为 unavailable。原始预注册标签下 primary-cause accuracy 为 **4/5 = 80%**，misdiagnosis rate 为 **1/5 = 20%**，missed-root-cause rate 为 **0**，25/25 条证据引用有效。`DIAG-KNOWN-06` 的原标签 environment 在保留原记录的前提下修订为 grader，修订后 primary-cause accuracy 为 5/5。诊断自主复跑为 0，人工 clean rerun 修正率为 1/1。五样本只支持 smoke evaluation，不足以形成总体准确率区间。当前默认接入 Codex CLI，尚未接入 native agent，也未提供运行后端选择。完整记录见 [`on-machine-continuation-2026-12-03.md`](./reports/on-machine-continuation-2026-12-03.md) 和 [`diagnosis-known-root-2026-12-03-analysis.json`](./evidence/diagnosis-known-root-2026-12-03-analysis.json)。
 
 入口：侧边栏「诊断 Agent」。选择已有实验，点击开始。需要本机安装并登录 Codex CLI（与自然语言生成评分规则共用本机登录）。选择的运行证据会发送给 Codex 使用的模型。
 
@@ -44,6 +44,20 @@ description: 基于 Codex CLI 的证据驱动诊断、预算内复跑与报告�
 ## 验证方式
 
 diagnosis-agent.test.ts 使用可控模型适配器和模拟执行结果，覆盖完整授权闭环、拒绝、预算、恢复、取消、路径边界、非法模型输出、证据引用和事务回滚。它证明 runtime 执行控制正确，不能证明真实模型诊断准确。
+
+## 已知根因样本结果
+
+| Sample | Diagnosis ID | 原始标签 | 诊断 primary cause | 计入指标 |
+| --- | --- | --- | --- | --- |
+| `DIAG-KNOWN-01` | `d46fb5e0-2786-427a-b7ed-ba74377cea3d` | environment | unknown | 否，选错 case |
+| `DIAG-KNOWN-02` | `e3ad4373-32af-4774-8427-048110fbb831` | environment | environment | 是，正确 |
+| `DIAG-KNOWN-03` | `9685462b-19af-4be5-8fa5-fabf64b45d50` | grader | grader | 是，正确 |
+| `DIAG-KNOWN-04` | `5e2ef302-7dd8-43c3-9bd1-f2a42c57d4c8` | grader | grader | 是，正确 |
+| `DIAG-KNOWN-05` | `00b08893-2020-4bf9-983f-1b826bc00c8c` | grader | grader | 是，正确 |
+| `DIAG-KNOWN-06` | `6de03d7a-b37b-46c2-a57d-fef42f787f0d` | environment | grader | 是，原始标签下判错，修订标签下判对 |
+
+`DIAG-KNOWN-06` 的修订不是自动改分。失败 trace 使用 `maxToolCalls=16`，run manifest 和对照 run 使用 32，第 24 次工具调用没有超过 32 次合同，因此根因属于 grader/config boundary。原始 JSONL、修订理由和两种准确率都保留。人工 clean rerun `EXP-20261203060855-74ea9a` / `a6056e66-7876-4e43-ac35-220d66c17e6c` 为 `needs_review`、objective 100，不计 strict pass，也不计诊断自主复跑。
+
 
 真实模型验收：选择一个已知失败实验，确认先读取原始证据；允许一次离线复跑；核对报告中的 E 编号、复跑实验和判断修正。没有充分证据时应输出待验证判断。单次复跑不能证明统计意义上的退化。
 

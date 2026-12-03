@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # 评测结果
 
-本页只记录可回看的真实运行。2026-12-02 矩阵是当前代码的主结果；2026-12-01 矩阵只作为历史快照保留。任何缺失结果都明确写“未完成”，不用 0 代替。
+本页只记录可回看的真实运行。2026-12-02 矩阵是冻结的正式机制主结果，2026-12-03 的续测是独立实验组，2026-12-01 矩阵只作为历史快照保留。任何缺失结果都明确写“未完成”或使用 `null`，不用 0 代替。
 
 ## 2026-12-02 正式消融矩阵
 
@@ -21,9 +21,33 @@ outline: [2, 3]
 
 总计 **86 passed / 10 failed / 24 needs_review**。严格 resolved 通过率为 **86/96 = 89.6%**，objective score ≥80 为 **110/120**。实验级状态仍为 `needs_review`，因为作者与独立人工复核尚未完成。
 
-总用量为 **5,972,460 input / 4,887,168 cached input / 239,661 output / 56,061 reasoning tokens**，精确成本 **$0.642507**，定价覆盖 **119/120**。120/120 均有 5 个证据文件，最大 task duration 为 **251,989 ms**，没有执行超过 600 秒。真实 context compactions 为 **0**。
+总用量为 **5,972,460 input / 4,887,168 cached input / 239,661 output / 56,061 reasoning tokens**，精确成本 **$0.642507**，定价覆盖 **119/120**。120/120 均有 5 个证据文件，最大 task duration 为 **251,989 ms**。这个冻结矩阵内没有 600 秒级轨迹。真实 context compactions 为 **0**。
 
 完整证据见 `docs/evidence/real-benchmark-2026-12-02.md`，逐 run 明细见 `docs/evidence/real-benchmark-runs-2026-12-02.csv`，自动报告见 `docs/reports/ablation.md`。
+
+## 2026-12-03 本机续测
+
+新增实验均使用新的 Experiment ID，不修改上面的 120-run 矩阵。逐 run 的模型、provider、协议、沙箱、开始结束时间、token、成本、unresolved、失败分类和证据路径见 `docs/evidence/on-machine-runs-2026-12-03.csv`，完整说明见 `docs/reports/on-machine-continuation-2026-12-03.md`。
+
+| 实验 | Experiment ID | 严格结果 | Token 与成本 | 结论 |
+| --- | --- | --- | --- | --- |
+| LONG-STRESS-01 run 1 | `EXP-20261202141110-43c264` | 1 needs_review，746,424 ms | 101,912 / 93,184 / 3,296 / 1,454，`$0.007133` exact | objective 100、judge 100，不计 strict pass |
+| LONG-STRESS-01 run 2 | `EXP-20261203000732-1e922c` | 1 needs_review，748,184 ms | 135,577 / 125,440 / 3,195 / 1,264，`$0.007628` exact | objective 100、judge 100，不计 strict pass |
+| Native 多样本 | `EXP-20261203002438-a3193a` | 3 passed / 4 failed / 2 needs_review | 28,421 / 0 / 9,562 / 0，`$0.0200007` derived | strict 3/9，resolved 3/7 |
+| Desktop 多样本 | `EXP-20261203002824-abfd32` | 2 passed / 7 failed / 1 needs_review | 436,706 / 344,192 / 38,302 / 20,539，manifest 合计 `$0.075783` exact | strict 2/10，resolved 2/9 |
+| Compaction baseline | `EXP-20261203003700-031f0d` | 0 passed / 5 failed / 1 needs_review | 1,096,634 / 571,904 / 39,003 / 26,362，`$0.207655` exact | 0/6 strict，28 compactions |
+| Compaction target | `EXP-20261203004507-c70c43` | 0 passed / 4 failed / 2 needs_review | 980,306 / 491,904 / 39,207 / 28,059，`$0.196520` exact | 0/6 strict，33 compactions |
+| LONG-TOOL-02 clean rerun | `EXP-20261203060855-74ea9a` | 1 needs_review | 65,118 / 58,752 / 1,911 / 425，`$0.004556` exact | objective 100，不计 strict pass |
+
+两条长程 run 都真实执行四个 scrypt 阶段，共 1,600 轮，并由 stage 文件与 command verifier 复算。两条均为 `needs_review`，满足 600–900 秒轨迹要求，但没有满足严格通过。
+
+受控压缩实验使用相同两题、三次重复和相同预算触发条件。paired bootstrap 使用 6 对样本、seed 42、2,000 次重采样。target − baseline 的输入 token 为 **-19,388（95% CI -52,854 到 +5,662）**，成本为 **-$0.001856（-$0.011690 到 +$0.004354）**，compactions 为 **+0.833（-0.833 到 +2.167）**，strict-pass difference 为 **0（0 到 0）**。压缩获得更多触发次数，但没有证明 token 或成功率收益。
+
+诊断 Agent 预注册 6 个已知根因样本，5 个有效。原始标签下 primary-cause accuracy 为 **4/5 = 80%**，expected-cause-present 为 **5/5 = 100%**，误诊率为 **1/5 = 20%**，漏诊率为 **0**，证据引用有效性为 **25/25 = 100%**。`DIAG-KNOWN-06` 的原标签 environment 按 trace/manifest 合同修订为 grader，修订后 primary-cause accuracy 为 5/5。诊断 Agent 自主复跑为 0，人工 clean rerun 修正率为 1/1。
+
+官方 Terminal-Bench 2.1 Codex 五题尝试 `EXP-20261203-TB21-CODEX5-01` 没有有效 reward。Harbor job `86049ea0-da75-4b95-833d-12c4459dc3d3` 的 5 个 trial 全部在 Codex 安装阶段遇到 setup timeout、apt 502 或网络连接错误，计 8 次 retry event。输入、输出、成本与 pass rate 均为 `null`，分类为 `blocked_by_external_service`。
+
+89 个官方任务的镜像 metadata 已测得。压缩总量为 20.968 GB，五题校准投影解压为 76.999 GB，测量时本机剩余 34.05 GB。agent 与 verifier timeout 上限分别合计 42.208 和 41.433 小时。`89×1` 和 `89×5` 均判定为 `not_feasible_on_this_machine`，没有启动。
 
 ## 正式矩阵结论
 
@@ -91,24 +115,30 @@ Harbor job `a5b66709-9d98-46de-9c24-fcfe2de19935`：**2/2 reward 1**、exception
 | 操作账本 | **140 settled / 5 unknown** | OS 生产记录 |
 | 崩溃恢复矩阵 | **8 个崩溃点 / 0 重复副作用** | 确定性故障注入 |
 | Eval 级恢复 | **3/3 `unknown`** | 独立真实实验，3/3 dispatched evidence |
-| 压缩触发辅助实验 | **3 + 5 次真实压缩** | v2 两题，objective 100/100，收益未测 |
-| 真实 Native 评测 | **3/3 严格通过** | `CODE-01@3`、`DOC-01@2`、`CAL-02@1`；四项均 100 |
-| 桌面 / CSV 交付验收 | **2/2 通过** | 桌面 Markdown 与 6 行订单 CSV 均由独立检查器验收 |
-| 评测题量 | **70 道离线题，17 道长程题** | v2 catalog |
+| 压缩触发辅助实验 | **3 + 5 次真实压缩** | v2 两题，objective 100/100，仅证明触发链 |
+| 受控压缩收益 | **6 对，收益未证明** | baseline/target 均 0 strict pass，输入与成本区间跨 0 |
+| 历史 Native smoke | **3/3 严格通过** | 三个单次 case，只作入口验收 |
+| Native 同 provider 多样本 | **3/9 strict，3/7 resolved** | `EXP-20261203002438-a3193a`，九条真实 run |
+| Desktop 多样本 | **2/10 strict，2/9 resolved** | `EXP-20261203002824-abfd32`，五题两重复 |
+| 桌面 / CSV 交付验收 | **2/2 通过** | 历史单场景加确定性列结构、坏输入、重复交付和恢复测试 |
+| 已知根因诊断 | **4/5 原始 accuracy，25/25 引用有效** | 5 个有效样本，1 个 unavailable，标签修订留档 |
+| 600–900 秒真实轨迹 | **2 条 needs_review** | scrypt 四阶段真实计算，objective 和 judge 均 100 |
+| 评测题量 | **71 道离线题，18 道长程题** | v2 catalog |
 | 当前正式消融 | **120/120** | 4 变体 × 10 题 × 3 次 |
 | Hearth Terminal-Bench 条件汇总 | **10/10 compatibility aggregate** | official 8/10 + 条件复跑 2/2 |
 | Codex 参考兼容子集 | **5/5** | 本地镜像与条件的 5 个任务 |
 
-## 尚未完成的评测
+## 尚未完成的评测与条件
 
-- 没有至少 2 条真实执行超过 600 秒的终态轨迹；当前最大 task duration 为 251,989 ms。
-- Eval 级 `unknown` 恢复已完成 3/3。仍缺的是至少 2 条真实执行超过 600 秒的正常或恢复后终态轨迹。
-- 正式 120 次矩阵真实压缩为 0。辅助 v2 已证实压缩可触发，但仍缺对 token 节省与成功率的有效测量。
-- 作者评审 **0/30**、独立评审 **0/30**，数据库 `human_reviews=0`。reviewer κ、judge-human κ、false pass、false fail 均未计算。
-- 官方原样 89 题 ×1、89 题 ×5 未运行；本机磁盘与内存不支持全量 ×5。
-- Codex 官方流程 5 题参考基线未完成，只有本地兼容 5/5。
-- Native 已用真实 provider 完成 3 个单次 smoke case，但缺多样本、跨 provider 和人工复核。
-- 当前本地 `main` 的远端 CI 三连绿未验证，因为本轮禁止 push。
+- 作者评审 **0/30**、独立评审 **0/30**，数据库 `human_reviews=0`。reviewer κ、judge-human κ、false pass、false fail 均为 `blocked_by_human`。
+- Terminal-Bench official `89×1` 与 `89×5` 已判定为 `not_feasible_on_this_machine`。更大的 Linux 主机与明确预算仍需用户提供。
+- 官方原样 Codex 五题已尝试，但 5/5 trial 都受外部安装网络或 setup timeout 阻断，分类为 `blocked_by_external_service`。0 个有效 reward，不计算模型通过率。
+- Native 已补齐同 provider 三题三重复，仍缺第二个 provider、跨模型与人工复核。九样本不能代表总体通过率。
+- Desktop 已有五题两重复和确定性 Markdown/CSV 故障、重复交付与恢复测试，仍缺更大桌面应用矩阵和人工复核。
+- 受控压缩只有 6 对样本，区间仍宽，严格通过仍为 0/6。不能将 token 点估计下降写成稳定收益。
+- 诊断 Agent 只有 5 个有效已知根因样本，足以做 smoke evaluation，不足以形成总体准确率区间。
+- 正式 registry 发布和三个外部 issue/PR 尚未执行，等待用户明确授权。
+- 最终推送后的提交需在 GitHub Actions 对同一 SHA 取得连续三次 success。仓库文本不预写尚不存在的 run 链接。
 
 ## 表述边界
 

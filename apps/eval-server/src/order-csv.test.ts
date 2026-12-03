@@ -12,6 +12,22 @@ it("rejects structurally invalid input instead of silently discarding orders",()
   expect(()=>cleanOrders("order_id,amount\n1,3,extra")).toThrow();
   expect(cleanOrders("id,value\n1,3","id","value").retained).toBe(1);
 });
+it("validates reordered columns by name and reports a missing column without rewriting the schema",()=>{
+  const reordered='amount,note,order_id\n12.30,"kept, first",A\n12.30,duplicate,A\n';
+  const result=cleanOrders(reordered,"order_id","amount");
+  expect(result.retained).toBe(1);
+  expect(result.removed).toEqual([{record:2,id:"A",reason:"重复订单"}]);
+  expect(result.csv).toContain('12.30,"kept, first",A');
+  expect(()=>cleanOrders("amount,note\n1,missing-id","order_id","amount")).toThrow("列");
+});
+
+it("rejects a damaged CSV injection and accepts the repaired bytes on a subsequent attempt",()=>{
+  expect(()=>cleanOrders('order_id,amount\n"unterminated,1')).toThrow("引号");
+  const repaired=cleanOrders("order_id,amount\nA,1\nA,2\n", "order_id", "amount");
+  expect(repaired.retained).toBe(1);
+  expect(repaired.removed[0]?.reason).toBe("重复订单");
+  expect(cleanOrders(repaired.csv,"order_id","amount").removed).toEqual([]);
+});
 
 
 it("saves two verified delivery files in a fresh directory and preserves source bytes", async()=>{

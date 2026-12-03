@@ -1,13 +1,13 @@
 ---
 title: 任务集
-description: 70 个离线 case、10 个任务族、5 个 live-only 冒烟、30 条 holdout 与 catalog v2 质量门禁。
+description: 71 个离线 case、10 个任务族、5 个 live-only 冒烟、30 条 holdout 与 catalog v2 质量门禁。
 ---
 
 # 任务集
 
 ## 数量与分布
 
-活动目录为 `eval/catalog/v2/cases/`，共 **70 个离线 case**：10 个任务族；`desktop` 8 题（5 个 `DESK-*` + 3 个 `GUI-*` 截图定位题），另含 17 道 `LONG-*` 长程题（10 道领域 + 7 道机制）。
+活动目录为 `eval/catalog/v2/cases/`，共 **71 个离线 case**：10 个任务族；`desktop` 8 题（5 个 `DESK-*` + 3 个 `GUI-*` 截图定位题），另含 18 道 `LONG-*` 长程题（11 道领域 + 7 道机制）。
 
 | 任务族 | 数量 | 覆盖重点 |
 |---|---:|---|

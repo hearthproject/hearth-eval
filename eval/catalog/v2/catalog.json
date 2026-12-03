@@ -13,7 +13,7 @@
     "desktop": 8,
     "documents": 8,
     "email": 5,
-    "operations": 8,
+    "operations": 9,
     "research": 9,
     "cross-app": 7,
     "memory": 5,
@@ -37,6 +37,6 @@
     "requiresMetricAnnotation": true,
     "requiresGoldenForOffline": true
   },
-  "note": "v2 为活动 catalog；v1 已归档到 eval/catalog/v1/cases 仅用于历史回归。LONG-* 为长程题族：10 道领域长程 + 7 道机制题（压缩/工具选择/成本/权限），其中 10 道带 ablation-matrix 标签用于 4×10×3 消融。",
-  "updatedAt": "2026-12-01"
+  "note": "v2 为活动 catalog；v1 已归档到 eval/catalog/v1/cases 仅用于历史回归。LONG-* 为长程题族：11 道领域长程 + 7 道机制题（压缩/工具选择/成本/权限），其中原 10 道带 ablation-matrix 标签用于 2026-12-02 的 4×10×3 正式消融；LONG-STRESS-01 是后续独立长程实验，不改写该矩阵。",
+  "updatedAt": "2026-12-03"
 }

@@ -29,8 +29,9 @@ Experiment `EXP-20261202094405-6e2c39` ran before the image tag existed. All thr
 
 ## Passing recovery experiment
 
-Experiment: `EXP-20261202095736-e6a1da`  
-Name: `recovery-unknown-2026-12-02-r2`  
+Experiment: `EXP-20261202095736-e6a1da`
+
+Name: `recovery-unknown-2026-12-02-r2`
 Experiment status: `needs_review`
 
 | Case | Run ID | Task status | Run status | Score | Trace steps | Ledger phases |
@@ -70,7 +71,7 @@ D:\App\hearth-eval\.hearth\agent-runs\hearth-os-<task-id>\operations.jsonl
 
 This closes the requested eval-level `unknown` recovery criterion for all three recovery cases. It proves that a killed Hearth OS process leaves durable dispatch evidence, that the eval adapter preserves that evidence, and that the run remains unresolved for reconciliation.
 
-It does not prove that every tool effect was rolled back. `unknown` deliberately means the exact external effect cannot be established from the ledger. It also does not provide the missing two real terminal trajectories longer than 600 seconds.
+It does not prove that every tool effect was rolled back. `unknown` deliberately means the exact external effect cannot be established from the ledger. This recovery experiment did not provide those trajectories itself. Two independent `LONG-STRESS-01` runs on 2026-12-03 later satisfied the 600-900 second terminal-trajectory criterion, as recorded in `docs/reports/on-machine-continuation-2026-12-03.md`.
 
 ## Reproduce
 
