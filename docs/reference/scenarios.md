@@ -1,11 +1,11 @@
 ---
 title: 白盒场景
-description: 25 个个人 Agent 本地可重复场景、故障注入与运行方式。
+description: 25 个个人 Agent 本地可重复场景、故障注入与跨仓导入方式。
 ---
 
 # 白盒场景
 
-`scenario-runner/` 收纳从 Hearth 主仓库迁出的 25 个个人 Agent 场景。它们直接调用 Hearth Server 的审批、委派、上下文、记忆、调度、本体和任务图服务，属于**针对目标仓库的白盒集成回归**。
+场景执行器已迁到 `hearth-os/scenarios/`。这 25 个场景直接实例化 Hearth Server 的审批、委派、上下文、记忆、调度、本体和任务图服务，属于**运行时仓库的白盒集成回归**，不是评测控制面的代码。`hearth-eval` 不再 import OS 源码，也不再持有场景 handler。
 
 ## 覆盖范围
 
@@ -19,28 +19,33 @@ description: 25 个个人 Agent 本地可重复场景、故障注入与运行方
 
 ## 运行前提
 
+两个仓库默认放在同一级目录；不在同级时设置 `HEARTH_OS_REPO` 指向 `hearth-os`：
+
 ```text
 D:\App\
   hearth-os\
   hearth-eval\
 ```
 
-`scenario-runner/tsconfig.json` 默认通过路径映射读取同级 `../hearth-os`。如果目录不同，请修改映射。
-
 ## 运行
+
+在 `hearth-os` 仓库执行：
 
 ```bash
 npm run typecheck:scenarios
-npm run eval:scenarios
-npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcile
+npm run scenario:report
+npm run scenario:report -- --only approval-rejected-stops,unknown-effect-reconcile
 ```
 
-每个场景默认重复 3 次。结果写入：
+每个场景默认重复 3 次，结果写入 `.hearth/scenario-runs/<timestamp>/`（`report.json`、`summary.md`、`<scenario>/run-N/evidence.json`）。任一场景失败时命令以非零状态退出。
 
-```text
-eval/scenario-runs/<timestamp>/report.json
-eval/scenario-runs/<timestamp>/summary.md
-eval/scenario-runs/<timestamp>/<scenario>/run-N/evidence.json
+## 导入评测控制面
+
+```bash
+cd ../hearth-eval
+npm run scenario:import -- --report ../hearth-os/.hearth/scenario-runs/<timestamp>/report.json
 ```
 
-任一场景失败时命令以非零状态退出。场景使用临时数据库、假用户、假偏好、假秘密和可控时钟，不读取真实账户或 `.hearth` 数据。
+导入会按 `scenario-report/1` schema 校验报告，把报告和证据复制到 `eval/scenario-runs/<批次>/`；也可以在控制台“场景测试”页直接触发自检或填写报告路径导入。
+
+场景使用临时数据库、假用户、假偏好、假秘密和可控时钟，不读取真实账户或 `.hearth` 数据。

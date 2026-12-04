@@ -7,13 +7,18 @@ import { ScenarioSelfCheckService } from "./scenario-self-check.ts";
 describe("scenario self-check", () => {
   it.each([0, 1, 2])("reports exit %s, cleans temporary files and keeps logs in memory", async (exitCode) => {
     const root = mkdtempSync(join(tmpdir(), "self-check-test-"));
+    const osRoot = join(root, "hearth-os");
+    process.env.HEARTH_OS_REPO = osRoot;
     const service = new ScenarioSelfCheckService(root);
-    onTestFinished(async () => { await service.close(); rmSync(root, { recursive: true, force: true }); });
-    mkdirSync(join(root, "eval/scenarios"), { recursive: true });
-    mkdirSync(join(root, "scenario-runner"));
-    writeFileSync(join(root, "eval/scenarios/scenarios.json"), readFileSync(new URL("../../../eval/scenarios/scenarios.json", import.meta.url)));
-    writeFileSync(join(root, "scenario-runner/tsconfig.json"), "{}");
-    writeFileSync(join(root, "scenario-runner/run-scenarios.ts"), `
+    onTestFinished(async () => {
+      delete process.env.HEARTH_OS_REPO;
+      await service.close();
+      rmSync(root, { recursive: true, force: true });
+    });
+    mkdirSync(join(osRoot, "scenarios"), { recursive: true });
+    writeFileSync(join(osRoot, "scenarios/manifest.json"), readFileSync(new URL("../../../eval/fixtures/scenarios.manifest.json", import.meta.url)));
+    writeFileSync(join(osRoot, "scenarios/tsconfig.json"), "{}");
+    writeFileSync(join(osRoot, "scenarios/run-scenarios.ts"), `
       console.log('ROOT ' + process.env.HEARTH_SELF_CHECK_ROOT);
       setTimeout(() => {
         if (${exitCode} < 2) console.log('HEARTH_SELF_CHECK_RESULT ' + JSON.stringify({

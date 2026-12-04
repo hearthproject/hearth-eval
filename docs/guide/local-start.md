@@ -194,7 +194,7 @@ cd D:\App\hearth-os
 npm run dev -w @hearth/web -- --port 5173 --strictPort
 ```
 
-Hearth 白盒场景依赖同级 `hearth-os` 源码，不属于纯独立运行能力。运行前先执行 `npm run typecheck:scenarios`；类型检查失败时按 `scenario-runner/tsconfig.json` 的路径映射排查 Hearth 源码依赖。
+Hearth 白盒场景由 `hearth-os/scenarios` 执行，不属于本仓的纯独立能力。运行前在 `hearth-os` 执行 `npm run typecheck:scenarios`；本仓只通过 `HEARTH_OS_REPO` 定位 OS，并把 `scenario-report/1` 导入控制面。
 
 ## 7. 交付验收
 

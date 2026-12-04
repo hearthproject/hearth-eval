@@ -47,7 +47,7 @@ flowchart TB
 | `eval/catalog/v2/live` | live-only 冒烟任务，不进入离线矩阵 |
 | `eval/catalog/holdout.json` | 固定 30 条 holdout，普通实验默认不可选 |
 | `eval/catalog/v1/cases` | 旧 63 题只读归档 |
-| `scenario-runner` | 读取同级 Hearth 源码的白盒集成场景 |
+| `hearth-os/scenarios`（外部） | 直接实例化 OS 服务的 25 个白盒集成场景，eval 只导入报告 |
 
 ## 两个运行仓库
 

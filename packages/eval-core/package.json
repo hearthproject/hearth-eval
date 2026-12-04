@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@hearth/eval-contract": "1.0.0",
     "ajv": "^8.17.1",
     "zod": "^4.1.12"
   },

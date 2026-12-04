@@ -40,18 +40,24 @@
 
 ## 个人 Agent 场景回归
 
-`eval/scenarios/scenarios.json` 定义 25 个本地可重复场景，覆盖审批、动作绑定、效果对账、目标完成、崩溃恢复、记忆、调度，以及 Personal Agent 专项的歧义指代、跨会话恢复、陈旧状态、来源冲突、本体遗忘、提示注入、四周连续性、任务图汇聚和异步工具中断。每个场景默认重复 3 次，用于观察通过率、中位数和离散度，而不是用单次演示下结论。随 Hearth OS 功能下线而退役的 5 个场景记录在 `scenario-runner/retired/README.md`。
+`hearth-os/scenarios/manifest.json` 定义 25 个本地可重复场景，覆盖审批、动作绑定、效果对账、目标完成、崩溃恢复、记忆、调度，以及 Personal Agent 专项的歧义指代、跨会话恢复、陈旧状态、来源冲突、本体遗忘、提示注入、四周连续性、任务图汇聚和异步工具中断。每个场景默认重复 3 次，用于观察通过率、中位数和离散度，而不是用单次演示下结论。随 Hearth OS 功能下线而退役的 5 个场景记录在 `hearth-os/scenarios/retired/README.md`。本仓库只保留导入侧 fixture `eval/fixtures/scenarios.manifest.json`。
 
-运行全部场景：
+运行全部场景（在 `hearth-os` 仓库执行）：
 
 ```powershell
-npm run eval:scenarios
+npm run scenario:report
 ```
 
 只运行指定场景，便于复现单个失败：
 
 ```powershell
-npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcile
+npm run scenario:report -- --only approval-rejected-stops,unknown-effect-reconcile
+```
+
+把报告导入评测控制面（在 `hearth-eval` 仓库执行）：
+
+```powershell
+npm run scenario:import -- --report ../hearth-os/.hearth/scenario-runs/<timestamp>/report.json
 ```
 
 场景使用 `HearthStore(":memory:")` 或临时 SQLite / 临时目录、假用户、假偏好、假秘密和可控时钟；不读取或修改真实账户与真实 `.hearth` 数据。P0 机制均有故障注入覆盖：

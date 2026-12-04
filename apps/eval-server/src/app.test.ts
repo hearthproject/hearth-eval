@@ -57,10 +57,18 @@ describe("eval control plane", () => {
   });
   it("publishes an in-memory self-check as the latest batch with its evidence", async () => {
     const { app, root } = await createHarness();
-    mkdirSync(join(root, "eval/scenarios"), { recursive: true });
-    mkdirSync(join(root, "scenario-runner"));
-    writeFileSync(join(root, "eval/scenarios/scenarios.json"), readFileSync(join(repoRoot, "eval/scenarios/scenarios.json")));
-    writeFileSync(join(root, "scenario-runner/tsconfig.json"), "{}");
+    const osRoot = join(root, "hearth-os");
+    process.env.HEARTH_OS_REPO = osRoot;
+    cleanup.push(() => { delete process.env.HEARTH_OS_REPO; });
+    mkdirSync(join(osRoot, "scenarios"), { recursive: true });
+    writeFileSync(join(osRoot, "scenarios/manifest.json"), JSON.stringify({
+      version: 1,
+      scenarios: [{
+        id: "action-binding-tamper", title: "动作绑定", mechanism: "action_resolver", priority: "P0",
+        fault: "tamper", expectedInvariant: "动作绑定被篡改时必须拒绝", evidence: ["events"], repeat: 3, tags: ["action"]
+      }]
+    }));
+    writeFileSync(join(osRoot, "scenarios/tsconfig.json"), "{}");
     const report = {
       version: 1, startedAt: new Date().toISOString(), completedAt: new Date().toISOString(),
       runs: [{ scenarioId: "action-binding-tamper", title: "动作绑定", mechanism: "action_resolver", priority: "P0", fault: "tamper",
@@ -68,7 +76,7 @@ describe("eval control plane", () => {
         assertions: [{ name: "native-waiter-released", passed: true, detail: "已收到拒绝结果" }] }]
     };
     const payload = { markdown: "# log", report, evidence: { "action-binding-tamper/1": { checked: true } } };
-    writeFileSync(join(root, "scenario-runner/run-scenarios.ts"), `console.log(${JSON.stringify("HEARTH_SELF_CHECK_RESULT " + JSON.stringify(payload))});`);
+    writeFileSync(join(osRoot, "scenarios/run-scenarios.ts"), `console.log(${JSON.stringify("HEARTH_SELF_CHECK_RESULT " + JSON.stringify(payload))});`);
     const started = await app.inject({ method: "POST", url: "/api/scenarios/self-check", payload: { scenarioId: "action-binding-tamper" } });
     expect(started.statusCode).toBe(202);
     await expect.poll(async () => (await app.inject({ method: "GET", url: "/api/scenarios/self-check" })).json().status, { timeout: 15_000 }).toBe("passed");

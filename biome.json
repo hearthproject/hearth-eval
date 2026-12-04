@@ -11,7 +11,6 @@
       "apps/**",
       "packages/**",
       "scripts/**",
-      "scenario-runner/**",
       "docs/.vitepress/**",
       "*.ts",
       "*.mjs",

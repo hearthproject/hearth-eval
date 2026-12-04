@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { hearthTempDir } from "./temp-dir.ts";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { validateScenarioManifest } from "@hearth/eval-core";
@@ -14,6 +14,13 @@ import { z } from "zod";
 const resultPrefix = "HEARTH_SELF_CHECK_RESULT ";
 const tsxLoader = pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href;
 const resultSchema = z.object({ markdown: z.string(), report: reportSchema, evidence: z.record(z.string(), z.unknown()) });
+
+// Scenario execution is owned by hearth-os. Hearth Eval only launches the
+// runner, records its report and displays history. Set HEARTH_OS_REPO when the
+// two repositories are not siblings.
+function resolveOsRoot(repoRoot: string): string {
+  return resolve(process.env.HEARTH_OS_REPO ?? join(dirname(repoRoot), "hearth-os"));
+}
 
 export class ScenarioSelfCheckService {
   private state: ScenarioSelfCheck = { status: "idle", output: "", markdown: null, total: null, passed: null };
@@ -33,7 +40,8 @@ export class ScenarioSelfCheckService {
   }
 
   scenarios() {
-    return validateScenarioManifest(JSON.parse(readFileSync(join(this.repoRoot, "eval/scenarios/scenarios.json"), "utf8")))
+    const osRoot = resolveOsRoot(this.repoRoot);
+    return validateScenarioManifest(JSON.parse(readFileSync(join(osRoot, "scenarios/manifest.json"), "utf8")))
       .scenarios.map(({ id, title }) => ({ id, title }));
   }
 
@@ -58,12 +66,13 @@ export class ScenarioSelfCheckService {
     const completed: { batch: ScenarioBatchDetail | null } = { batch: null };
     let evidence: Record<string, unknown> = {};
     try {
-      await new Promise<void>((resolve, reject) => {
-        const args = ["--import", tsxLoader, "scenario-runner/run-scenarios.ts"];
+      await new Promise<void>((resolvePromise, reject) => {
+        const osRoot = resolveOsRoot(this.repoRoot);
+        const args = ["--import", tsxLoader, "scenarios/run-scenarios.ts"];
         if (scenarioId) args.push("--only", scenarioId);
         const child = spawn(process.execPath, args, {
-          cwd: this.repoRoot, windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
-          env: { ...process.env, TSX_TSCONFIG_PATH: join(this.repoRoot, "scenario-runner/tsconfig.json"), HEARTH_SELF_CHECK_ROOT: root }
+          cwd: osRoot, windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
+          env: { ...process.env, TSX_TSCONFIG_PATH: join(osRoot, "scenarios/tsconfig.json"), HEARTH_SELF_CHECK_ROOT: root }
         });
         this.child = child;
         let buffer = "";
@@ -104,7 +113,7 @@ export class ScenarioSelfCheckService {
             reject(new Error(`场景进程异常退出（${code ?? "已终止"}）`)); return;
           }
           outcome = code === 0 && this.state.passed === this.state.total ? "passed" : "failed";
-          resolve();
+          resolvePromise();
         });
       });
     } catch (error) {

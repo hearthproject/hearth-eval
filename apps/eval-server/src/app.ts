@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { extname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve } from "node:path";
 import fastifyStatic from "@fastify/static";
 import type {
   CaseCatalogResponse,
@@ -32,6 +32,7 @@ import type { HearthClient } from "./hearth-client.ts";
 import type { AgentAdapter } from "./agent-adapter.ts";
 import { resolveRunOutputDir } from "./artifact-path.ts";
 import { listScenarioBatches, readScenarioBatch, readScenarioEvidence } from "./scenario-reports.ts";
+import { importScenarioReport } from "./scenario-import.ts";
 import { ScenarioSelfCheckService } from "./scenario-self-check.ts";
 import { registerImportedEvaluationRoutes } from "./imported-evaluation.ts";
 import { registerBenchmarkRoutes } from "./benchmark-routes.ts";
@@ -178,6 +179,12 @@ export async function buildEvalApp(options: EvalAppOptions): Promise<FastifyInst
     if (!parsed.success) return reply.code(400).send({ message: "场景参数不正确" });
     if (selfCheck.snapshot().status === "running") return reply.code(409).send({ message: "已有场景自检正在运行" });
     try { return reply.code(202).send(await selfCheck.start(parsed.data.scenarioId)); }
+    catch (error) { return reply.code(400).send({ message: error instanceof Error ? error.message : String(error) }); }
+  });
+  app.post("/api/scenarios/import", async (request, reply) => {
+    const parsed = z.object({ reportPath: z.string().trim().min(1).max(2_000) }).strict().safeParse(request.body ?? {});
+    if (!parsed.success) return reply.code(400).send({ message: "场景报告路径不正确" });
+    try { return reply.code(201).send(importScenarioReport(scenarioRoot, parsed.data.reportPath, process.env.HEARTH_OS_REPO ?? join(dirname(repoRoot), "hearth-os"))); }
     catch (error) { return reply.code(400).send({ message: error instanceof Error ? error.message : String(error) }); }
   });
   app.get("/api/scenarios", async () => {

@@ -87,7 +87,7 @@ export function ScenariosPage() {
       </section>
       {history.error ? <ErrorState error={history.error} onRetry={() => void history.refetch()} /> :
         history.isPending ? <LoadingState /> :
-        history.data?.length === 0 ? <EmptyState title="还没有场景报告" description="在评测项目目录运行 npm run eval:scenarios，报告生成后会出现在这里。" /> : (
+        history.data?.length === 0 ? <EmptyState title="还没有场景报告" description="在 hearth-os 运行 npm run scenario:report，或在本页导入 report.json。" /> : (
           <>
             <div className="panel scenario-toolbar">
               <label>运行批次

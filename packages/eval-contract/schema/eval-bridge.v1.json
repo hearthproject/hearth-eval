@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hearthproject.github.io/schemas/eval-bridge.v1.json",
+  "title": "Hearth Eval bridge v1",
+  "description": "Controlled HTTP surface exposed by hearth-os for hearth-eval. Eval never reads the OS database. Every run enters here, gets a real task id, and reads its trace and evidence back page by page.",
+  "type": "object",
+  "required": ["bridgeVersion", "endpoints"],
+  "properties": {
+    "bridgeVersion": { "const": "1.0.0" },
+    "endpoints": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["method", "path", "purpose", "response"],
+        "properties": {
+          "method": { "enum": ["GET", "POST"] },
+          "path": { "type": "string", "pattern": "^/api/eval/" },
+          "purpose": { "type": "string", "minLength": 1 },
+          "response": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "bridgeVersion": "1.0.0",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/eval/tasks",
+          "purpose": "Create a controlled task from an external ref (idempotent)",
+          "response": "task + created"
+        },
+        {
+          "method": "GET",
+          "path": "/api/eval/tasks/:taskId",
+          "purpose": "Read a task view",
+          "response": "task"
+        },
+        {
+          "method": "POST",
+          "path": "/api/eval/tasks/:taskId/cancel",
+          "purpose": "Cancel a running task",
+          "response": "task"
+        },
+        {
+          "method": "GET",
+          "path": "/api/eval/tasks/:taskId/trace",
+          "purpose": "Read trace events after a sequence number",
+          "response": "events + hasMore + nextSeq"
+        },
+        {
+          "method": "GET",
+          "path": "/api/eval/tasks/:taskId/artifacts",
+          "purpose": "Read artifact manifest including sha256 evidence",
+          "response": "outputDir + artifacts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/eval/judge",
+          "purpose": "Run a model judge over deterministic criteria and artifacts",
+          "response": "criteria + confidence + usage"
+        }
+      ]
+    }
+  ]
+}

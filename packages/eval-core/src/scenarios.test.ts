@@ -10,7 +10,7 @@ import {
 
 describe("personal agent scenario harness", () => {
   it("validates the local scenario manifest and P0 fault coverage", () => {
-    const raw = readFileSync(new URL("../../../eval/scenarios/scenarios.json", import.meta.url), "utf8");
+    const raw = readFileSync(new URL("../../../eval/fixtures/scenarios.manifest.json", import.meta.url), "utf8");
     const manifest = validateScenarioManifest(JSON.parse(raw));
     expect(manifest.scenarios).toHaveLength(25);
     expect(new Set(manifest.scenarios.map((scenario) => scenario.id)).size).toBe(25);
@@ -56,11 +56,13 @@ function runRecord(repetition: number, durationMs: number, status: ScenarioRunRe
     evidencePath: null,
     error: status === "failed" ? "invariant" : null,
     assertions: [{ name: "invariant", passed: status === "passed", detail: "detail" }],
-    metrics: [{
-      key: "attention_precision",
-      value: 0.6 + repetition * 0.1,
-      unit: "ratio",
-      detail: "test sample"
-    }]
+    metrics: [
+      {
+        key: "attention_precision",
+        value: 0.6 + repetition * 0.1,
+        unit: "ratio",
+        detail: "test sample"
+      }
+    ]
   };
 }

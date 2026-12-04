@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>像实验室一样运行个人 Agent 评测。</strong><br>
-  71 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 25 个白盒场景
+  71 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 25 个白盒场景（hearth-os 执行，eval 导入展示）
 </p>
 
 <p align="center">
@@ -104,7 +104,7 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 | 独立评测 | `/native.html` 原生 LLM 单题运行；外部 Agent（Codex / Claude Code / 通用 CLI）批次提交；桌面 Markdown 与订单 CSV 交付验收 |
 | 公开 Benchmark | Harbor job / Hearth report 只读导入；pass@k、Wilson、tokens、cost、失败分类、trial 明细、对比与 CSV |
 | 证据与诊断 | 7 个证据视图；失败转回归 Case；失败挖掘候选；诊断 Agent（Codex CLI，预算内复跑） |
-| 白盒场景 | 25 个本地场景（P0 15 / P1 10），直接加载 `hearth-os` 源码做进程内回归，可从控制台发起自检 |
+| 白盒场景 | 25 个本地场景（P0 15 / P1 10），由 `hearth-os/scenarios` 在进程内执行，eval 触发、导入报告与证据并展示历史 |
 
 ## 快速开始
 
@@ -128,7 +128,7 @@ Windows 本地启动、端口检查和更新后的重启步骤见[启动评测�
 
 下列双仓库步骤仅用于评测 Hearth Agent 与运行 Hearth 白盒场景；Hearth 未连接不影响独立 LLM、外部 Agent、Benchmark 导入与交付验收以外的评分。
 
-推荐把两个仓库放在同一级目录（`scenario-runner` 通过相对路径直接 import `hearth-os` 源码）：
+推荐把两个仓库放在同一级目录（场景执行在 `hearth-os/scenarios`，eval 通过 `HEARTH_OS_REPO` 定位它；默认按同级目录推导）：
 
 ```text
 D:\App\
@@ -232,7 +232,7 @@ flowchart TD
 
 <p align="center"><sub>源文件：<code>docs/public/diagrams/eval-architecture-light.svg</code> · <code>eval-architecture-dark.svg</code></sub></p>
 
-图中每个区块都对应真实文件：`app.ts` 注册全部 REST 路由与 SPA fallback；`runner.ts` 负责实验编排、worker pool、Judge 重试与续跑；`store/` 用 Node 内置 `node:sqlite`（WAL）维护 14 张评测表，`benchmark-store.ts` 另维护 4 张 Benchmark 表；`scoring.ts` 承载 60/30/10 与 blocker 判定；`trace.ts` 负责轨迹规范化与 `primaryCause` 归因；`scenario-runner/` 直接 import 同级的 `hearth-os` 源码做白盒回归。`docs/` 是 VitePress 文档站，与评测链路没有运行时依赖。
+图中每个区块都对应真实文件：`app.ts` 注册全部 REST 路由与 SPA fallback；`runner.ts` 负责实验编排、worker pool、Judge 重试与续跑；`store/` 用 Node 内置 `node:sqlite`（WAL）维护 14 张评测表，`benchmark-store.ts` 另维护 4 张 Benchmark 表；`scoring.ts` 承载 60/30/10 与 blocker 判定；`trace.ts` 负责轨迹规范化与 `primaryCause` 归因；`scenario-import.ts` 只校验并导入 `hearth-os` 输出的 `scenario-report/1`，不再 import OS 源码。`docs/` 是 VitePress 文档站，与评测链路没有运行时依赖。
 
 `EvalRunner` 只依赖两个窄接口：`AgentAdapter`（任务创建、任务视图、产物、取消、健康检查）与 `JudgeAdapter`（按 runner 已取得的产物评分）。默认实现分别是 `HearthClient` 与 `HearthJudgeAdapter`；`CompositeAdapter` 可把 Hearth OS run-agent 作为额外执行器，`NativeAgentClient` 提供不依赖 Hearth 的 OpenAI 兼容执行器，后者用于 `/native.html`。新增 Agent 后端只需实现 adapter，不复制实验编排、SQLite、复核或控制台。
 
@@ -326,9 +326,13 @@ npm run dev
 
 ## 白盒场景回归
 
-`scenario-runner/` 不是黑盒 HTTP 压测：它通过 TS path 映射直接加载同级 `hearth-os` 源码，在内存 `HearthStore` + `HearthService` 上使用固定时钟、假用户/偏好/密钥执行场景，并用主服务的 `redactSecrets` 脱敏证据。它依赖同级 checkout，因此在没有兄弟仓的 CI 里被 `knip.json` 显式忽略（`npm run typecheck:scenarios` 仍可在本地校验）。
+白盒场景执行器已迁到 `hearth-os/scenarios/`。它直接实例化 `apps/server/src` 的审批、委派、上下文、记忆、调度与任务图服务，属于运行时仓库的集成测试。hearth-eval 不再 import OS 源码，也不再持有场景 handler：
 
-- 25 个场景：P0 15 个、P1 10 个，覆盖 14 种机制；P0 机制必须有故障注入场景。5 个随 Hearth OS 功能下线而退役的场景记录在 `scenario-runner/retired/README.md`。
+- 控制台“场景测试”页通过 `POST /api/scenarios/self-check` 触发 `hearth-os/scenarios/run-scenarios.ts`，只接收并展示 `scenario-report/1`。
+- 外部产物用 `npm run scenario:import -- --report <report.json>` 或 `POST /api/scenarios/import` 导入，报告落到 `eval/scenario-runs/<批次>/`，证据逐条复制。
+- 契约由 `@hearth/eval-contract` 的 `scenario-report.v1.json` 固定，导入侧校验失败会直接拒绝。
+
+25 个场景：P0 15 个、P1 10 个，覆盖 14 种机制；P0 机制必须有故障注入场景。5 个随 Hearth OS 功能下线而退役的场景记录在 `hearth-os/scenarios/retired/README.md`。
 - 主题包括审批拒绝、动作绑定篡改、delegation/handoff/sandbox/channel 边界、重复发送与 unknown effect、崩溃 checkpoint、敏感信息隔离、记忆污染/遗忘、Skill 归档恢复、提醒回环与 DST 补跑、离线一致性、提示注入与注意力预算等。
 - 输出写入 `eval/scenario-runs/<批次>/` 的 `report.json`、`summary.md` 和 `evidence.json`（已忽略版本控制）；也可在控制台“场景测试”页查看历史批次与证据，或直接发起单场景自检。
 
@@ -483,14 +487,9 @@ hearth-eval/
 │   ├── fixtures/                   Benchmark fixture 报告
 │   ├── inputs/                     第一阶段 15 个任务的固定输入
 │   ├── runs/                       第一阶段验收产物
-│   ├── scenarios/scenarios.json    25 个白盒场景定义
-│   └── scenario-runs/              场景自检输出（运行时生成，已忽略）
-├── scenario-runner/                白盒场景执行器
-│   ├── run-scenarios.ts            CLI 入口：过滤、重复、报告与证据落盘
-│   ├── registry.ts                 场景 id → handler 注册表
-│   ├── common.ts / support.ts / types.ts  内存 harness、固定时钟与夹具
-│   ├── p0-*.ts / p1-*.ts / p2-*.ts / pa-scenarios.ts  场景 handlers
-│   └── tsconfig.json               paths 指向 ../hearth-os 源码
+│   ├── scenarios/                 实验级场景选择配置（定义已迁至 hearth-os/scenarios）
+│   └── scenario-runs/              场景导入/自检输出（运行时生成，已忽略）
+├── packages/eval-contract/         跨仓契约：eval-bridge.v1.json / scenario-report.v1.json
 ├── integrations/                   Codex / Claude Code 接入
 ├── scripts/                        CLI 提交、benchmark 校验、打包与产物审计
 ├── docs/                           VitePress 中文文档站（非运行时依赖）
@@ -507,7 +506,7 @@ hearth-eval/
 ```text
 .hearth/eval/eval.sqlite             case 版本、实验、运行、grader、复核、事件、trace、验收、诊断与导入评测
 .hearth/eval-artifacts/<实验>/<题目>/<执行器>/r<n>/   单次运行产物与证据
-eval/scenario-runs/<批次>/           白盒场景报告与证据 JSON
+eval/scenario-runs/<批次>/           导入或自检产生的场景报告与证据 JSON
 ```
 
 ## 配置参考
@@ -543,8 +542,7 @@ npm run coverage            # 覆盖率
 npm run lint                # Biome
 npm run knip                # 死代码检查
 npm run typecheck           # 评测代码类型检查
-npm run typecheck:scenarios # 白盒场景类型检查
-npm run eval:scenarios      # 25 个本地场景
+npm run scenario:import -- --report <scenario-report.json>   # 导入 OS 场景报告
 npm run eval:calibrate      # Judge 校准语料复算
 npm run eval:holdout:check  # holdout 防污染
 npm run eval:cli -- validate --repo . --json   # catalog 校验
@@ -558,10 +556,11 @@ npm run docs:dev            # 文档站开发
 npm run docs:build          # 构建文档站
 ```
 
-只复现指定场景：
+只复现指定场景（在 hearth-os 仓库执行）：
 
 ```bash
-npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcile
+cd ../hearth-os
+npm run scenario:report -- --only approval-rejected-stops,unknown-effect-reconcile
 ```
 
 ## 验证
@@ -572,7 +571,7 @@ npm run eval:scenarios -- --only approval-rejected-stops,unknown-effect-reconcil
 npm test                    # 57 个测试文件 / 313 个测试全部通过
 npm run test:web            # 3 个前端渲染测试文件 / 3 个测试全部通过
 npm run typecheck
-npm run typecheck:scenarios
+cd ../hearth-os && npm run typecheck:scenarios
 npm run build
 npm run docs:build
 ```
