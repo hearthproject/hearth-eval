@@ -112,8 +112,9 @@ export function LeaderboardPage() {
       </section>
 
       <p className="benchmark-hint">
-        提交格式见 <code>docs/guide/leaderboard-submission.md</code>：必须包含 dataset、harness、model、provenance 与原始报告路径；缺少 provenance 的条目不会上榜。
+        提交格式见 <code>docs/benchmark/leaderboard.md</code>：必须包含 dataset、harness、model、provenance 与原始报告路径；缺少 provenance 的条目不会上榜。
       </p>
     </div>
   );
 }
+

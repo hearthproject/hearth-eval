@@ -23,7 +23,7 @@ npm run eval:human:export -- --limit 50
 npm run eval:human:score -- --file eval/calibration/human-review-packet.jsonl
 ```
 
-4. 报告写到 `docs/reports/human-review.md`，包含 agreement、κ、false pass、false fail。
+4. 报告写到 `docs/results/human-review-report.md`，包含 agreement、κ、false pass、false fail。
 5. 若 κ < 0.6 或 false pass > 10%，judge 不能用于能力结论，只能作为诊断信号。
 
 ## 判定标准
@@ -40,3 +40,4 @@ npm run eval:human:score -- --file eval/calibration/human-review-packet.jsonl
 - **但这 50 条的 artifactAvailability 全是 `missing`**：历史 run 的产物目录已被保留策略清理，数据库只剩 grader 结论。用这些样本做 κ 会把“文件缺失”误当成 judge 错误，不能用于校准。
 - 因此已决策 0 条；没有 κ、false pass、false fail 数字。等真实 benchmark 跑完并重新 `eval:human:export` 后再评。
 - 在 30 条 decided 且有产物之前，任何“judge 已校准”的表述都不成立。
+

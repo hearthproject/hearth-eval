@@ -64,9 +64,10 @@ export function FailureMiningPage() {
       </section>
 
       <p className="benchmark-hint">
-        规则见 <code>docs/reports/eval-statistics.md</code> 与 <code>docs/guide/leaderboard-submission.md</code>；
+        规则见 <code>docs/guides/statistics.md</code> 与 <code>docs/benchmark/leaderboard.md</code>；
         也可以 <Link to="/benchmarks">回到 Benchmark</Link> 导入原始报告。
       </p>
     </div>
   );
 }
+

@@ -10,9 +10,9 @@ const required = [
   "CONTRIBUTING.md",
   "CHANGELOG.md",
   "docs/evidence/capability-matrix.md",
-  "docs/reports/eval-statistics.md",
-  "docs/reports/wave-7-memory-tool-ab.md",
-  "docs/guide/leaderboard-submission.md",
+  "docs/guides/statistics.md",
+  "docs/archive/reports/wave-7-memory-tool-ab.md",
+  "docs/benchmark/leaderboard.md",
   "packages/eval-cli/src/index.ts",
   "packages/eval-core/src/failure-mining.ts",
   "apps/eval-web/src/pages/LeaderboardPage.tsx"
@@ -25,3 +25,4 @@ const readme = readFileSync(resolve(ROOT, "README.md"), "utf8");
 if (/tests-\d+%20passing/.test(readme)) issues.push("README still advertises a stale numeric test badge");
 process.stdout.write(JSON.stringify({ ok: issues.length === 0, version: pkg.version, issues }, null, 2) + "\n");
 if (issues.length > 0) process.exitCode = 1;
+

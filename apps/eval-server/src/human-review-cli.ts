@@ -12,7 +12,7 @@ import { ProviderStore } from "./provider-store.ts";
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const evalDb = join(repoRoot, ".hearth", "eval", "eval.sqlite");
 const calibrationDir = join(repoRoot, "eval", "calibration");
-const reportDir = join(repoRoot, "docs", "reports");
+const reportDir = join(repoRoot, "docs", "results");
 
 interface PacketRow {
   sampleId: string;
@@ -464,7 +464,7 @@ function writeStatusReport(reviewSets: ReviewSet[], now: string): string {
     ""
   );
   mkdirSync(reportDir, { recursive: true });
-  const reportPath = join(reportDir, "human-review.md");
+  const reportPath = join(reportDir, "human-review-report.md");
   writeFileSync(reportPath, markdown.join("\n"), "utf8");
   console.log(`wrote ${reportPath}`);
   console.log(
@@ -584,7 +584,7 @@ function scorePacket() {
     ""
   ].join("\n");
   mkdirSync(reportDir, { recursive: true });
-  const reportPath = join(reportDir, "human-review.md");
+  const reportPath = join(reportDir, "human-review-report.md");
   writeFileSync(reportPath, markdown, "utf8");
   console.log(`wrote ${reportPath}`);
   console.log(`coReviewed=${reviewed.length} interKappa=${interKappa === null ? "—" : interKappa.toFixed(3)} judgePairs=${judgePairs.length}`);
@@ -599,3 +599,4 @@ else {
   console.error(`unknown command: ${command}`);
   process.exit(1);
 }
+

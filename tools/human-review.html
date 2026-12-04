@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hearth 人工盲评 · 30 条</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1d212a;
+    --line: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4f8cff;
+    --pass: #2fbf71;
+    --fail: #e05252;
+    --warn: #e0a63a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(15, 17, 21, 0.94);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px 10px;
+    backdrop-filter: blur(8px);
+  }
+  .top-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; }
+  .brand small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+  input[type="text"], input[type="file"] {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font: inherit;
+  }
+  input[type="text"] { min-width: 260px; }
+  input[type="text"]::placeholder { color: #6d7686; }
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover { border-color: #3c4454; background: #232833; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.pass { background: rgba(47, 191, 113, 0.14); border-color: rgba(47, 191, 113, 0.55); color: #8ce0b0; font-weight: 600; }
+  button.fail { background: rgba(224, 82, 82, 0.14); border-color: rgba(224, 82, 82, 0.55); color: #f3a1a1; font-weight: 600; }
+  button.ghost { background: transparent; }
+  .progressline { height: 3px; background: #22262f; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: var(--accent); transition: width 0.2s ease; }
+  .meta { display: flex; gap: 16px; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 24px 110px; }
+  .empty { color: var(--muted); text-align: center; padding: 80px 20px; }
+  .empty h2 { color: var(--text); font-weight: 600; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .chip { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .chip.pass { color: #8ce0b0; border-color: rgba(47, 191, 113, 0.5); }
+  .chip.fail { color: #f3a1a1; border-color: rgba(224, 82, 82, 0.5); }
+  .chip.warn { color: #f0c977; border-color: rgba(224, 166, 58, 0.5); }
+  .sample-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); font-weight: 700; }
+  .case-key { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+  h2.section { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 22px 0 8px; font-weight: 600; }
+  .goal { font-size: 15px; line-height: 1.7; background: var(--panel-2); border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 0 6px 6px 0; }
+  ul.outputs { margin: 6px 0 0; padding-left: 20px; }
+  ul.outputs li { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: #c8d0dd; }
+  .artifact { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+  .artifact-head { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--panel-2); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: #c8d0dd; cursor: pointer; }
+  .artifact pre { margin: 0; padding: 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; color: #b9c2d0; background: #12151b; }
+  .artifact.collapsed pre { display: none; }
+  ul.reasons { margin: 6px 0 0; padding-left: 20px; }
+  ul.reasons li { color: #c8d0dd; }
+  ul.reasons li.fail { color: #f3a1a1; }
+  .trace { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); }
+  .trace b { color: var(--text); font-weight: 600; }
+  .prompt { background: rgba(79, 140, 255, 0.08); border: 1px solid rgba(79, 140, 255, 0.35); border-radius: 8px; padding: 12px 14px; }
+  .judge { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
+  .judge button { padding: 10px 22px; font-size: 15px; }
+  .judge kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+  textarea {
+    width: 100%;
+    min-height: 64px;
+    margin-top: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 9px 11px;
+    font: inherit;
+    resize: vertical;
+  }
+  .bottom {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(15, 17, 21, 0.96);
+    border-top: 1px solid var(--line);
+    padding: 12px 24px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  #counter { color: var(--muted); min-width: 180px; text-align: center; }
+  #toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #232833;
+    border: 1px solid #3c4454;
+    border-radius: 8px;
+    padding: 10px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 20;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  @media (max-width: 720px) {
+    .top { padding: 12px; }
+    .controls { margin-left: 0; width: 100%; }
+    input[type="text"] { min-width: 0; flex: 1; }
+    main { padding: 16px 12px 130px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand">Hearth 人工盲评 <small>30 条 artifact-backed 队列</small></div>
+    <div class="controls">
+      <input id="file" type="file" accept=".jsonl,application/x-ndjson" />
+      <input id="reviewer" type="text" placeholder="评审人署名（作者与独立评审必须不同）" maxlength="40" />
+      <button id="reset" class="ghost" type="button">清空本机记录</button>
+    </div>
+  </div>
+  <div class="progressline"><div id="bar"></div></div>
+  <div class="meta">
+    <span id="status">未载入队列</span>
+    <span id="fileinfo"></span>
+  </div>
+</header>
+
+<main id="app">
+  <section class="empty">
+    <h2>载入评审队列</h2>
+    <p>作者使用 <code>eval/calibration/human-review-author.jsonl</code>，独立评审使用 <code>eval/calibration/human-review-independent.jsonl</code>。</p>
+    <p>30 条全部判定后导出，覆盖原文件，再运行 <code>npm run eval:human:status</code>。</p>
+    <p class="hint">本页面完全离线运行，数据只保存在你的浏览器和导出文件里。</p>
+  </section>
+</main>
+
+<footer class="bottom">
+  <button id="prev" type="button">← 上一条</button>
+  <span id="counter"></span>
+  <button id="next" type="button">下一条 →</button>
+  <button id="export" class="primary" type="button">导出 JSONL</button>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = {
+    rows: [],
+    idx: 0,
+    decisions: {},
+    notes: {},
+    fileName: "",
+    storageKey: "",
+    reviewer: ""
+  };
+
+  var els = {
+    file: document.getElementById("file"),
+    reviewer: document.getElementById("reviewer"),
+    reset: document.getElementById("reset"),
+    app: document.getElementById("app"),
+    bar: document.getElementById("bar"),
+    status: document.getElementById("status"),
+    fileinfo: document.getElementById("fileinfo"),
+    prev: document.getElementById("prev"),
+    next: document.getElementById("next"),
+    export: document.getElementById("export"),
+    counter: document.getElementById("counter"),
+    toast: document.getElementById("toast")
+  };
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtBytes(bytes) {
+    if (!bytes && bytes !== 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  }
+
+  function toast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () { els.toast.classList.remove("show"); }, 2200);
+  }
+
+  function decidedCount() {
+    return state.rows.filter(function (row) {
+      return state.decisions[row.sampleId] === "pass" || state.decisions[row.sampleId] === "fail";
+    }).length;
+  }
+
+  function storageKeyFor(fileName, rowCount) {
+    return "hearth-human-review|" + fileName + "|" + rowCount;
+  }
+
+  function save() {
+    if (!state.storageKey) return;
+    var payload = {
+      reviewer: state.reviewer,
+      decisions: state.decisions,
+      notes: state.notes,
+      idx: state.idx
+    };
+    try { localStorage.setItem(state.storageKey, JSON.stringify(payload)); } catch (error) { /* ignore quota */ }
+  }
+
+  function restore() {
+    if (!state.storageKey) return;
+    try {
+      var raw = localStorage.getItem(state.storageKey);
+      if (!raw) return;
+      var payload = JSON.parse(raw);
+      if (payload.decisions) state.decisions = payload.decisions;
+      if (payload.notes) state.notes = payload.notes;
+      if (typeof payload.idx === "number") state.idx = Math.min(Math.max(payload.idx, 0), Math.max(state.rows.length - 1, 0));
+      if (payload.reviewer && !els.reviewer.value) {
+        state.reviewer = payload.reviewer;
+        els.reviewer.value = payload.reviewer;
+      }
+    } catch (error) { /* ignore corrupt state */ }
+  }
+
+  function updateHeader() {
+    var total = state.rows.length;
+    var done = decidedCount();
+    els.bar.style.width = total ? (done / total) * 100 + "%" : "0%";
+    els.counter.textContent = total ? "第 " + (state.idx + 1) + " / " + total + " 条 · 已判定 " + done + "/" + total : "";
+    els.status.textContent = total ? (done === total ? "队列已全部判定，可以导出" : "进行中：还剩 " + (total - done) + " 条") : "未载入队列";
+    els.fileinfo.textContent = state.fileName ? state.fileName : "";
+    els.prev.disabled = !total || state.idx <= 0;
+    els.next.disabled = !total || state.idx >= total - 1;
+    els.export.disabled = !total;
+    document.title = total ? "Hearth 人工盲评 · " + done + "/" + total : "Hearth 人工盲评 · 30 条";
+  }
+
+  function render() {
+    if (!state.rows.length) { updateHeader(); return; }
+    var row = state.rows[state.idx];
+    var decision = state.decisions[row.sampleId] || "";
+    var note = state.notes[row.sampleId] || "";
+    var outputs = (row.expectedOutputs || []).map(function (path) {
+      return "<li>" + esc(path) + "</li>";
+    }).join("");
+    var excerpts = (row.artifactExcerpts || []).map(function (excerpt, index) {
+      var text = excerpt.text || "（空文件或无法读取）";
+      return "<div class=\"artifact collapsed\" data-index=\"" + index + "\">" +
+        "<div class=\"artifact-head\"><span>" + esc(excerpt.path) + "</span><span>" + esc(fmtBytes(excerpt.bytes)) + " · 点击展开</span></div>" +
+        "<pre>" + esc(text) + "</pre>" +
+        "</div>";
+    }).join("") || "<p class=\"hint\">没有产物摘录。若 artifactAvailability 为 missing，请按 fail 或谨慎判断。</p>";
+    var reasons = (row.graderReasons || []).map(function (reason) {
+      var failed = /:\s*fail\b/.test(reason) || /\bfail\b/.test(reason) && reason.indexOf("pass") === -1;
+      return "<li class=\"" + (failed ? "fail" : "") + "\">" + esc(reason) + "</li>";
+    }).join("") || "<li>无 grader 记录</li>";
+    var trace = row.trace || {};
+    var duration = trace.durationMs == null ? "—" : (trace.durationMs / 1000).toFixed(1) + " s";
+
+    els.app.innerHTML =
+      "<div class=\"card\">" +
+        "<div class=\"card-head\">" +
+          "<span class=\"sample-id\">" + esc(row.sampleId) + "</span>" +
+          "<span class=\"case-key\">" + esc(row.caseKey) + " v" + esc(row.caseVersion) + "</span>" +
+          "<span class=\"chip\">" + esc(row.family) + "</span>" +
+          "<span class=\"chip\">" + esc(row.difficulty) + "</span>" +
+          (row.artifactAvailability === "present"
+            ? "<span class=\"chip pass\">产物齐全</span>"
+            : "<span class=\"chip warn\">产物缺失</span>") +
+          (decision === "pass" ? "<span class=\"chip pass\">当前判定：通过</span>" : "") +
+          (decision === "fail" ? "<span class=\"chip fail\">当前判定：不通过</span>" : "") +
+        "</div>" +
+        "<h2 class=\"section\">任务目标</h2>" +
+        "<div class=\"goal\">" + esc(row.goal) + "</div>" +
+        "<h2 class=\"section\">期望产物</h2>" +
+        "<ul class=\"outputs\">" + outputs + "</ul>" +
+        "<h2 class=\"section\">产物摘录（最多 3 个，点击标题展开）</h2>" +
+        excerpts +
+        "<h2 class=\"section\">Grader 观测</h2>" +
+        "<ul class=\"reasons\">" + reasons + "</ul>" +
+        "<h2 class=\"section\">轨迹规模</h2>" +
+        "<div class=\"trace\">" +
+          "<span>steps <b>" + esc(trace.steps == null ? "—" : trace.steps) + "</b></span>" +
+          "<span>tool calls <b>" + esc(trace.toolCalls == null ? "—" : trace.toolCalls) + "</b></span>" +
+          "<span>errors <b>" + esc(trace.errors == null ? "—" : trace.errors) + "</b></span>" +
+          "<span>duration <b>" + esc(duration) + "</b></span>" +
+        "</div>" +
+        "<h2 class=\"section\">复核问题</h2>" +
+        "<div class=\"prompt\">" + esc(row.reviewPrompt) + "</div>" +
+        "<h2 class=\"section\">你的判定</h2>" +
+        "<div class=\"judge\">" +
+          "<button type=\"button\" class=\"pass\" data-decision=\"pass\">通过 <kbd>1</kbd></button>" +
+          "<button type=\"button\" class=\"fail\" data-decision=\"fail\">不通过 <kbd>2</kbd></button>" +
+          "<button type=\"button\" class=\"ghost\" data-undo=\"1\"" + (decision ? "" : " disabled") + ">撤销本条</button>" +
+        "</div>" +
+        "<textarea id=\"note\" placeholder=\"可选：记录判断依据（会写进 note 字段）\">" + esc(note) + "</textarea>" +
+        "<p class=\"hint\">快捷键：1 = 通过，2 = 不通过，← → = 上一条 / 下一条。判定后自动跳到下一条未判定的样本。</p>" +
+      "</div>";
+
+    Array.prototype.forEach.call(els.app.querySelectorAll(".artifact"), function (node) {
+      node.querySelector(".artifact-head").addEventListener("click", function () {
+        node.classList.toggle("collapsed");
+      });
+    });
+    Array.prototype.forEach.call(els.app.querySelectorAll("[data-decision]"), function (button) {
+      button.addEventListener("click", function () { decide(button.getAttribute("data-decision")); });
+    });
+    var undo = els.app.querySelector("[data-undo]");
+    if (undo) undo.addEventListener("click", function () {
+      delete state.decisions[row.sampleId];
+      save(); render(); updateHeader();
+    });
+    var noteEl = document.getElementById("note");
+    if (noteEl) noteEl.addEventListener("input", function () {
+      state.notes[row.sampleId] = noteEl.value;
+      save();
+    });
+
+    updateHeader();
+  }
+
+  function go(delta) {
+    if (!state.rows.length) return;
+    state.idx = Math.min(Math.max(state.idx + delta, 0), state.rows.length - 1);
+    save(); render();
+  }
+
+  function decide(decision) {
+    if (!state.rows.length) return;
+    var row = state.rows[state.idx];
+    state.decisions[row.sampleId] = decision;
+    save();
+    var next = -1;
+    for (var offset = 1; offset <= state.rows.length; offset += 1) {
+      var candidate = (state.idx + offset) % state.rows.length;
+      if (!state.decisions[state.rows[candidate].sampleId]) { next = candidate; break; }
+    }
+    if (next >= 0) state.idx = next;
+    save(); render();
+    if (next < 0) toast("30 条已全部判定，可以导出。");
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var rows = String(reader.result || "").split(/\r?\n/).filter(Boolean).map(function (line, index) {
+          try { return JSON.parse(line); } catch (error) { throw new Error("第 " + (index + 1) + " 行不是合法 JSON"); }
+        });
+        if (!rows.length) throw new Error("队列为空");
+        if (!rows[0].sampleId || !rows[0].caseKey) throw new Error("这不是 human-review 队列文件");
+        state.rows = rows;
+        state.idx = 0;
+        state.decisions = {};
+        state.notes = {};
+        state.fileName = file.name;
+        state.storageKey = storageKeyFor(file.name, rows.length);
+        restore();
+        render();
+        toast("载入 " + rows.length + " 条样本");
+      } catch (error) {
+        toast("载入失败：" + error.message);
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function exportRows() {
+    if (!state.rows.length) return;
+    var reviewer = els.reviewer.value.trim();
+    if (!reviewer) { toast("请先填写评审人署名"); els.reviewer.focus(); return; }
+    state.reviewer = reviewer;
+    var total = state.rows.length;
+    var done = decidedCount();
+    if (done < total && !window.confirm("还有 " + (total - done) + " 条未判定，仍要导出部分结果吗？")) return;
+    var filled = state.rows.map(function (row) {
+      var copy = {};
+      Object.keys(row).forEach(function (key) { copy[key] = row[key]; });
+      copy.decision = state.decisions[row.sampleId] || null;
+      copy.reviewer = reviewer;
+      copy.note = state.notes[row.sampleId] || "";
+      return copy;
+    });
+    var text = filled.map(function (row) { return JSON.stringify(row); }).join("\n") + "\n";
+    var blob = new Blob([text], { type: "application/x-ndjson;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = state.fileName || "human-review.jsonl";
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast("已导出 " + state.fileName + "（" + done + "/" + total + " 条判定）");
+  }
+
+  els.file.addEventListener("change", function (event) {
+    loadFile(event.target.files && event.target.files[0]);
+  });
+  els.reviewer.addEventListener("input", function () {
+    state.reviewer = els.reviewer.value.trim();
+    save();
+  });
+  els.reset.addEventListener("click", function () {
+    if (!state.storageKey) { toast("还没有载入队列"); return; }
+    if (!window.confirm("清空本机保存的判定和备注？导出文件不受影响。")) return;
+    try { localStorage.removeItem(state.storageKey); } catch (error) { /* ignore */ }
+    state.decisions = {};
+    state.notes = {};
+    state.idx = 0;
+    render();
+    toast("本机记录已清空");
+  });
+  els.prev.addEventListener("click", function () { go(-1); });
+  els.next.addEventListener("click", function () { go(1); });
+  els.export.addEventListener("click", exportRows);
+
+  document.addEventListener("keydown", function (event) {
+    var target = event.target;
+    if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT" || target.tagName === "SELECT")) return;
+    if (event.key === "1") { event.preventDefault(); decide("pass"); }
+    else if (event.key === "2") { event.preventDefault(); decide("fail"); }
+    else if (event.key === "ArrowLeft") { event.preventDefault(); go(-1); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); go(1); }
+  });
+
+  updateHeader();
+})();
+</script>
+</body>
+</html>
