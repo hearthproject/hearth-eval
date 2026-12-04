@@ -1,6 +1,6 @@
 # Contributing to Hearth Eval
 
-更新：2026-11-30。默认直接在 `main` 上小步提交；每个提交必须可独立回滚。
+更新：2026-12-04。文档站：<https://hearthproject.github.io/hearth-eval/>。默认直接在 `main` 上小步提交；每个提交必须可独立回滚。
 
 ## 本地门禁
 
@@ -18,7 +18,7 @@ npm run audit:artifacts
 npm run docs:build
 ```
 
-当前全量单测为 55 个测试文件 / 304 个测试；`npm run test:web` 为 3 个前端渲染测试文件 / 3 个测试。
+当前全量单测与 `npm run test:web` 均通过；具体文件与用例数随代码变化，以命令输出为准。
 
 ## 新增 case
 
@@ -39,7 +39,7 @@ npm run docs:build
 
 ## 文档更新
 
-改功能、命令、路由、环境变量或题库数量时，同步更新 README 与 `docs/` 对应页面；新增页面要加入 `docs/.vitepress/config.mts` 侧栏。文档中的数字必须有代码或运行记录支撑，不能把 fixture 写成真实跑分。
+改功能、命令、路由、环境变量或题库数量时，同步更新 README 与 `docs/` 对应页面；新增页面由 `docs/.vitepress/sidebar.mts` 自动收录，重跑侧栏生成脚本后检查构建。文档中的数字必须有代码或运行记录支撑，不能把 fixture 写成真实跑分。
 
 ## 代码边界
 
@@ -47,4 +47,5 @@ npm run docs:build
 - `apps/eval-server` 只做 HTTP/编排/存储；
 - `apps/eval-web` 不直接读 SQLite；
 - 单文件目标 < 1500 行；新增拆分优先按领域，不按技术层。
+
 

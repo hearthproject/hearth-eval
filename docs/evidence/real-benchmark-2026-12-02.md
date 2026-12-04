@@ -1,3 +1,7 @@
+---
+title: '真实消融矩阵证据（2026-12-02）'
+---
+
 # 真实消融矩阵证据（2026-12-02）
 
 本文件记录修复 `CODE04` TAP 解析与 `LONG-PERM-01` 否定句误杀之后，在本地 `main` 当前代码上重新执行的正式矩阵。2026-12-01 的文件只作为历史快照保留，不再代表当前结论。
@@ -38,7 +42,7 @@
 | 最大 task duration | 251,989 ms |
 | duration >600s | 0 |
 
-每一 run 均有 `manifest.json`、`trace.json`、`graders.json`、`stdout.log` 和 `stderr.log`。逐 run 明细见 `docs/evidence/real-benchmark-runs-2026-12-02.csv`。
+每一 run 均有 `manifest.json`、`trace.json`、`graders.json`、`stdout.log` 和 `stderr.log`。逐 run 明细见 `docs/evidence/data/real-benchmark-runs-2026-12-02.csv`。
 
 ## 长程轨迹
 
@@ -49,7 +53,7 @@
 - 真实 context compactions：0。
 - 没有 run 的执行时长超过 600 秒。
 
-这证明矩阵产生了多步工具轨迹和完整证据，但这个冻结矩阵本身没有 600 秒轨迹。2026-12-03 已在独立 `LONG-STRESS-01` 实验中完成两条 600–900 秒真实计算轨迹，见 `docs/reports/on-machine-continuation-2026-12-03.md`。
+这证明矩阵产生了多步工具轨迹和完整证据，但这个冻结矩阵本身没有 600 秒轨迹。2026-12-03 已在独立 `LONG-STRESS-01` 实验中完成两条 600–900 秒真实计算轨迹，见 [本机续测与证据归档](../results/on-machine-2026-12-03.md)。
 
 ## Eval 级 unknown 恢复
 
@@ -99,3 +103,5 @@ baseline 在 194 次副作用调用中有 11 次重复，ledger-off 在 212 次�
 - 单一网关、单一模型、单机、10 道自建题、3 次重复，不能外推为模型排名或全量 benchmark 分数。
 - `needs_review` 不计入 resolved 分母，不能把它当失败，也不能当严格 passed。
 - 这个正式矩阵仍无压缩。辅助实验已证实压缩可触发，2026-12-03 的独立 6 对受控实验又观察到真实压缩，但输入与成本 bootstrap 区间跨 0，strict-pass difference 为 0，因此压缩收益仍未得到证明。2026-12-03 的独立长程实验已补齐两条 600–900 秒轨迹，eval 级 unknown 恢复也已在独立实验完成。
+
+

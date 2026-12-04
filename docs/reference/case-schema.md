@@ -1,9 +1,9 @@
 ---
-title: Case Manifest
+title: '任务清单格式'
 description: case.json 的字段、grader、criteria、独立门禁与人工复核策略。
 ---
 
-# Case Manifest
+# 任务清单格式
 
 活动 case 由 `eval/catalog/v2/cases/<caseId>/case.json` 描述。目录名必须与 `id` 一致；旧 v1 case 位于 `eval/catalog/v1/cases/`，只读。
 
@@ -36,7 +36,7 @@ description: case.json 的字段、grader、criteria、独立门禁与人工复�
 - `trace` 校验步骤、工具调用、时长、审批与效果上限。
 - 离线 case 的 `golden/` 必须能通过所有非 trace、非 command 的确定性 grader。
 
-## Criteria
+## 评分标准
 
 ```json
 {
@@ -96,3 +96,6 @@ description: case.json 的字段、grader、criteria、独立门禁与人工复�
 - 符号链接不能作为产物；
 - 缺失或空产物必须明确失败；
 - 命令验证只允许在隔离工作区运行，默认离线。
+
+
+

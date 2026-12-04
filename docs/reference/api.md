@@ -1,5 +1,5 @@
 ---
-title: 控制面 API
+title: '控制面 API'
 description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运行桥接契约。
 ---
 
@@ -27,7 +27,8 @@ description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运�
 | `GET` | `/api/reviews` | 待复核队列 |
 | `GET` | `/api/compare` | 实验对比 |
 | `GET` | `/api/events` | 增量事件流 |
-| `GET/POST` | `/api/scenarios/self-check`、`/api/scenarios/catalog`、`/api/scenarios`、`/api/scenarios/:id`、`/api/scenarios/:id/:scenarioId/:repetition/evidence` | 场景自检与证据 |
+| `GET/POST` | `/api/scenarios/self-check`、`/api/scenarios/catalog`、`/api/scenarios`、`/api/scenarios/:id`、`/api/scenarios/:id/:scenarioId/:repetition/evidence` | 场景自检、导入历史与证据 |
+| `POST` | `/api/scenarios/import` | 导入 OS 的 `scenario-report/1` JSON，按 `evidencePath` 复制证据 |
 
 ## 系统设置
 
@@ -51,7 +52,7 @@ description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运�
 - `GET /api/evidence/failure-cases`、`POST /api/evidence/failure-cases/from-run|compile`、`POST /api/evidence/failure-cases/:id/advance`
 - `POST /api/evidence/regression-gate`、`POST /api/evidence/stable-subset`、`GET /api/evidence/cases/:caseId/verification`
 
-## Benchmark
+## 公开基准
 
 | 方法 | 路径 | 用途 |
 |---|---|---|
@@ -97,7 +98,10 @@ description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运�
 
 ## Hearth 运行桥接
 
-### `POST /api/eval/tasks`
+### 健康检查
+返回 `bridgeVersion`、契约版本与端点清单；所有响应带 `x-hearth-eval-bridge` 头。
+
+### 创建任务
 
 请求包含：
 
@@ -113,11 +117,23 @@ description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运�
 - 输出必须在 `.hearth/eval-artifacts/` 下；
 - 同一 `externalRef` 幂等，内容变化返回 `409`。
 
-### `GET /api/eval/tasks/:taskId/trace`
+### 读取任务
+
+返回任务状态、终态、错误分类与产物摘要。
+
+### 取消任务
+
+请求取消；已完成或已取消的任务返回幂等结果。
+
+### 读取产物
+
+返回受管产物清单与相对路径；不返回任意本地路径。
+
+### 读取轨迹
 
 分页读取 EvalTrace：`afterSeq`、`limit ≤ 500`，最多 12 页；超限返回 `truncated: true`。
 
-### `POST /api/eval/judge`
+### 模型评委
 
 请求包含任务、criteria、确定性结果和 locale。Hearth 读取任务已登记文本产物，调用聊天模型并返回：
 
@@ -136,3 +152,5 @@ description: 评测 Agent 的控制面接口、独立评测入口与 Hearth 运�
 ## 事件流
 
 `GET /api/events` 支持 `experimentId`、`runId`、`after` 和 `limit`。事件用于控制台轮询，不作为任务完成的事实来源；运行状态、grader 和产物仍从持久化记录读取。
+
+

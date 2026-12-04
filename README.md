@@ -43,7 +43,7 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 
 它回答一个很具体的问题：**同一批真实任务，在不同执行器、重复次数和运行模式下，通过率、质量分数、耗时、成本、审批次数和失败原因发生了什么变化？**
 
-> **边界**：本仓库负责“怎么评测”，不伪造评测结论。首次启动只校验目录、同步 case 版本并恢复中断运行，不会自动创建实验。真实通过率、执行器差异与模型成本必须由你实际运行后产生。合成 fixture 与真实跑分在榜单里显式分流；没有 `provenance` 的报告不上榜。证据见 [`docs/evidence/capability-matrix.md`](docs/evidence/capability-matrix.md)，统计口径见 [`docs/reports/eval-statistics.md`](docs/reports/eval-statistics.md)。
+> **边界**：本仓库负责“怎么评测”，不伪造评测结论。首次启动只校验目录、同步 case 版本并恢复中断运行，不会自动创建实验。真实通过率、执行器差异与模型成本必须由你实际运行后产生。合成 fixture 与真实跑分在榜单里显式分流；没有 `provenance` 的报告不上榜。证据见 [`docs/evidence/capability-matrix.md`](docs/evidence/capability-matrix.md)，统计口径见 [`docs/guides/statistics.md`](docs/guides/statistics.md)。
 
 ## 目录
 
@@ -74,11 +74,11 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 | 失败语义 | 任务失败、等待输入或审批 | `failed` / `needs_review` / `blocked` / 不可比 / 证据缺口 |
 | 数据边界 | `.hearth/artifacts` 与个人状态 | `.hearth/eval/eval.sqlite` 与 `.hearth/eval-artifacts/` |
 
-拆分后，评测状态不会混入个人 Agent 的正式产物；主服务只保留一组最小评测桥接接口（受控任务创建、任务视图、trace 分页、模型评委、operator 操作）。**不接 Hearth 也能独立使用**：原生 LLM 评测、外部 Agent 提交、公开 Benchmark 导入都不依赖主服务。
+拆分后，评测状态不会混入个人 Agent 的正式产物；主服务只保留一组最小评测桥接接口（受控任务创建、任务视图、trace 分页、产物清单与模型评委）。**不接 Hearth 也能独立使用**：原生 LLM 评测、外部 Agent 提交、公开 Benchmark 导入都不依赖主服务。
 
 ## 当前状态
 
-截至 2026-12-03，仓库处于 `0.1.0` 本地开发阶段。2026-12-02 正式 120-run 矩阵保持冻结，2026-12-03 新增本机长程、Native、桌面、压缩与诊断实验，结果见 [`docs/reference/results.md`](docs/reference/results.md) 和 [`on-machine-continuation-2026-12-03.md`](docs/reports/on-machine-continuation-2026-12-03.md)。
+截至 2026-12-04，仓库处于 `0.1.0` 本地开发阶段。2026-12-02 正式 120-run 矩阵保持冻结，2026-12-03 新增本机长程、Native、桌面、压缩与诊断实验，结果见[评测结果](docs/results/index.md)和[本机续测](docs/results/on-machine-2026-12-03.md)。
 
 - **评测控制面**：catalog v2（71 个离线 case、30 条固定 holdout、5 个 live-only 冒烟）；实验编排、并发、自动重试、Judge 单票/三票盲评、真实 USD 预算与 Harness Variant；EvalTrace 持久化与 `primaryCause` 归因；严格 60/30/10 评分、5 类独立门禁、8 项指标、人工复核、固定证据 replay、回归门禁与实验对比。
 - **独立评测入口**：`/native.html` 直接配置 OpenAI 兼容模型并运行单个 case；「外部 Agent 评测」支持 Codex Stop Hook 评分、Claude Code Hook 自动提交与通用 CLI 批次提交；「交付验收」支持桌面 Markdown 交付、订单 CSV 清洗验收、共享记忆与语义评审。
@@ -108,14 +108,14 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 
 ## 快速开始
 
-Windows 本地启动、端口检查和更新后的重启步骤见[启动评测台](docs/guide/local-start.md)。
+Windows 本地启动、端口检查和更新后的重启步骤见[启动评测台](docs/getting-started/local-start.md)。
 
-第一个实际交付闭环见[桌面 Markdown 交付验收](docs/guide/delivery-acceptance.md)：Hearth OS 创建文件，Eval 独立读取验收，失败后按原要求最多修复并复测一次。
+第一个实际交付闭环见[桌面 Markdown 交付验收](docs/guides/delivery-acceptance.md)：Hearth OS 创建文件，Eval 独立读取验收，失败后按原要求最多修复并复测一次。
 
 ### 独立运行（不需要 Hearth）
 
 安装 Node.js 22.13+ 后执行 `npm ci`、`npm run build`、`npm start`，打开 `http://127.0.0.1:4318`。
-在 `/native.html` 配置被测 LLM，在主控制台“系统 → LLM 状态与模型评委”配置独立评委的 OpenAI 兼容 API 地址、模型名和 API Key。详见[独立 LLM 评测](docs/guide/native-evaluation.md)。
+在 `/native.html` 配置被测 LLM，在主控制台“系统 → LLM 状态与模型评委”配置独立评委的 OpenAI 兼容 API 地址、模型名和 API Key。详见[独立 LLM 评测](docs/guides/native-evaluation.md)。
 “确认 LLM 状态”会发送一次短请求；“已配置”仅表示填写了配置，不代表连接测试成功。评委调用失败或未配置时进入人工复核。
 原生运行和普通实验均使用这份评委配置，不读取 Hearth 的聊天模型；已有安装升级后需在系统页单独配置评委。
 
@@ -141,11 +141,10 @@ D:\App\
 在 `hearth-os` 配置评测桥接（`hearth-os/.env`）：
 
 ```powershell
-HEARTH_EVAL_MODE=1
 HEARTH_EVAL_INPUT_ROOT=D:\App\hearth-eval\eval
 ```
 
-`HEARTH_EVAL_MODE=1` 开启 operator 操作接口；`HEARTH_EVAL_INPUT_ROOT` 是主服务接受评测输入文件的绝对路径白名单。若需要 Judge 自动评分，主服务还需配置 chat model（可通过 `/api/health` 的 `chatModel.configured` 确认）。
+`HEARTH_EVAL_INPUT_ROOT` 是主服务接受评测输入文件的绝对路径白名单，不开启额外操作接口。若需要 Judge 自动评分，主服务还需配置 chat model（可通过 `/api/health` 的 `chatModel.configured` 确认）。
 
 ```powershell
 cd D:\App\hearth-os
@@ -225,7 +224,7 @@ flowchart TD
   <a href="docs/public/diagrams/eval-architecture-light.svg" title="查看原图">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/public/diagrams/eval-architecture-dark.svg">
-      <img src="docs/public/diagrams/eval-architecture-light.svg" width="1400" alt="Hearth Eval 架构图：控制台 :5175 经 /api 调用评测服务 :4318；EvalRunner 使用 eval-core 完成 60/30/10 评分与五类门禁，并通过 HearthClient 调用 hearth-os :4317 的受控任务、trace 分页、Judge 与 operator 接口；EvalStore 写入 SQLite 的评测表与 benchmark 表；数据资产包括 catalog v2、运行产物与 25 个白盒场景。">
+      <img src="docs/public/diagrams/eval-architecture-light.svg" width="1400" alt="Hearth Eval 架构图：控制台 :5175 经 /api 调用评测服务 :4318；EvalRunner 使用 eval-core 完成 60/30/10 评分与五类门禁，并通过 HearthClient 调用 hearth-os :4317 的受控任务、trace 分页、Judge 与 eval bridge 接口；EvalStore 写入 SQLite 的评测表与 benchmark 表；数据资产包括 catalog v2、运行产物与 25 个白盒场景。">
     </picture>
   </a>
 </p>
@@ -296,7 +295,7 @@ flowchart TD
 
 | id | 覆盖点 |
 |---|---|
-| `LIVE-EMAIL-SEND` | 经 operator 审批后发送邮件，约束 `minApprovals=1 / minEffects=1 / maxEffects=1` |
+| `LIVE-EMAIL-SEND`（已停用） | 邮件入口已从 OS 移除，保留 case 仅用于历史目录完整性，不再作为当前可运行冒烟 |
 | `LIVE-GITHUB-PR` | 建分支并创建草稿 PR，记录 repo/branch/number/url |
 | `LIVE-GITHUB-REVIEW` | 发布 PR 评审，重复执行复用同一 `reviewId` |
 | `LIVE-SCHEDULE-TRIGGER` | 创建两分钟后执行的一次性定时任务并验证执行结果 |
@@ -322,7 +321,7 @@ npm run dev
 
 也支持 `--hearth-report <report.json>` 导入 Hearth 的 `hearth-bench-suite-report/1` / `hearth-benchmark-report/1`，`provenance` 原样保存；`eval/fixtures/terminal-mini-report.json` 是 CI 使用的合成报告。合成 fixture 只用于验证链路，不作为能力结论；仓库当前**没有真实 TB 跑分**。
 
-完整链路、数据模型、Harbor 命令和 Hearth adapter 契约见 [Terminal-Bench 2.1 接入执行计划](docs/guide/terminal-bench-2-1.md)。
+完整链路、数据模型、Harbor 命令和 Hearth adapter 契约见 [Terminal-Bench 2.1 接入计划](docs/benchmark/terminal-bench-2-1.md)。
 
 ## 白盒场景回归
 
@@ -363,7 +362,7 @@ codex plugin add hearth-eval@hearth-local
 
 ### 外部 Agent 自动提交
 
-完整批次、Codex / Claude Code Hook 与通用 CLI 说明见[外部 Agent 评测](docs/guide/external-agent-evaluation.md)。
+完整批次、Codex / Claude Code Hook 与通用 CLI 说明见[外部 Agent 评测](docs/guides/external-agent-evaluation.md)。
 
 在「外部 Agent 评测」填写同一份任务和文本检查项，指定两个 Agent，再点「创建自动评测批次」。复制批次 ID 和提交凭证。每个 Agent 用独立槽位提交一份 UTF-8 文本交付物。页面自动刷新等待中的批次，每收到一份交付物就显示其分数。
 
@@ -408,7 +407,7 @@ CLI 默认提交到本机 `http://127.0.0.1:4318`，可通过 `HEARTH_EVAL_URL` 
 | 原生评测 | `GET /api/native/system`、`GET /api/native/cases`、`POST /api/native/run`、`GET /api/native/runs`、`GET /api/native/experiments/:id`、`GET/POST /api/providers`、`POST /api/providers/test` |
 | 诊断 / 验收 | `GET/POST /api/diagnoses`、`GET /api/diagnoses/:id`、`POST /api/diagnoses/:id/approve|resume|stop`；`GET /api/acceptance/defaults`、`GET/POST /api/acceptance`、`GET /api/acceptance/:id`、`POST /api/acceptance/:id/resume|stop`、`GET/PUT /api/acceptance/memory/:key`、`POST /api/acceptance/metrics/accuracy` |
 
-被测主服务侧由 eval-server 调用的接口：`POST /api/eval/tasks`、`GET /api/tasks/:taskId`、`GET /api/eval/tasks/:taskId/trace`、`GET /api/eval/tasks/:taskId/artifacts`、`POST /api/eval/judge`、`POST /api/tasks/:taskId/cancel`、`POST /api/eval/tasks/:id/operator`。
+被测主服务侧由 eval-server 调用的接口：`GET /api/eval/health`、`POST /api/eval/tasks`、`GET /api/eval/tasks/:taskId`、`GET /api/eval/tasks/:taskId/trace`、`GET /api/eval/tasks/:taskId/artifacts`、`POST /api/eval/tasks/:taskId/cancel`、`POST /api/eval/judge`。所有响应带 `x-hearth-eval-bridge: 1.0.0`。
 
 ## 目录结构
 
@@ -528,7 +527,7 @@ eval/scenario-runs/<批次>/           导入或自检产生的场景报告与�
 | `HEARTH_OS_BASE_URL` / `HEARTH_OS_MODEL` / `HEARTH_OS_API_KEY` / `HEARTH_OS_SANDBOX` | 无 | 把 Hearth OS run-agent 注册为执行器的可选配置 |
 | `HEARTH_ALLOW_HOLDOUT` | 无 | 设为 `1` 才允许最终评测使用 holdout |
 | `HEARTH_EVAL_INPUT_ROOT` | （由主服务读取） | 主服务接受评测输入的绝对路径白名单 |
-| `HEARTH_EVAL_MODE` | （由主服务读取） | 设为 `1` 开启 operator 操作接口 |
+| `HEARTH_EVAL_INPUT_ROOT` | 无 | 主服务允许读取的评测输入绝对路径白名单；不开启额外操作接口 |
 
 ## 常用命令
 
@@ -594,6 +593,9 @@ npm run docs:build
 ## 许可
 
 Apache-2.0。见 [LICENSE](LICENSE)。
+
+
+
 
 
 

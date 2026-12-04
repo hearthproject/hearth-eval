@@ -1,3 +1,7 @@
+---
+title: '独立 Native 真实评测证据（2026-12-02）'
+---
+
 # 独立 Native 真实评测证据（2026-12-02）
 
 本文件记录 `/api/native/run` 对真实 OpenAI 兼容模型 provider 的端到端验收。provider 为 `llm-f9581747`（`DeepSeek Native 2026-12-02`），模型 `deepseek-v4.1-flash`，网关 `https://amr-link.open-design.ai/v1`，协议 `openai-responses`，provider 上限 40 步。每次运行均写入同一 `experiments` / `experiment_runs` 表、轨迹和五份 run evidence。
