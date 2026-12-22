@@ -32,6 +32,7 @@
     "knip": "knip",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "scenario:import": "tsx apps/eval-server/src/scenario-import-cli.ts",
+    "scenario:sync:check": "node scripts/check-scenario-sync.mjs",
     "eval:submit": "node scripts/hearth-eval.mjs submit",
     "check": "npm run lint && npm run knip && npm run typecheck && npm run eval:holdout:check && npm test && npm run test:web && npm run build",
     "docs:dev": "vitepress dev docs",

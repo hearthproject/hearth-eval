@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>像实验室一样运行个人 Agent 评测。</strong><br>
-  71 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 25 个白盒场景（hearth-os 执行，eval 导入展示）
+  71 个离线任务（含 30 条固定 holdout）+ 5 个 live-only 冒烟 · 10 个任务族 · 6 层结构 · 8 项指标 · 24 个白盒场景（共 72 次运行，hearth-os 执行，eval 导入展示）
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
   <img alt="10 families" src="https://img.shields.io/badge/families-10-2f7fa8">
   <img alt="5 non-scoring gates" src="https://img.shields.io/badge/non--scoring--gates-5-6a4fa3">
   <img alt="8 metrics" src="https://img.shields.io/badge/metrics-8-2f607d">
-  <img alt="25 scenarios" src="https://img.shields.io/badge/scenarios-25-b8471d">
+  <img alt="24 scenarios" src="https://img.shields.io/badge/scenarios-24-b8471d">
   <img alt="eval CLI" src="https://img.shields.io/badge/eval--cli-validate%20%7C%20run--fixture%20%7C%20report-2f7d4f">
   <img alt="Node.js 22.13+" src="https://img.shields.io/badge/node-22.13%2B-3c8773">
   <img alt="Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1b1815">
@@ -85,7 +85,7 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 - **真实运行**：正式 120 次消融矩阵为 86 passed / 10 failed / 24 needs_review，精确成本 $0.642507；3 道恢复题在 eval 级产生 3/3 `unknown` 与 3/3 dispatched evidence。2026-12-03 又完成两条 600–900 秒真实计算轨迹、Native 3/9 strict pass、Desktop 2/10 strict pass、受控压缩 6 对和五样本诊断评测。Hearth Terminal-Bench official-flow pilot 为 8/10，条件复跑 2/2，Codex 兼容参考为 5/5。官方 Codex 五题新尝试因外部服务基础设施错误未计分。
 - **公开 Benchmark**：只读导入 Harbor `jobs/<job>/` 与 Hearth benchmark report，落 SQLite；mean reward、pass@k（默认 5，可配 1–20）、95% Wilson、`$/solved`、trial 抽屉、两次 run 对比与 CSV 导出；另有合成 fixture dry-run 与 Leaderboard 只读榜。
 - **证据与诊断**：`/evidence` 提供来源链、Manifest 差异、Replay/分叉、Policy、成本与降级、失败转 Case、Harness 变体七个视图；失败挖掘按 family + failure code 生成 `MINE-*` 候选；诊断 Agent 基于 Codex CLI 读取实验证据、按预算复跑并出报告。2026-12-03 五个有效已知根因样本得到 80% 预注册 primary-cause accuracy、25/25 证据引用有效和 1/1 人工复跑修正。
-- **质量与发布门禁**：`@hearth/eval-cli`（`validate` / `run-fixture` / `report`）；`eval:calibrate` 对 200 条 author-audited 语料复算 κ；`eval:holdout:check` 防污染；`pack:check` 校验 CLI tarball；`audit:artifacts` 检查必需文档/页面/脚本；CI 覆盖 lint、knip、单测、前端测试、类型检查、catalog 校验、覆盖率、fixture 导入、校准、打包、构建与文档站。
+- **质量与发布门禁**：`@hearth/eval-cli`（`validate` / `run-fixture` / `report`）；`eval:calibrate` 对 200 条 author-audited 语料复算 κ；`eval:holdout:check` 防污染；`scenario:sync:check` 校验 OS/Eval 场景清单与当前文档事实；`pack:check` 校验 CLI tarball；`audit:artifacts` 检查必需文档/页面/脚本；CI 覆盖 lint、knip、跨仓场景同步、单测、前端测试、类型检查、catalog 校验、覆盖率、fixture 导入、校准、打包、构建与文档站。
 - **明确未完成**：官方原样 Codex baseline、真实 human_reviewed 校准、多租户与生产级部署。Terminal-Bench official `89×1` 和 `89×5` 已通过镜像与超时估算判定为本机不可行。官方 Codex 五题尝试受外部安装网络与 setup timeout 阻断。Terminal-Bench 10/10 只能写 compatibility aggregate，不能写官方原样全量分数。
 
 ## 能力总览
@@ -104,7 +104,7 @@ Hearth Eval 是一个**独立于 Agent 运行时的评测控制面**：它维护
 | 独立评测 | `/native.html` 原生 LLM 单题运行；外部 Agent（Codex / Claude Code / 通用 CLI）批次提交；桌面 Markdown 与订单 CSV 交付验收 |
 | 公开 Benchmark | Harbor job / Hearth report 只读导入；pass@k、Wilson、tokens、cost、失败分类、trial 明细、对比与 CSV |
 | 证据与诊断 | 7 个证据视图；失败转回归 Case；失败挖掘候选；诊断 Agent（Codex CLI，预算内复跑） |
-| 白盒场景 | 25 个本地场景（P0 15 / P1 10），由 `hearth-os/scenarios` 在进程内执行，eval 触发、导入报告与证据并展示历史 |
+| 白盒场景 | 24 个本地场景（P0 14 / P1 10，共 72 次运行），由 `hearth-os/scenarios` 在进程内执行，eval 触发、导入报告与证据并展示历史 |
 
 ## 快速开始
 
@@ -224,7 +224,7 @@ flowchart TD
   <a href="docs/public/diagrams/eval-architecture-light.svg" title="查看原图">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/public/diagrams/eval-architecture-dark.svg">
-      <img src="docs/public/diagrams/eval-architecture-light.svg" width="1400" alt="Hearth Eval 架构图：控制台 :5175 经 /api 调用评测服务 :4318；EvalRunner 使用 eval-core 完成 60/30/10 评分与五类门禁，并通过 HearthClient 调用 hearth-os :4317 的受控任务、trace 分页、Judge 与 eval bridge 接口；EvalStore 写入 SQLite 的评测表与 benchmark 表；数据资产包括 catalog v2、运行产物与 25 个白盒场景。">
+      <img src="docs/public/diagrams/eval-architecture-light.svg" width="1400" alt="Hearth Eval 架构图：控制台 :5175 经 /api 调用评测服务 :4318；EvalRunner 使用 eval-core 完成 60/30/10 评分与五类门禁，并通过 HearthClient 调用 hearth-os :4317 的受控任务、trace 分页、Judge 与 eval bridge 接口；EvalStore 写入 SQLite 的评测表与 benchmark 表；数据资产包括 catalog v2、运行产物与 24 个白盒场景。">
     </picture>
   </a>
 </p>
@@ -331,7 +331,7 @@ npm run dev
 - 外部产物用 `npm run scenario:import -- --report <report.json>` 或 `POST /api/scenarios/import` 导入，报告落到 `eval/scenario-runs/<批次>/`，证据逐条复制。
 - 契约由 `@hearth/eval-contract` 的 `scenario-report.v1.json` 固定，导入侧校验失败会直接拒绝。
 
-25 个场景：P0 15 个、P1 10 个，覆盖 14 种机制；P0 机制必须有故障注入场景。5 个随 Hearth OS 功能下线而退役的场景记录在 `hearth-os/scenarios/retired/README.md`。
+24 个场景：P0 14 个、P1 10 个，共 72 次运行，覆盖 14 种机制；P0 机制必须有故障注入场景。6 个随 Hearth OS 功能下线而退役的场景记录在 `hearth-os/scenarios/retired/README.md`。
 - 主题包括审批拒绝、动作绑定篡改、delegation/handoff/sandbox/channel 边界、重复发送与 unknown effect、崩溃 checkpoint、敏感信息隔离、记忆污染/遗忘、Skill 归档恢复、提醒回环与 DST 补跑、离线一致性、提示注入与注意力预算等。
 - 输出写入 `eval/scenario-runs/<批次>/` 的 `report.json`、`summary.md` 和 `evidence.json`（已忽略版本控制）；也可在控制台“场景测试”页查看历史批次与证据，或直接发起单场景自检。
 
@@ -542,6 +542,7 @@ npm run lint                # Biome
 npm run knip                # 死代码检查
 npm run typecheck           # 评测代码类型检查
 npm run scenario:import -- --report <scenario-report.json>   # 导入 OS 场景报告
+npm run scenario:sync:check # 校验 OS/Eval 场景与当前文档是否同步
 npm run eval:calibrate      # Judge 校准语料复算
 npm run eval:holdout:check  # holdout 防污染
 npm run eval:cli -- validate --repo . --json   # catalog 校验

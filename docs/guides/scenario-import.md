@@ -49,6 +49,16 @@ Content-Type: application/json
 $env:HEARTH_OS_REPO = "D:\App\hearth-os"
 ```
 
+## 校验活动场景
+
+在导入报告前，可先校验 Eval fixture 与 OS 活动清单的 ID、优先级和重复次数完全一致，并检查当前 README、文档与架构图的场景事实：
+
+```powershell
+npm run scenario:sync:check
+```
+
+脚本依次读取 `--os-repo`、`HEARTH_OS_REPO`，最后回落到同级 `../hearth-os`。当前完整活动集为 24 个场景（P0 14 / P1 10，共 72 次运行）。
+
 ## 查看历史
 
 控制台“场景测试”页列出已导入批次、逐场景通过率、中位数与证据。`eval/scenario-runs/` 是生成物，不纳入版本控制。

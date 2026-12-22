@@ -30,7 +30,7 @@ OS 保留 schema 副本，并用 `npm run contract:check` 校验哈希；设置 
 | 资产 | 所有者 |
 |---|---|
 | 运行时、单测/集成/契约/崩溃恢复矩阵 | hearth-os |
-| 直接实例化运行时服务的 25 个白盒场景、runner、manifest、report emitter | hearth-os `scenarios/` |
+| 直接实例化运行时服务的 24 个白盒场景（P0 14 / P1 10，共 72 次运行）、runner、manifest、report emitter | hearth-os `scenarios/` |
 | Harbor installed-agent adapter | hearth-os `integrations/harbor` |
 | task catalog、holdout、graders、实验编排、SQLite、控制台、人工复核 | hearth-eval |
 | 公开 Benchmark 导入、外部 Agent 评测、场景报告导入与历史展示 | hearth-eval |

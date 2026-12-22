@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-labelledby="archTitle archDesc">
 <title id="archTitle">Hearth Eval 架构图 v2</title>
-<desc id="archDesc">评测控制台 apps/eval-web 通过 /api 调用 apps/eval-server；EvalRunner 依赖 eval-core 并通过 HTTP 调用 hearth-os 的受控任务、trace 分页与 Judge 接口；EvalStore 使用 SQLite 保存 14 张评测表；25 个白盒场景由 OS 执行，Eval 只导入报告与证据。</desc>
+<desc id="archDesc">评测控制台 apps/eval-web 通过 /api 调用 apps/eval-server；EvalRunner 依赖 eval-core 并通过 HTTP 调用 hearth-os 的受控任务、trace 分页与 Judge 接口；EvalStore 使用 SQLite 保存 14 张评测表；24 个白盒场景（P0 14 / P1 10，共 72 次运行）由 OS 执行，Eval 只导入报告与证据。</desc>
 <defs>
     <filter id="soft" x="-20%" y="-20%" width="140%" height="160%">
       <feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#000000" flood-opacity="0.07"/>
@@ -184,7 +184,7 @@
 <text x="1192" y="754" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="12.50" font-weight="700" fill="#1B1815" text-anchor="start" letter-spacing="0" opacity="1">eval/scenario-runs</text>
 <text x="1192" y="774" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10.38" font-weight="400" fill="#6B655A" text-anchor="start" letter-spacing="0" opacity="1">report.json · summary.md</text>
 <text x="1192" y="798" font-family="'Inter','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="10.38" font-weight="400" fill="#6B655A" text-anchor="start" letter-spacing="0" opacity="1">evidence.json per scenario</text>
-<text x="1192" y="815" font-family="'Inter','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="10.38" font-weight="400" fill="#948D80" text-anchor="start" letter-spacing="0" opacity="1">25 个 OS 场景 · 报告导入</text>
+<text x="1192" y="815" font-family="'Inter','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="10.38" font-weight="400" fill="#948D80" text-anchor="start" letter-spacing="0" opacity="1">24 个 OS 场景 · 72 次运行 · 报告导入</text>
 <rect x="1192" y="830" width="104" height="19" rx="5" fill="#F1EDF8" stroke="#CFC2E4" stroke-width="1" /><text x="1244" y="842.7" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.44" font-weight="600" fill="#6A4FA3" text-anchor="middle" letter-spacing="0" opacity="1">gitignored</text>
 <circle cx="52" cy="928" r="4" fill="#2F7D4F"/>
 <text x="64" y="932" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10.86" font-weight="400" fill="#6B655A" text-anchor="start" letter-spacing="0" opacity="1">SCORING  deterministic 60 · judge 30 · human 10 · pass ≥ 80</text>

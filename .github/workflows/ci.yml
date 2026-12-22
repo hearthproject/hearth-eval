@@ -14,11 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check out Hearth OS scenario manifest
+        uses: actions/checkout@v4
+        with:
+          repository: hearthproject/hearth-os
+          path: .cross-repo/hearth-os
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check cross-repository scenario synchronization
+        env:
+          HEARTH_OS_REPO: ${{ github.workspace }}/.cross-repo/hearth-os
+        run: npm run scenario:sync:check
       - run: npm run lint
       - run: npm run knip
       - run: npm test

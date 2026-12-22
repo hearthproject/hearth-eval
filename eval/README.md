@@ -1,6 +1,6 @@
 # Hearth 第一阶段评测任务
 
-> 当前活动题库已迁移到 `eval/catalog/v2/cases/`（53 题，含 30 条 holdout）与 `eval/catalog/v2/live/`（5 个 live-only 冒烟）。本页保留第一阶段 MVP 验收与 25 个白盒场景的运行说明，不再代表当前任务集。
+> 当前活动题库已迁移到 `eval/catalog/v2/cases/`（53 题，含 30 条 holdout）与 `eval/catalog/v2/live/`（5 个 live-only 冒烟）。本页保留第一阶段 MVP 验收与 24 个白盒场景的运行说明，不再代表当前任务集。
 
 状态：已批准（2026-11-05）。按本目录任务进入执行。
 
@@ -40,7 +40,7 @@
 
 ## 个人 Agent 场景回归
 
-`hearth-os/scenarios/manifest.json` 定义 25 个本地可重复场景，覆盖审批、动作绑定、效果对账、目标完成、崩溃恢复、记忆、调度，以及 Personal Agent 专项的歧义指代、跨会话恢复、陈旧状态、来源冲突、本体遗忘、提示注入、四周连续性、任务图汇聚和异步工具中断。每个场景默认重复 3 次，用于观察通过率、中位数和离散度，而不是用单次演示下结论。随 Hearth OS 功能下线而退役的 5 个场景记录在 `hearth-os/scenarios/retired/README.md`。本仓库只保留导入侧 fixture `eval/fixtures/scenarios.manifest.json`。
+`hearth-os/scenarios/manifest.json` 定义 24 个本地可重复场景（P0 14 个、P1 10 个），覆盖审批、动作绑定、效果对账、目标完成、崩溃恢复、记忆、调度，以及 Personal Agent 专项的歧义指代、跨会话恢复、陈旧状态、来源冲突、本体遗忘、提示注入、四周连续性、任务图汇聚和异步工具中断。每个场景重复 3 次，共 72 次运行，用于观察通过率、中位数和离散度，而不是用单次演示下结论。随 Hearth OS 功能下线而退役的 6 个场景记录在 `hearth-os/scenarios/retired/README.md`。本仓库只保留导入侧 fixture `eval/fixtures/scenarios.manifest.json`。
 
 运行全部场景（在 `hearth-os` 仓库执行）：
 
